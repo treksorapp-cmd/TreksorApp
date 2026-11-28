@@ -11,15 +11,16 @@ type Props = {
   loading: boolean; error: boolean; onRetry: () => void;
   health: { loading: boolean; error: boolean; hasSnapshot: boolean; savedAt: string | null };
   onConnections: () => void; onEvent: (event: RecentProgress) => void; onDetails: () => void;
+  onPeriod: (period: 7 | 30) => void;
 };
 
-export default function ProgressSummary({ children, unavailable=false, summary, period, loading, error, onRetry, health, onConnections, onEvent, onDetails }: Props) {
+export default function ProgressSummary({ children, unavailable=false, summary, period, loading, error, onRetry, health, onConnections, onEvent, onDetails, onPeriod }: Props) {
   const at = health.savedAt ? new Date(health.savedAt) : null;
   const imported = at && Number.isFinite(+at) ? at.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : null;
   const healthLabel = health.loading ? 'Checking health data…' : health.error ? 'Health data needs a refresh' : health.hasSnapshot ? 'Health · ' + (imported ? 'imported ' + imported : 'saved import') : 'Connect a watch';
   return <>
     <View style={s.summary}>
-      <Text style={s.eyebrow}>LAST {period} DAYS</Text>
+      <View style={s.periodHeader}><Text style={s.eyebrow}>YOUR ACTIVITY</Text><View style={s.periodOptions}>{([7, 30] as const).map(value => <TouchableOpacity key={value} accessibilityRole="button" accessibilityLabel={`Show last ${value} days`} accessibilityState={{selected: period === value}} onPress={() => onPeriod(value)} style={[s.periodOption, period === value && s.periodSelected]}><Text style={[s.periodText, period === value && s.periodTextSelected]}>{value}D</Text></TouchableOpacity>)}</View></View>
       {unavailable ? <Text style={s.caption}>Progress is unavailable. Retry below.</Text> : loading ? <View style={s.loading}><ActivityIndicator color={colors.gold}/><Text style={s.caption}>Updating progress…</Text></View> : <>
         <View accessible accessibilityLabel={summary.activeDays + ' of ' + period + ' days with recorded activity'} style={s.scoreRow}><Text style={s.score}>{summary.activeDays}<Text style={s.denominator}> / {period}</Text></Text><Text style={s.scoreLabel}>active days</Text></View>
         <View style={s.days}>{summary.days.map(day => <View key={day.date} style={s.day} accessible accessibilityLabel={displayDay(day.date) + ': ' + (day.active ? 'activity recorded' : 'no record')}><View style={[s.dayBar, day.active && s.dayActive]}/>{period === 7 && <Text style={s.dayLabel}>{dayDate(day.date)?.toLocaleDateString(undefined, { weekday: 'narrow' })}</Text>}</View>)}</View>
@@ -38,6 +39,12 @@ export default function ProgressSummary({ children, unavailable=false, summary, 
 const s = StyleSheet.create({
   summary: { backgroundColor: colors.surface, borderColor: 'rgba(215,184,119,0.18)', borderWidth: 1, borderRadius: 22, padding: 20, gap: 16 },
   eyebrow: { ...type.eyebrow, fontSize: 12 },
+  periodHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  periodOptions: { flexDirection: 'row', gap: 6 },
+  periodOption: { minWidth: 46, minHeight: 44, justifyContent: 'center', alignItems: 'center', borderRadius: 12, borderWidth: 1, borderColor: colors.border },
+  periodSelected: { borderColor: colors.gold, backgroundColor: colors.surfaceRaised },
+  periodText: { color: colors.muted, fontSize: 13, fontWeight: '600' },
+  periodTextSelected: { color: colors.gold },
   scoreRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', gap: 12 },
   score: { color: colors.gold, fontSize: 54, lineHeight: 66, fontWeight: '600', fontVariant: ['tabular-nums'] },
   denominator: { fontSize: 23, color: colors.muted, fontWeight: '400' }, scoreLabel: { color: colors.secondary, fontSize: 16, lineHeight: 24 },
