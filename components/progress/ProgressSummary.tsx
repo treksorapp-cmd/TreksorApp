@@ -17,7 +17,7 @@ type Props = {
 export default function ProgressSummary({ children, unavailable=false, summary, period, loading, error, onRetry, health, onConnections, onEvent, onDetails, onPeriod }: Props) {
   const at = health.savedAt ? new Date(health.savedAt) : null;
   const imported = at && Number.isFinite(+at) ? at.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : null;
-  const healthLabel = health.loading ? 'Checking health data…' : health.error ? 'Health data needs a refresh' : health.hasSnapshot ? 'Health · ' + (imported ? 'imported ' + imported : 'saved import') : 'Connect a watch';
+  const healthLabel = health.loading ? 'Checking saved workouts…' : health.error ? 'Saved workouts unavailable · Retry' : health.hasSnapshot ? 'Apple Health · ' + (imported ? 'last saved ' + imported : 'saved import') : 'Apple Health · Review & import workouts';
   return <>
     <View style={s.summary}>
       <View style={s.periodHeader}><Text style={s.eyebrow}>YOUR ACTIVITY</Text><View style={s.periodOptions}>{([7, 30] as const).map(value => <TouchableOpacity key={value} accessibilityRole="button" accessibilityLabel={`Show last ${value} days`} accessibilityState={{selected: period === value}} onPress={() => onPeriod(value)} style={[s.periodOption, period === value && s.periodSelected]}><Text style={[s.periodText, period === value && s.periodTextSelected]}>{value}D</Text></TouchableOpacity>)}</View></View>
@@ -25,6 +25,7 @@ export default function ProgressSummary({ children, unavailable=false, summary, 
         <View accessible accessibilityLabel={summary.activeDays + ' of ' + period + ' days with recorded activity'} style={s.scoreRow}><Text style={s.score}>{summary.activeDays}<Text style={s.denominator}> / {period}</Text></Text><Text style={s.scoreLabel}>active days</Text></View>
         <View style={s.days}>{summary.days.map(day => <View key={day.date} style={s.day} accessible accessibilityLabel={displayDay(day.date) + ': ' + (day.active ? 'activity recorded' : 'no record')}><View style={[s.dayBar, day.active && s.dayActive]}/>{period === 7 && <Text style={s.dayLabel}>{dayDate(day.date)?.toLocaleDateString(undefined, { weekday: 'narrow' })}</Text>}</View>)}</View>
       </>}
+      <Text style={s.caption}>Active days include recorded Treksor activity and saved workouts from the selected health source. Missing records are not missed goals.</Text>
       {(error || health.error) && <TouchableOpacity accessibilityRole="button" onPress={onRetry} style={s.retry}><Text accessibilityRole="alert" style={s.error}>Some records are unavailable · Retry</Text></TouchableOpacity>}
     </View>
     <View style={s.actions}>{children}</View>
@@ -32,7 +33,7 @@ export default function ProgressSummary({ children, unavailable=false, summary, 
     <View>
       {unavailable ? <Text style={s.empty}>Refresh to see your activity.</Text> : loading ? <Text style={s.empty}>Loading activity…</Text> : summary.recent.length ? summary.recent.slice(0, 3).map(event => <TouchableOpacity key={event.id} accessibilityRole="button" accessibilityLabel={event.title + '. ' + event.source + '. ' + displayDay(event.date)} onPress={() => onEvent(event)} style={s.event}><View style={s.flex}><Text style={s.eventTitle}>{event.title}</Text><Text style={s.caption}>{dayDate(event.date)?.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} · {event.source.split(' · ')[0]}</Text></View><Icon name="chevron-forward" color={colors.muted} size={16}/></TouchableOpacity>) : <Text style={s.empty}>Your activities will appear here.</Text>}
     </View>
-    <TouchableOpacity accessibilityRole="button" accessibilityLabel="Review smartwatch and health connections" onPress={onConnections} style={s.connection}><Icon name="watch-outline" color={colors.muted} size={20}/><Text accessibilityLiveRegion="polite" style={s.healthStatus}>{healthLabel}</Text><Icon name="chevron-forward" color={colors.muted} size={17}/></TouchableOpacity>
+    <TouchableOpacity accessibilityRole="button" accessibilityLabel="Review saved workouts and Apple Health import settings" onPress={onConnections} style={s.connection}><Icon name="watch-outline" color={colors.muted} size={20}/><Text accessibilityLiveRegion="polite" style={s.healthStatus}>{healthLabel}</Text><Icon name="chevron-forward" color={colors.muted} size={17}/></TouchableOpacity>
   </>;
 }
 
