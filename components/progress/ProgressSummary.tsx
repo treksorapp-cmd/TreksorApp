@@ -26,6 +26,7 @@ export default function ProgressSummary({ children, unavailable=false, summary, 
         <View style={s.days}>{summary.days.map(day => <View key={day.date} style={s.day} accessible accessibilityLabel={displayDay(day.date) + ': ' + (day.active ? 'activity recorded' : 'no record')}><View style={[s.dayBar, day.active && s.dayActive]}/>{period === 7 && <Text style={s.dayLabel}>{dayDate(day.date)?.toLocaleDateString(undefined, { weekday: 'narrow' })}</Text>}</View>)}</View>
       </>}
       <Text style={s.caption}>Active days include recorded Treksor activity and saved workouts from the selected health source. Missing records are not missed goals.</Text>
+      {health.hasSnapshot && !health.loading && <View style={s.watchSummary}><Icon name="watch-outline" size={18} color={colors.gold}/><View style={s.flex}><Text style={s.watchTitle}>{summary.watch.sessions} imported workouts · {summary.watch.minutes} min</Text><Text style={s.caption}>Selected Apple Health source · not added to Treksor session totals</Text></View></View>}
       {(error || health.error) && <TouchableOpacity accessibilityRole="button" onPress={onRetry} style={s.retry}><Text accessibilityRole="alert" style={s.error}>Some records are unavailable · Retry</Text></TouchableOpacity>}
     </View>
     <View style={s.actions}>{children}</View>
@@ -40,6 +41,8 @@ export default function ProgressSummary({ children, unavailable=false, summary, 
 const s = StyleSheet.create({
   summary: { backgroundColor: colors.surface, borderColor: 'rgba(215,184,119,0.18)', borderWidth: 1, borderRadius: 22, padding: 20, gap: 16 },
   eyebrow: { ...type.eyebrow, fontSize: 12 },
+  watchSummary: { flexDirection: 'row', alignItems: 'center', gap: 12, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 14 },
+  watchTitle: { color: colors.text, fontSize: 14, lineHeight: 21, fontWeight: '600' },
   periodHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   periodOptions: { flexDirection: 'row', gap: 6 },
   periodOption: { minWidth: 46, minHeight: 44, justifyContent: 'center', alignItems: 'center', borderRadius: 12, borderWidth: 1, borderColor: colors.border },
