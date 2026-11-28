@@ -120,7 +120,7 @@ export default function TrackingScreen() {
         <ProgressSummary summary={summary} period={period}
           loading={statsLoading} unavailable={!ownReady&&extras.accountError} error={extras.accountError||extras.activityError||extras.journalError||!!dailyWork.error||!!walks.error}
           onRetry={refresh} health={health}
-          onConnections={openConnections} onEvent={openEvent} onDetails={()=>openDetails("activity")}>
+          onConnections={openConnections} onEvent={openEvent} onDetails={()=>openDetails("activity")} onPeriod={setPeriod}>
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Log an activity" accessibilityState={{expanded:showRecorder}} onPress={()=>setShowRecorder(value=>!value)} style={styles.mainAction}>
             <Icon name={showRecorder?"close":"add"} size={22} color={colors.background}/><Text style={styles.mainText}>{showRecorder?"Close activity log":"Log activity"}</Text>
           </TouchableOpacity>
