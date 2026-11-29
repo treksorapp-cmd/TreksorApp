@@ -13,7 +13,7 @@ import { useWorkoutStore } from "@/store/workout-store";
 import Ionicons from '@/components/ui/BrandIcon';
 import { router } from "expo-router";
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Alert, AppState, KeyboardAvoidingView, Platform, ScrollView, useWindowDimensions, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Alert, AppState, KeyboardAvoidingView, Modal, Platform, ScrollView, useWindowDimensions, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const GOLD="#D7B877",GLASS="rgba(183,221,240,0.075)";
@@ -29,6 +29,10 @@ export default function WorkoutSession(){
   const active=useWorkoutStore(s=>s.activeGymWorkout),sets=useWorkoutStore(s=>s.gymSets)||[],completeSet=useWorkoutStore(s=>s.completeGymSet),setRestEnd=useWorkoutStore(s=>s.setGymRestEnd),toggleWorkoutPause=useWorkoutStore(s=>s.toggleGymWorkoutPause),resetWorkoutClock=useWorkoutStore(s=>s.resetGymWorkoutClock),toggleRestPause=useWorkoutStore(s=>s.toggleGymRestPause),finish=useWorkoutStore(s=>s.finishGymWorkout),discard=useWorkoutStore(s=>s.discardGymWorkout);
   const [library,setLibrary]=useState<GymExercise[]>(cachedGymCatalogue);
   const [catalogueReady,setCatalogueReady]=useState(false);
+  const [swapTarget,setSwapTarget]=useState<string|null>(null);
+  const [swapOpen,setSwapOpen]=useState(false);
+  const [swapQuery,setSwapQuery]=useState("");
+  const replaceSessionExercise=useWorkoutStore(state=>state.replaceSessionExercise);
   const [values,setValues]=useState<Record<string,{kg:string;reps:string}>>({});
   const [kinds,setKinds]=useState<Record<string,SetKind>>({});
   const [visibleExercise,setVisibleExercise]=useState<string|null>(null);
@@ -83,9 +87,32 @@ export default function WorkoutSession(){
   }
   return <View style={{flex:1,backgroundColor:colors.background}}>
     <WorkoutClock active={active} now={now} completed={logged.length} planned={plannedCount} topInset={insets.top} onSkip={()=>{setRestEnd(null);setNow(Date.now())}} onExtend={()=>{useWorkoutStore.getState().extendGymRest(15);setNow(Date.now())}} onToggleWorkout={toggleWorkoutPause} onResetWorkout={()=>Alert.alert("Reset workout timer?","The stopwatch will start from zero. Your saved sets will remain untouched.",[{text:"Cancel",style:"cancel"},{text:"Reset",onPress:resetWorkoutClock}])} onToggleRest={toggleRestPause} onResetRest={()=>{setRestEnd(null);setNow(Date.now())}}/>
+    <Modal visible={swapOpen} animationType="slide" transparent onRequestClose={()=>setSwapOpen(false)}>
+      <View style={{flex:1,justifyContent:"flex-end",backgroundColor:"rgba(0,0,0,.72)"}}>
+        <View style={{backgroundColor:colors.surface,borderTopLeftRadius:22,borderTopRightRadius:22,padding:18,paddingBottom:insets.bottom+18,maxHeight:"82%",borderTopWidth:1,borderColor:colors.border}}>
+          <View style={{flexDirection:"row",justifyContent:"space-between",alignItems:"center",marginBottom:8}}><Text style={{color:GOLD,fontSize:17,fontWeight:"800"}}>{swapTarget?"CHOOSE REPLACEMENT":"SWAP EXERCISE"}</Text><TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={()=>setSwapOpen(false)}><Ionicons name="close" size={25} color={colors.text}/></TouchableOpacity></View>
+          <Text style={{color:"#AAA59A",fontSize:12,marginBottom:12}}>{swapTarget?"Choose an alternative from the library. Your saved sets stay untouched.":"Select the exercise you want to change for this session only."}</Text>
+          {swapTarget&&<TextInput value={swapQuery} onChangeText={setSwapQuery} placeholder="Search the library" placeholderTextColor="#85817A" style={{height:42,color:colors.text,borderWidth:1,borderColor:colors.border,borderRadius:10,paddingHorizontal:12,marginBottom:9}}/>}
+          <ScrollView keyboardShouldPersistTaps="handled">
+            {(swapTarget?library.filter(item=>item.id!==swapTarget&&!active.exerciseIds.includes(item.id)&&(!swapQuery||item.name.toLowerCase().includes(swapQuery.toLowerCase())||item.muscle_group.toLowerCase().includes(swapQuery.toLowerCase()))).sort((a,b)=>{const group=library.find(item=>item.id===swapTarget)?.muscle_group;return Number(b.muscle_group===group)-Number(a.muscle_group===group)}):exercises).map(item=>{
+              const locked=!swapTarget&&logged.some(set=>set.exerciseId===item.id);
+              return <TouchableOpacity key={item.id} disabled={locked} accessibilityRole="button" accessibilityLabel={item.name} onPress={()=>{if(!swapTarget){setSwapTarget(item.id);return}replaceSessionExercise(swapTarget,item.id);setCollapsedExercises(old=>({...old,[swapTarget]:true,[item.id]:false}));setSwapOpen(false);setSwapTarget(null);setSwapQuery("");}} style={{paddingVertical:13,borderBottomWidth:1,borderBottomColor:colors.border,opacity:locked?.4:1,flexDirection:"row",alignItems:"center",gap:10}}>
+                <View style={{flex:1}}><Text style={{color:colors.text,fontSize:14,fontWeight:"700"}}>{item.name}</Text><Text style={{color:"#9B978F",fontSize:11,marginTop:3}}>{item.muscle_group}{locked?" · Sets already recorded":item.equipment?" · "+item.equipment:""}</Text></View><Ionicons name={swapTarget?"add-circle-outline":locked?"lock-closed-outline":"chevron-forward"} color={GOLD} size={19}/>
+              </TouchableOpacity>;
+            })}
+          </ScrollView>
+          {swapTarget&&<TouchableOpacity onPress={()=>{setSwapTarget(null);setSwapQuery("")}} style={{padding:12,alignItems:"center"}}><Text style={{color:GOLD,fontWeight:"700"}}>BACK TO EXERCISES</Text></TouchableOpacity>}
+        </View>
+      </View>
+    </Modal>
     <KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS==="ios"?"padding":"height"} keyboardVerticalOffset={0}>
     <ScrollView ref={scrollRef} automaticallyAdjustKeyboardInsets={Platform.OS==="ios"} keyboardDismissMode="interactive" scrollEventThrottle={120} onScroll={event=>{const target=event.nativeEvent.contentOffset.y+Math.min(180,windowHeight*.2);const candidate=demos.filter(item=>(positions.current[item.id]??Infinity)<=target).slice(-1)[0]||demos[0];if(candidate&&candidate.id!==visibleExercise)setVisibleExercise(candidate.id)}} contentContainerStyle={{paddingHorizontal:16,paddingTop:5,paddingBottom:insets.bottom+110}} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-      <BodyPageHeading trail="BODY / GYM / LIVE SESSION" title={active.dayName} subtitle="" style={{paddingHorizontal:0}}/>
+      <View style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:10}}>
+        <View style={{flex:1,minWidth:0}}><BodyPageHeading trail="BODY / GYM / LIVE SESSION" title={active.dayName} subtitle="" style={{paddingHorizontal:0}}/></View>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Swap an exercise from the library" onPress={()=>{setSwapTarget(null);setSwapQuery("");setSwapOpen(true)}} style={{flexDirection:"row",alignItems:"center",gap:5,paddingVertical:8,paddingHorizontal:5}}>
+          <Ionicons name="swap-horizontal-outline" size={15} color={GOLD}/><Text style={{color:GOLD,fontSize:11,fontWeight:"800",letterSpacing:.3}}>SWAP EXERCISE</Text>
+        </TouchableOpacity>
+      </View>
       <View style={{padding:13,borderRadius:16,backgroundColor:GLASS,marginTop:9}}><View style={{flexDirection:"row",justifyContent:"space-between",alignItems:"center"}}><View><Text style={{color:"#AAA59A",fontSize:11,fontWeight:"800",letterSpacing:.8}}>SESSION PROGRESS</Text><Text style={{color:"white",fontSize:23,fontWeight:"800",marginTop:3}}>{completedCount}<Text style={{color:"#AFA99F",fontSize:15,fontWeight:"500"}}> / {plannedCount} sets</Text></Text></View><View style={{alignItems:"flex-end"}}><Text style={{color:"#AAA59A",fontSize:10,fontWeight:"800",letterSpacing:1}}>STARTED</Text><Text style={{color:GOLD,fontWeight:"700",fontSize:13,marginTop:3}}>{new Date(active.startedAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</Text></View></View><View style={{height:6,borderRadius:6,backgroundColor:"rgba(255,255,255,0.12)",overflow:"hidden",marginTop:10}}><View style={{height:"100%",width:`${Math.min(100,plannedCount?completedCount/plannedCount*100:0)}%`,backgroundColor:GOLD}}/></View></View>
 
       {exercises.length<active.exerciseIds.length&&<Text style={{color:GOLD,paddingVertical:14}}>Some exercises from this session are unavailable. Reopen your plan to review the routine. Your recorded sets are still saved.</Text>}
