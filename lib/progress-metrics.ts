@@ -82,11 +82,11 @@ export function buildProgressOverview(input: ProgressInput, period: 7 | 30, now 
   [...new Set(input.dailyCheckInDates||[])].forEach(date=>add({id:`checkin:${date}`,kind:"checkin",title:"Daily check-in saved",source:"Progress · Private self-report",route:"/(tabs)/tracking"},date));
   [...new Set(input.momentDates||[])].forEach(date=>add({id:`moment:${date}`,kind:"moment",title:"Life moment captured",source:"Mind · Personal calendar",route:"/mind/moments"},date));
   input.trackers.filter(t => t.custom).forEach(t => t.items.forEach(item => Object.entries(item.record ?? {}).filter(([, value]) => value === true).forEach(([date]) => add({ id: `habit:${t.id}:${item.id}:${date}`, kind: "habit", title: item.label, source: `Personal tracker · ${t.title}`, trackerId: t.id }, date))));
-  [...new Map((input.walks||[]).map(row=>[row.id,row])).values()].forEach(row=>add({id:`walk:${row.id}`,kind:"walk",title:"Walk completed",source:row.minutes===null?"Body · Manually recorded walk":`Body · Walk · ${row.minutes} minutes`,route:"/body/walks"},row.date));
+  [...new Map((input.walks||[]).map(row=>[row.id,row])).values()].filter(row=>row.minutes===null||(Number.isInteger(row.minutes)&&row.minutes>=1&&row.minutes<=1440)).forEach(row=>add({id:`walk:${row.id}`,kind:"walk",title:"Walk completed",source:row.minutes===null?"Body · Manually recorded walk":`Body · Walk · ${row.minutes} minutes`,route:"/body/walks"},row.date));
   // Daily Work and Body Walks feed one dated timeline. Walk is stored only in
   // the existing walks collection so it cannot be counted twice here.
   [...new Map((input.dailyActivities||[]).map(row=>[row.id,row])).values()]
-    .filter(row=>typeof row.title==='string'&&row.title.trim().length>0&&row.title.length<=55)
+    .filter(row=>typeof row.title==='string'&&row.title.trim().length>0&&row.title.length<=55&&(row.minutes===null||(Number.isInteger(row.minutes)&&row.minutes>=1&&row.minutes<=1440)))
     .forEach(row=>add({id:`daily:${row.id}`,kind:"activity",title:row.title,
       source:row.minutes===null?"Daily Work · Manually logged":`Daily Work · ${row.minutes} min`,
       route:"/(tabs)/today"},row.date));
