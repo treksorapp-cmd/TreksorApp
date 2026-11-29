@@ -15,6 +15,7 @@ interface WorkoutState {
     activeGymWorkout: ActiveGymWorkout | null;
     startGymWorkout: (day:number, dayName:string, exerciseIds:string[],prescriptions?:Record<string,{sets:number;reps:string;rest_seconds:number}>)=>string;
     completeGymSet: (entry:GymSet)=>void;
+    replaceSessionExercise: (oldId:string,newId:string)=>void;
     setGymRestEnd: (value:string|null)=>void;
     extendGymRest: (seconds:number)=>void;
     toggleGymWorkoutPause: ()=>void;
@@ -53,6 +54,7 @@ export const useWorkoutStore = create<WorkoutState>()(
           set({activeGymWorkout:workout});
           return workout.id;
         },
+        replaceSessionExercise: (oldId,newId)=>set(state=>{const active=state.activeGymWorkout;if(!active||!active.exerciseIds.includes(oldId)||active.exerciseIds.includes(newId)||state.gymSets.some(item=>item.sessionId===active.id&&item.exerciseId===oldId))return {};const prescriptions={...active.prescriptions};delete prescriptions[oldId];return {activeGymWorkout:{...active,exerciseIds:active.exerciseIds.map(id=>id===oldId?newId:id),prescriptions}}}),
         completeGymSet: entry => set(state => {
           const existing = state.gymSets.some(item=>item.id===entry.id);
           const key = entry.exerciseId+":"+entry.setNumber;
