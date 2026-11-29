@@ -46,7 +46,7 @@ export default function TrackingScreen() {
   const userId = useAuthStore(s => s.user?.id);
   const guide = useProgressGuide(userId);
   const trackingData = useTrackingStore(s => s.trackingData);
-  const { checkIns, gymSets } = useWorkoutStore();
+  const { checkIns, gymSets, completedGymSessions } = useWorkoutStore();
   const reflections = useMySpaceStore(s => s.myspaces);
   const meditations = useMediationStore(s => s.mediation);
   const { articles } = useArticleStore();
@@ -98,7 +98,7 @@ export default function TrackingScreen() {
 
   const ownExtras = extras.owner === userId;
   const ownReady=ownExtras&&extras.ready;
-  const data = buildProgressOverview({ walks: walks.rows, dailyActivities: dailyWork.entries, checkIns:ownReady?checkIns:{}, gymSets:ownReady?gymSets:[], reflections:ownReady?reflections:[], meditations:ownReady?meditations:[], articles:ownReady?articles:{}, trackers:ownReady?trackingData:[], journalDates: ownExtras ? extras.journalDates : [], dailyCheckInDates:ownExtras?extras.journeyDates:[], momentDates:ownExtras?extras.momentDates:[], visionAnswers: ownExtras ? extras.visionAnswers : null }, period, now);
+  const data = buildProgressOverview({ walks: walks.rows, dailyActivities: dailyWork.entries, checkIns:ownReady?checkIns:{}, gymSets:ownReady?gymSets:[], completedGymSessions:ownReady?completedGymSessions:[], reflections:ownReady?reflections:[], meditations:ownReady?meditations:[], articles:ownReady?articles:{}, trackers:ownReady?trackingData:[], journalDates: ownExtras ? extras.journalDates : [], dailyCheckInDates:ownExtras?extras.journeyDates:[], momentDates:ownExtras?extras.momentDates:[], visionAnswers: ownExtras ? extras.visionAnswers : null }, period, now);
   const openLog = (date: string, trackerId?: string) => setLog({ date, trackerId });
   const today=dayKey(now);
   const statsLoading=(!ownReady && !extras.accountError)||dailyWork.loading||walks.loading||(ownReady&&extras.journalLoading);
