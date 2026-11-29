@@ -1,3 +1,4 @@
+import ProgressGuide, { useProgressGuide } from "@/components/progress/ProgressGuide";
 import ProgressSummary from "@/components/progress/ProgressSummary";
 import { useProgressHealth } from "@/hooks/useProgressHealth";
 import { buildProgressSummary } from "@/lib/progress-summary";
@@ -43,6 +44,7 @@ export default function TrackingScreen() {
   const walks = useWalks();
   const dailyWork = useDailyActivities();
   const userId = useAuthStore(s => s.user?.id);
+  const guide = useProgressGuide(userId);
   const trackingData = useTrackingStore(s => s.trackingData);
   const { checkIns, gymSets } = useWorkoutStore();
   const reflections = useMySpaceStore(s => s.myspaces);
@@ -118,6 +120,7 @@ export default function TrackingScreen() {
     <StatusBar style="light"/>
     <ScrollView ref={scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={statsLoading} onRefresh={refresh} tintColor={colors.gold}/>}>
       <BodyPageHeading trail="YOUR JOURNEY" title="Progress" goldTitle style={styles.heading}/>
+      {guide.firstWeek && <TouchableOpacity accessibilityRole="button" accessibilityLabel="Replay Progress guide" onPress={()=>guide.setOpen(true)} style={styles.guideShortcut}><Icon name="help-circle-outline" size={16} color={colors.gold}/><Text style={styles.guideText}>How it works</Text></TouchableOpacity>}
       {!showAdvanced ? <>
         <ProgressSummary summary={summary} period={period}
           loading={statsLoading} unavailable={!ownReady&&extras.accountError} error={extras.accountError||extras.activityError||extras.journalError||!!dailyWork.error||!!walks.error}
@@ -137,17 +140,18 @@ export default function TrackingScreen() {
         {!ownReady ? <View style={styles.loading}>{extras.accountError ? <TouchableOpacity accessibilityRole="button" onPress={refresh}><Text style={styles.error}>Unable to load details · Retry</Text></TouchableOpacity> : <ActivityIndicator color={colors.gold}/>}</View> : <>
           <View style={styles.calendarPanel}>
             <View style={styles.calendarGrid}>{summary.days.map(day=><TouchableOpacity key={day.date} accessibilityRole="button" accessibilityLabel={displayDay(day.date)+(day.active?", activity recorded":", no activity logged")} accessibilityState={{selected:selectedDay===day.date}} onPress={()=>setSelectedDay(day.date)} style={styles.calendarCell}><View style={[styles.calendarDay,day.active&&styles.calendarActive,selectedDay===day.date&&styles.calendarSelected]}><Text style={[styles.calendarDayText,day.active&&styles.calendarActiveText]}>{dayDate(day.date)?.getDate()}</Text></View></TouchableOpacity>)}</View>
-            <View style={styles.calendarLegend}><View style={styles.legendDot}/><Text style={styles.caption}>Activity recorded</Text></View>
+            <View style={styles.calendarLegend}><View style={styles.legendDot}/><Text style={styles.caption}>Recorded</Text></View>
           </View>
           <View style={styles.dayDetails}>
             <Text style={styles.actionTitle}>{selectedDay ? displayDay(selectedDay) : "Select a day"}</Text>
-            {selectedDay ? (summary.recent.filter(event=>event.date===selectedDay).length ? summary.recent.filter(event=>event.date===selectedDay).map(event=><TouchableOpacity key={event.id} accessibilityRole="button" onPress={()=>openEvent(event)} style={styles.historyEvent}><View style={styles.flex}><Text style={styles.label}>{event.title}</Text><Text style={styles.caption}>{event.source}</Text></View><Icon name="chevron-forward" size={17} color={colors.gold}/></TouchableOpacity>) : <Text style={styles.caption}>No detailed activity records for this day.</Text>) : <Text style={styles.caption}>Tap a date to see what you recorded.</Text>}
+            {selectedDay ? (summary.recent.filter(event=>event.date===selectedDay).length ? summary.recent.filter(event=>event.date===selectedDay).map(event=><TouchableOpacity key={event.id} accessibilityRole="button" onPress={()=>openEvent(event)} style={styles.historyEvent}><View style={styles.flex}><Text style={styles.label}>{event.title}</Text><Text style={styles.caption}>{event.source}</Text></View><Icon name="chevron-forward" size={17} color={colors.gold}/></TouchableOpacity>) : <Text style={styles.caption}>No details recorded</Text>) : <Text style={styles.caption}>Tap a date</Text>}
           </View>
-          <TouchableOpacity accessibilityRole="button" onPress={openConnections} style={styles.healthLink}><Icon name="watch-outline" color={colors.muted} size={18}/><Text style={styles.caption}>Apple Health workouts</Text><Icon name="chevron-forward" color={colors.muted} size={16}/></TouchableOpacity>
+          <TouchableOpacity accessibilityRole="button" onPress={openConnections} style={styles.healthLink}><Icon name="watch-outline" color={colors.muted} size={18}/><Text style={styles.caption}>Apple Health</Text><Icon name="chevron-forward" color={colors.muted} size={16}/></TouchableOpacity>
         </>}
         <View style={styles.sync}><ProgressSyncStatus/></View>
       </>}
     </ScrollView>
+    <ProgressGuide visible={guide.open} onClose={guide.close}/>
     <AddTrackerModal visible={showAddTracker} onClose={()=>setShowAddTracker(false)}/>
     <ActivityLogModal visible={!!log} onClose={()=>setLog(null)} selectedDate={log?.date??today} selectedCategory={log?.trackerId} onDismiss={afterDismiss} onCreate={()=>afterClose(()=>setLog(null),()=>setShowAddTracker(true))}/>
     <CalendarModal visible={showCalendar} onClose={()=>setShowCalendar(false)} onDismiss={afterDismiss} onDateSelect={date=>afterClose(()=>setShowCalendar(false),()=>openLog(date))} selectedDate={log?.date??today} maxDate={today}/>
@@ -155,6 +159,8 @@ export default function TrackingScreen() {
 }
 const styles = StyleSheet.create({
   screen:{flex:1,backgroundColor:colors.background},
+  guideShortcut:{alignSelf:"flex-end",flexDirection:"row",alignItems:"center",gap:6,minHeight:36,marginBottom:4},
+  guideText:{color:colors.gold,fontSize:12,fontWeight:"600"},
   content:{paddingHorizontal:20,paddingTop:layout.compactTop,paddingBottom:38,flexGrow:1},
   heading:{paddingHorizontal:0,paddingTop:0,paddingBottom:0,marginBottom:16},
   flex:{flex:1,minWidth:0}, eyebrow:{...type.eyebrow,fontSize:12},
