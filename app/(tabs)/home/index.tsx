@@ -127,6 +127,11 @@ export default function HomeScreen() {
             <Text style={styles.heroSub}>{dailyMessage[2]}</Text>
           </View>
         </Animated.View>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Continue workout" onPress={()=>router.push(activeWorkout?"/body/workout/session":trainingPlan?"/body/workout/my-plan":"/body/workout/selection")} activeOpacity={.86} style={styles.workoutAction}>
+          <Ionicons name="barbell-outline" size={20} color="#20180B"/>
+          <View style={{flex:1}}><Text style={styles.workoutActionTitle}>CONTINUE WORKOUT</Text><Text numberOfLines={1} style={styles.workoutActionHint}>{activeWorkout?activeWorkout.dayName:trainingPlan?"View your next training day":"Choose your training plan"}</Text></View>
+          <Ionicons name="arrow-forward" size={19} color="#20180B"/>
+        </TouchableOpacity>
         <View style={styles.sectionHeader}>
           <View>
             <Text style={styles.sectionEyebrow}>THE TREKSOR METHOD</Text>
@@ -190,11 +195,7 @@ export default function HomeScreen() {
           <Text style={styles.swipeHint}>Swipe to explore · Tap a card to enter</Text>
         </Animated.View>
 
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Continue workout" onPress={()=>router.push(activeWorkout?"/body/workout/session":trainingPlan?"/body/workout/my-plan":"/body/workout/selection")} activeOpacity={.86} style={styles.workoutAction}>
-          <Ionicons name="barbell-outline" size={20} color="#20180B"/>
-          <View style={{flex:1}}><Text style={styles.workoutActionTitle}>CONTINUE WORKOUT</Text><Text numberOfLines={1} style={styles.workoutActionHint}>{activeWorkout?activeWorkout.dayName:trainingPlan?"View your next training day":"Choose your training plan"}</Text></View>
-          <Ionicons name="arrow-forward" size={19} color="#20180B"/>
-        </TouchableOpacity>
+
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open Quick Notes" onPress={()=>router.push("/notes" as Href)} activeOpacity={0.82} style={[styles.todayShortcut,{marginTop:9}]}>
           <View style={styles.todayShortcutIcon}><Ionicons name="create-outline" size={24} color={colors.gold}/></View>
           <View style={{flex:1}}><Text style={styles.todayShortcutEyebrow}>CAPTURE IT QUICKLY</Text><Text style={styles.todayShortcutTitle}>Quick Notes</Text><Text style={styles.todayShortcutHint}>Tasks, reminders & ideas</Text></View>
@@ -265,7 +266,7 @@ const styles = StyleSheet.create({
   tileCaption: { color: "#E4DBCA", fontSize: 12, lineHeight: 17, marginTop: 6 },
   tileFooter: { marginTop: 14, paddingTop: 10, borderTopWidth: 1, borderTopColor: colors.border, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   explore: { color: GOLD, fontSize: 9, fontWeight: "800", letterSpacing: 1.6 },
-  workoutAction:{backgroundColor:GOLD,borderRadius:12,minHeight:57,marginTop:12,paddingHorizontal:16,flexDirection:"row",alignItems:"center",gap:12},
+  workoutAction:{backgroundColor:GOLD,borderRadius:12,minHeight:57,marginTop:2,marginBottom:16,paddingHorizontal:16,flexDirection:"row",alignItems:"center",gap:12},
   workoutActionTitle:{color:"#20180B",fontSize:13,fontWeight:"900",letterSpacing:.8},
   workoutActionHint:{color:"#493A22",fontSize:11,fontWeight:"600",marginTop:2},
   todayShortcut:{flexDirection:"row",alignItems:"center",gap:13,padding:14,marginTop:12,borderRadius:18,borderWidth:1,borderColor:colors.border,backgroundColor:colors.surface},
