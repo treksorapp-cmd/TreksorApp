@@ -106,7 +106,7 @@ export default function TrackingScreen() {
   const refresh=()=>{setReload(v=>v+1);void health.refresh();void dailyWork.reload();void walks.reload()};
   const openDetails=(tab:typeof detailTab)=>{setSelectedDay(null);setDetailTab(tab);setShowAdvanced(true);scroll.current?.scrollTo({y:0,animated:false})};
   const openDay=(date:string)=>{setSelectedDay(date);setDetailTab("activity");setShowAdvanced(true);scroll.current?.scrollTo({y:0,animated:false})};
-  const closeDetails=()=>{setShowAdvanced(false);scroll.current?.scrollTo({y:0,animated:false})};
+  const closeDetails=()=>{setSelectedDay(null);setShowAdvanced(false);scroll.current?.scrollTo({y:0,animated:false})};
   const openConnections=()=>router.push(("/progress/connections?source="+encodeURIComponent(health.sourceId)+"&period="+period) as any);
   const openEvent=(event:typeof summary.recent[number])=>{
     if(event.route==="/progress/connections")openConnections();
@@ -133,20 +133,23 @@ export default function TrackingScreen() {
         </ProgressSummary>
       </> : <>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back to progress overview" onPress={closeDetails} style={styles.back}><Icon name="chevron-back" color={colors.gold} size={20}/><Text style={styles.link}>Overview</Text></TouchableOpacity>
-        <View style={styles.periodRow}>
-          <View><Text style={styles.actionTitle}>Explore activity</Text><Text style={styles.caption}>{summary.activeDays} active days</Text></View>
-          <View style={styles.quickActions}>{([7,30] as const).map(value=><TouchableOpacity key={value} accessibilityRole="button" accessibilityState={{selected:period===value}} accessibilityLabel={'Show last '+value+' days'} onPress={()=>{setPeriod(value);setSelectedDay(null)}} style={[styles.periodButton,period===value&&styles.selected]}><Text style={[styles.label,period===value&&styles.link]}>{value}D</Text></TouchableOpacity>)}</View>
-        </View>
-        {!ownReady ? <View style={styles.loading}>{extras.accountError ? <TouchableOpacity accessibilityRole="button" onPress={refresh}><Text style={styles.error}>Unable to load details · Retry</Text></TouchableOpacity> : <ActivityIndicator color={colors.gold}/>}</View> : <>
-          <View style={styles.calendarPanel}>
-            <View style={styles.calendarGrid}>{summary.days.map(day=><TouchableOpacity key={day.date} accessibilityRole="button" accessibilityLabel={displayDay(day.date)+(day.active?", activity recorded":", no activity logged")} accessibilityState={{selected:selectedDay===day.date}} onPress={()=>setSelectedDay(day.date)} style={styles.calendarCell}><View style={[styles.calendarDay,day.active&&styles.calendarActive,selectedDay===day.date&&styles.calendarSelected]}><Text style={[styles.calendarDayText,day.active&&styles.calendarActiveText]}>{dayDate(day.date)?.getDate()}</Text></View></TouchableOpacity>)}</View>
-            <View style={styles.calendarLegend}><View style={styles.legendDot}/><Text style={styles.caption}>Recorded</Text></View>
+        {!ownReady ? <View style={styles.loading}>{extras.accountError ? <TouchableOpacity accessibilityRole="button" onPress={refresh}><Text style={styles.error}>Unable to load · Retry</Text></TouchableOpacity> : <ActivityIndicator color={colors.gold}/>}</View> : selectedDay ? <>
+          <View style={styles.dayHeader}>
+            <View style={styles.flex}><Text style={styles.dayEyebrow}>DAILY ACTIVITY</Text><Text style={styles.dayTitle}>{displayDay(selectedDay)}</Text></View>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Return to activity calendar" onPress={()=>setSelectedDay(null)} style={styles.calendarReturn}><Icon name="calendar-outline" size={20} color={colors.gold}/></TouchableOpacity>
           </View>
           <View style={styles.dayDetails}>
-            <Text style={styles.actionTitle}>{selectedDay ? displayDay(selectedDay) : "Select a day"}</Text>
-            {selectedDay ? (summary.recent.filter(event=>event.date===selectedDay).length ? summary.recent.filter(event=>event.date===selectedDay).map(event=><TouchableOpacity key={event.id} accessibilityRole="button" onPress={()=>openEvent(event)} style={styles.historyEvent}><View style={styles.flex}><Text style={styles.label}>{event.title}</Text><Text style={styles.caption}>{event.source}</Text></View><Icon name="chevron-forward" size={17} color={colors.gold}/></TouchableOpacity>) : <Text style={styles.caption}>No details recorded</Text>) : <Text style={styles.caption}>Tap a date</Text>}
+            {summary.recent.filter(event=>event.date===selectedDay).length ? summary.recent.filter(event=>event.date===selectedDay).map(event=><TouchableOpacity key={event.id} accessibilityRole="button" onPress={()=>openEvent(event)} style={styles.historyEvent}><View style={styles.recordIcon}><Icon name={event.id.startsWith("health:")?"watch-outline":event.id.startsWith("training:")?"barbell-outline":"checkmark"} color={colors.gold} size={19}/></View><View style={styles.flex}><Text style={styles.recordTitle}>{event.title}</Text><Text style={styles.caption}>{event.source}</Text></View><Icon name="chevron-forward" size={17} color={colors.muted}/></TouchableOpacity>) : <View style={styles.emptyDay}><Text style={styles.caption}>{summary.days.find(day=>day.date===selectedDay)?.active ? "Activity recorded · No individual details available" : "No activity recorded"}</Text></View>}
           </View>
-          <TouchableOpacity accessibilityRole="button" onPress={openConnections} style={styles.healthLink}><Icon name="watch-outline" color={colors.muted} size={18}/><Text style={styles.caption}>Apple Health</Text><Icon name="chevron-forward" color={colors.muted} size={16}/></TouchableOpacity>
+        </> : <>
+          <View style={styles.periodRow}>
+            <View><Text style={styles.actionTitle}>Explore activity</Text><Text style={styles.caption}>{summary.activeDays} active days</Text></View>
+            <View style={styles.quickActions}>{([7,30] as const).map(value=><TouchableOpacity key={value} accessibilityRole="button" accessibilityState={{selected:period===value}} accessibilityLabel={'Show last '+value+' days'} onPress={()=>setPeriod(value)} style={[styles.periodButton,period===value&&styles.selected]}><Text style={[styles.label,period===value&&styles.link]}>{value}D</Text></TouchableOpacity>)}</View>
+          </View>
+          <View style={styles.calendarPanel}>
+            <View style={styles.calendarGrid}>{summary.days.map(day=><TouchableOpacity key={day.date} accessibilityRole="button" accessibilityLabel={displayDay(day.date)+(day.active?", activity recorded":", no activity logged")} onPress={()=>setSelectedDay(day.date)} style={styles.calendarCell}><View style={[styles.calendarDay,day.active&&styles.calendarActive]}><Text style={[styles.calendarDayText,day.active&&styles.calendarActiveText]}>{dayDate(day.date)?.getDate()}</Text></View></TouchableOpacity>)}</View>
+            <View style={styles.calendarLegend}><View style={styles.legendDot}/><Text style={styles.caption}>Recorded</Text></View>
+          </View>
         </>}
         <View style={styles.sync}><ProgressSyncStatus/></View>
       </>}
@@ -182,7 +185,14 @@ const styles = StyleSheet.create({
   calendarDay:{width:"100%",aspectRatio:1,maxHeight:46,justifyContent:"center",alignItems:"center",borderRadius:12,borderWidth:1,borderColor:colors.border,backgroundColor:colors.surfaceRaised},
   calendarLegend:{flexDirection:"row",alignItems:"center",gap:8,marginTop:12,paddingHorizontal:3},
   legendDot:{width:8,height:8,borderRadius:4,backgroundColor:colors.gold},
-  dayDetails:{marginTop:18,gap:8},
+  dayDetails:{marginTop:14,gap:8},
+  dayHeader:{flexDirection:"row",alignItems:"center",marginTop:18,paddingBottom:12,borderBottomWidth:1,borderBottomColor:colors.border},
+  dayEyebrow:{color:colors.gold,fontSize:11,fontWeight:"600",letterSpacing:1.5,marginBottom:8},
+  dayTitle:{color:colors.text,fontSize:24,fontWeight:"600"},
+  calendarReturn:{width:44,height:44,justifyContent:"center",alignItems:"center",borderWidth:1,borderColor:colors.border,borderRadius:12},
+  recordIcon:{width:40,height:40,justifyContent:"center",alignItems:"center",borderRadius:12,backgroundColor:colors.surfaceRaised},
+  recordTitle:{color:colors.text,fontSize:15,fontWeight:"600",lineHeight:22},
+  emptyDay:{paddingVertical:24,alignItems:"center"},
   healthLink:{marginTop:22,minHeight:44,flexDirection:"row",alignItems:"center",gap:10},
   calendarActive:{backgroundColor:colors.gold,borderColor:colors.gold},
   calendarSelected:{borderWidth:2,borderColor:colors.text},
