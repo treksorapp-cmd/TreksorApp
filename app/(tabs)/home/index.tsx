@@ -1,4 +1,5 @@
 import UnreadBadge from "@/components/UnreadBadge";
+import {useWorkoutStore} from "@/store/workout-store";
 import { useContentRefresh } from "@/hooks/useContentRefresh";
 import { colors, navyOverlay, type } from "@/theme/architect";
 import { pillars as pillarIdentity } from "@/lib/pillar-navigation";
@@ -76,6 +77,8 @@ export default function HomeScreen() {
     });
     return()=>cancelAnimationFrame(frame);
   },[pillarStep,pillarViewportWidth,pillarScroll]);
+  const activeWorkout=useWorkoutStore(state=>state.activeGymWorkout);
+  const trainingPlan=useWorkoutStore(state=>state.trainingPlan);
   const powerThoughts = usePowerThoughtStore(state => state.powerThoughts);
   const fetchPowerThoughts = usePowerThoughtStore(state => state.fetchPowerThoughts);
   const markRead = usePowerThoughtStore(state => state.markPowerThoughtAsRead);
@@ -187,7 +190,12 @@ export default function HomeScreen() {
           <Text style={styles.swipeHint}>Swipe to explore · Tap a card to enter</Text>
         </Animated.View>
 
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open Quick Notes" onPress={()=>router.push("/notes" as Href)} activeOpacity={0.82} style={[styles.todayShortcut,{marginTop:12}]}>
+        {(activeWorkout||trainingPlan)&&<TouchableOpacity accessibilityRole="button" accessibilityLabel={activeWorkout?"Continue current workout":"Open next workout"} onPress={()=>router.push(activeWorkout?"/body/workout/session":"/body/workout/my-plan")} activeOpacity={.86} style={styles.workoutAction}>
+          <Ionicons name="barbell-outline" size={20} color="#20180B"/>
+          <View style={{flex:1}}><Text style={styles.workoutActionTitle}>{activeWorkout?"CONTINUE WORKOUT":"NEXT WORKOUT"}</Text><Text numberOfLines={1} style={styles.workoutActionHint}>{activeWorkout?activeWorkout.dayName:"View your next training day"}</Text></View>
+          <Ionicons name="arrow-forward" size={19} color="#20180B"/>
+        </TouchableOpacity>}
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open Quick Notes" onPress={()=>router.push("/notes" as Href)} activeOpacity={0.82} style={[styles.todayShortcut,{marginTop:9}]}>
           <View style={styles.todayShortcutIcon}><Ionicons name="create-outline" size={24} color={colors.gold}/></View>
           <View style={{flex:1}}><Text style={styles.todayShortcutEyebrow}>CAPTURE IT QUICKLY</Text><Text style={styles.todayShortcutTitle}>Quick Notes</Text><Text style={styles.todayShortcutHint}>Tasks, reminders & ideas</Text></View>
           <Ionicons name="arrow-forward" size={19} color={colors.gold}/>
@@ -214,22 +222,22 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { paddingHorizontal: 20, paddingTop: 0, paddingBottom: 28 },
-  hero: { minHeight: 328, marginHorizontal: -20, marginTop: 0, marginBottom: 18, overflow: "hidden", backgroundColor: colors.surface },
-  heroContent: { flex: 1, paddingTop: 16, justifyContent: "flex-end", paddingHorizontal: 24, paddingBottom: 30 },
+  hero: { minHeight: 306, marginHorizontal: -20, marginTop: 0, marginBottom: 13, overflow: "hidden", backgroundColor: colors.surface },
+  heroContent: { flex: 1, paddingTop: 16, justifyContent: "flex-end", paddingHorizontal: 24, paddingBottom: 23 },
   heroTitle: { ...type.page, color: colors.text },
-  heroSub: { color: "#D0C8B9", fontSize: 12, letterSpacing: 0.7, marginTop: 13 },
+  heroSub: { color: "#D0C8B9", fontSize: 12, letterSpacing: 0.7, marginTop: 9 },
   sectionCount: { color: GOLD, fontSize: 10, fontWeight: "700", letterSpacing: 1.5 },
   greetingWrap:{position:"absolute",top:17,right:24,zIndex:2,maxWidth:"58%",alignSelf:"flex-end"},
   heroGreeting:{...type.caption,color:GOLD,fontSize:15,fontWeight:"600",letterSpacing:0.35,textShadowColor:"rgba(0,0,0,0.35)",textShadowOffset:{width:0,height:1},textShadowRadius:3},
   intro: { marginBottom: 34 },
-  eyebrow: { color: GOLD, fontSize: 10, fontWeight: "600", letterSpacing: 2.1, marginBottom: 12 },
+  eyebrow: { color: GOLD, fontSize: 10, fontWeight: "600", letterSpacing: 2.1, marginBottom: 8 },
   greeting: { ...type.page, color: colors.text },
   name: { color: GOLD },
   subtitle: { color: "#A9A7A4", fontSize: 14, lineHeight: 21, marginTop: 12 },
-  sectionHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end", marginBottom: 12 },
-  sectionEyebrow: { color: "#C6AE84", fontSize: 10, letterSpacing: 2.1, fontWeight: "600", marginBottom: 7 },
+  sectionHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end", marginBottom: 8 },
+  sectionEyebrow: { color: "#C6AE84", fontSize: 10, letterSpacing: 2.1, fontWeight: "600", marginBottom: 5 },
   sectionTitle: { ...type.section },
-  sectionHint:{color:"#AFA89C",fontSize:11,marginTop:8,letterSpacing:0.2},
+  sectionHint:{color:"#AFA89C",fontSize:11,marginTop:5,letterSpacing:0.2},
   fourBadge: { width: 37, height: 37, borderRadius: 19, borderWidth: 1, borderColor: "#514332", alignItems: "center", justifyContent: "center" },
   fourBadgeText: { color: GOLD, fontSize: 12, fontWeight: "800" },
   grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 13 },
@@ -242,7 +250,7 @@ const styles = StyleSheet.create({
   slideBottom:{flex:1,justifyContent:"flex-end",paddingHorizontal:18,paddingBottom:14,paddingTop:12},
   slideTitle:{color:colors.text,fontSize:26,lineHeight:32,fontWeight:"600",letterSpacing:-0.5},
   slideCaption:{color:"#E5DED2",fontSize:12,lineHeight:17,marginTop:3},
-  slideAction:{marginTop:9,paddingTop:9,borderTopWidth:1,borderTopColor:colors.border,flexDirection:"row",alignItems:"center",justifyContent:"space-between"},
+  slideAction:{marginTop:7,paddingTop:7,borderTopWidth:1,borderTopColor:colors.border,flexDirection:"row",alignItems:"center",justifyContent:"space-between"},
   slideActionText:{color:GOLD,fontSize:10,fontWeight:"800",letterSpacing:1.7},
   pillarDots:{flexDirection:"row",alignItems:"center",justifyContent:"center",marginTop:4},
   pillarDotButton:{width:44,height:44,alignItems:"center",justifyContent:"center"},
@@ -257,18 +265,21 @@ const styles = StyleSheet.create({
   tileCaption: { color: "#E4DBCA", fontSize: 12, lineHeight: 17, marginTop: 6 },
   tileFooter: { marginTop: 14, paddingTop: 10, borderTopWidth: 1, borderTopColor: colors.border, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   explore: { color: GOLD, fontSize: 9, fontWeight: "800", letterSpacing: 1.6 },
-  todayShortcut:{flexDirection:"row",alignItems:"center",gap:15,padding:18,marginTop:22,borderRadius:18,borderWidth:1,borderColor:colors.border,backgroundColor:colors.surface},
+  workoutAction:{backgroundColor:GOLD,borderRadius:12,minHeight:57,marginTop:12,paddingHorizontal:16,flexDirection:"row",alignItems:"center",gap:12},
+  workoutActionTitle:{color:"#20180B",fontSize:13,fontWeight:"900",letterSpacing:.8},
+  workoutActionHint:{color:"#493A22",fontSize:11,fontWeight:"600",marginTop:2},
+  todayShortcut:{flexDirection:"row",alignItems:"center",gap:13,padding:14,marginTop:12,borderRadius:18,borderWidth:1,borderColor:colors.border,backgroundColor:colors.surface},
   todayShortcutIcon:{height:46,width:46,borderRadius:14,alignItems:"center",justifyContent:"center",backgroundColor:colors.goldSoft},
   todayShortcutEyebrow:{color:colors.gold,fontSize:10,fontWeight:"700",letterSpacing:1.4},
   todayShortcutTitle:{color:colors.text,fontSize:21,fontWeight:"600",marginTop:4},
   todayShortcutHint:{color:colors.muted,fontSize:12,marginTop:3},
-  thoughtSection: { marginTop: 25 },
-  thoughtHeading: { flexDirection: "row", alignItems: "center", gap: 9, marginBottom: 14 },
+  thoughtSection: { marginTop: 18 },
+  thoughtHeading: { flexDirection: "row", alignItems: "center", gap: 9, marginBottom: 10 },
   thoughtLabel: { color: GOLD, fontSize: 10, fontWeight: "800", letterSpacing: 1.8 },
-  thoughtCard: { borderRadius: 19, backgroundColor: colors.surface, padding: 20 },
+  thoughtCard: { borderRadius: 19, backgroundColor: colors.surface, padding: 16 },
   quoteMark: { color: GOLD, fontSize: 42, fontWeight: "700", height: 38 },
-  thoughtText: { color: "#F4EEE5", fontSize: 19, lineHeight: 29, fontWeight: "500", marginTop: 0 },
-  thoughtFooter: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 15, marginTop: 22, paddingTop: 16, borderTopWidth: 1, borderTopColor: colors.border },
+  thoughtText: { color: "#F4EEE5", fontSize: 19, lineHeight: 26, fontWeight: "500", marginTop: 0 },
+  thoughtFooter: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12, marginTop: 15, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.border },
   thoughtLink: { color: GOLD, fontSize: 9, fontWeight: "800", letterSpacing: 1.6 },
   footer: { color: "#A99D88", textAlign: "center", marginTop: 29, fontSize: 9, fontWeight: "700", letterSpacing: 2.2 },
 });
