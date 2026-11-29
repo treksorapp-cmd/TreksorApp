@@ -11,10 +11,10 @@ type Props = {
   loading: boolean; error: boolean; onRetry: () => void;
   health: { loading: boolean; error: boolean; hasSnapshot: boolean; savedAt: string | null };
   onConnections: () => void; onEvent: (event: RecentProgress) => void; onDetails: () => void;
-  onPeriod: (period: 7 | 30) => void;
+  onPeriod: (period: 7 | 30) => void; onDay: (date: string) => void;
 };
 
-export default function ProgressSummary({ children, unavailable=false, summary, period, loading, error, onRetry, health, onConnections, onEvent, onDetails, onPeriod }: Props) {
+export default function ProgressSummary({ children, unavailable=false, summary, period, loading, error, onRetry, health, onConnections, onEvent, onDetails, onPeriod, onDay }: Props) {
   const at = health.savedAt ? new Date(health.savedAt) : null;
   const imported = at && Number.isFinite(+at) ? at.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : null;
   const healthLabel = health.loading ? 'Checking saved workouts…' : health.error ? 'Saved workouts unavailable · Retry' : health.hasSnapshot ? 'Apple Health · ' + (imported ? 'last saved ' + imported : 'saved import') : 'Apple Health · Review & import workouts';
@@ -23,17 +23,14 @@ export default function ProgressSummary({ children, unavailable=false, summary, 
       <View style={s.periodHeader}><Text style={s.eyebrow}>YOUR ACTIVITY</Text><View style={s.periodOptions}>{([7, 30] as const).map(value => <TouchableOpacity key={value} accessibilityRole="button" accessibilityLabel={`Show last ${value} days`} accessibilityState={{selected: period === value}} onPress={() => onPeriod(value)} style={[s.periodOption, period === value && s.periodSelected]}><Text style={[s.periodText, period === value && s.periodTextSelected]}>{value}D</Text></TouchableOpacity>)}</View></View>
       {unavailable ? <Text style={s.caption}>Progress is unavailable. Retry below.</Text> : loading ? <View style={s.loading}><ActivityIndicator color={colors.gold}/><Text style={s.caption}>Updating progress…</Text></View> : <>
         <View accessible accessibilityLabel={summary.activeDays + ' of ' + period + ' days with recorded activity'} style={s.scoreRow}><Text style={s.score}>{summary.activeDays}<Text style={s.denominator}> / {period}</Text></Text><Text style={s.scoreLabel}>active days</Text></View>
-        <View style={s.days}>{summary.days.map(day => <View key={day.date} style={s.day} accessible accessibilityLabel={displayDay(day.date) + ': ' + (day.active ? 'activity recorded' : 'no record')}><View style={[s.dayCircle, day.active && s.dayActive]}>{period === 7 && <Text style={[s.dayNumber, day.active && s.dayNumberActive]}>{dayDate(day.date)?.getDate()}</Text>}</View>{period === 7 && <Text style={s.dayLabel}>{dayDate(day.date)?.toLocaleDateString(undefined, { weekday: 'narrow' })}</Text>}</View>)}</View>
+        <View style={s.days}>{summary.days.map(day => <TouchableOpacity key={day.date} onPress={() => onDay(day.date)} accessibilityRole="button" style={s.day} accessibilityLabel={displayDay(day.date) + ': ' + (day.active ? 'activity recorded' : 'no record')}><View style={[s.dayCircle, day.active && s.dayActive]}>{period === 7 && <Text style={[s.dayNumber, day.active && s.dayNumberActive]}>{dayDate(day.date)?.getDate()}</Text>}</View>{period === 7 && <Text style={s.dayLabel}>{dayDate(day.date)?.toLocaleDateString(undefined, { weekday: 'narrow' })}</Text>}</TouchableOpacity>)}</View>
       </>}
       <View style={s.legend}><View style={s.legendDot}/><Text style={s.caption}>Activity recorded</Text><View style={[s.legendDot, s.legendEmpty]}/><Text style={s.caption}>No activity logged</Text></View>
       {health.hasSnapshot && !health.loading && <View style={s.watchSummary}><Icon name="watch-outline" size={18} color={colors.gold}/><View style={s.flex}><Text style={s.watchTitle}>{summary.watch.sessions} imported workouts · {summary.watch.minutes} min</Text></View></View>}
       {(error || health.error) && <TouchableOpacity accessibilityRole="button" onPress={onRetry} style={s.retry}><Text accessibilityRole="alert" style={s.error}>Some records are unavailable · Retry</Text></TouchableOpacity>}
     </View>
     <View style={s.actions}>{children}</View>
-    <View style={s.sectionHeading}><Text style={s.title}>Recent activity</Text><TouchableOpacity accessibilityRole="button" onPress={onDetails} style={s.textButton}><Text style={s.link}>View details</Text></TouchableOpacity></View>
-    <View>
-      {unavailable ? <Text style={s.empty}>Refresh to see your activity.</Text> : loading ? <Text style={s.empty}>Loading activity…</Text> : summary.recent.length ? summary.recent.slice(0, 3).map(event => <TouchableOpacity key={event.id} accessibilityRole="button" accessibilityLabel={event.title + '. ' + event.source + '. ' + displayDay(event.date)} onPress={() => onEvent(event)} style={s.event}><View style={s.flex}><Text style={s.eventTitle}>{event.title}</Text><Text style={s.caption}>{dayDate(event.date)?.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} · {event.source.split(' · ')[0]}</Text></View><Icon name="chevron-forward" color={colors.muted} size={16}/></TouchableOpacity>) : <Text style={s.empty}>Your activities will appear here.</Text>}
-    </View>
+    <TouchableOpacity accessibilityRole="button" accessibilityLabel="Explore activity calendar and daily details" onPress={onDetails} style={s.detailsLink}><View style={s.flex}><Text style={s.detailsTitle}>Explore activity</Text><Text style={s.caption}>Calendar & daily details</Text></View><Icon name="chevron-forward" color={colors.gold} size={19}/></TouchableOpacity>
     <TouchableOpacity accessibilityRole="button" accessibilityLabel="Review saved workouts and Apple Health import settings" onPress={onConnections} style={s.connection}><Icon name="watch-outline" color={colors.muted} size={20}/><Text accessibilityLiveRegion="polite" style={s.healthStatus}>{healthLabel}</Text><Icon name="chevron-forward" color={colors.muted} size={17}/></TouchableOpacity>
   </>;
 }
@@ -59,6 +56,7 @@ const s = StyleSheet.create({
   connection: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: 8, minHeight: 52, marginTop: 18 },
   link: { color: colors.gold, fontSize: 14, fontWeight: '600', lineHeight: 21 }, flex: { flex: 1, minWidth: 0 },
   loading: { minHeight: 130, justifyContent: 'center', alignItems: 'center', gap: 10 }, retry: { minHeight: 44, justifyContent: 'center' }, error: { color: colors.danger, fontSize: 14, lineHeight: 21 },
+  detailsLink: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 16, paddingVertical: 16, paddingHorizontal: 18, borderWidth: 1, borderColor: colors.border, borderRadius: 16, backgroundColor: colors.surface }, detailsTitle: { color: colors.text, fontSize: 15, fontWeight: "600" },
   sectionHeading: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginTop: 20 }, title: { ...type.card, flexShrink: 1 }, textButton: { minHeight: 44, justifyContent: 'center' },
   event: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 15, borderBottomWidth: 1, borderBottomColor: colors.border }, eventTitle: { color: colors.text, fontSize: 15, lineHeight: 22, fontWeight: '600' },
   empty: { paddingVertical: 20, color: colors.muted, fontSize: 14, lineHeight: 22 },
