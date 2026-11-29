@@ -1,3 +1,4 @@
+import ScreenTutorial from "@/components/onboarding/ScreenTutorial";
 import AppFrame from "@/components/AppFrame";
 import WatchRuntime from "@/components/watch/WatchRuntime";
 import WakeRuntime from "@/components/wake/WakeRuntime";
@@ -182,6 +183,7 @@ export default function RootLayout() {
         }}
       /></AppFrame>
 
+      <ScreenTutorial />
       <WakeRuntime />
       <WatchRuntime />
     </DiscoveryProvider>
