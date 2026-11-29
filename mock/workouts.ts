@@ -8,7 +8,7 @@ export const WorkoutsData: Workout[] = [
     exercises: [
         {
           id: "barbell-wide-bench-press",
-          title: "Barbell Wide Bench Press",
+          title: "Press Banca",
           description: "3-4 sets / 6-10 reps / heavy",
           tip: 'Drive from the elbows — feel the chest lead, not the hands.',
           completed: false,
@@ -139,7 +139,7 @@ export const WorkoutsData: Workout[] = [
 export const workoutContent: WorkoutContent = {
   "barbell-wide-bench-press": {
     id: "barbell-wide-bench-press-info",
-    title: "Barbell Wide Bench Press",
+    title: "Press Banca",
     videoUrl: "https://app.treksor.com/uploads/Barbell-Wide-Bench-Press.mp4",
     stats: {
       burn: "500 Kcal",
