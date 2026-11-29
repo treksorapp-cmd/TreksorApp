@@ -130,34 +130,20 @@ export default function TrackingScreen() {
         </ProgressSummary>
       </> : <>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back to progress overview" onPress={closeDetails} style={styles.back}><Icon name="chevron-back" color={colors.gold} size={20}/><Text style={styles.link}>Overview</Text></TouchableOpacity>
-        <View accessibilityRole="tablist" style={styles.detailTabs}>{([['activity','Activity'],['wellbeing','Wellbeing'],['plan','Plan & habits']] as const).map(([value,label])=><TouchableOpacity key={value} accessibilityRole="tab" accessibilityState={{selected:detailTab===value}} onPress={()=>setDetailTab(value)} style={[styles.detailTab,detailTab===value&&styles.selected]}><Text style={[styles.label,detailTab===value&&styles.selectedText]}>{label}</Text></TouchableOpacity>)}</View>
-        <View style={styles.periodRow}><Text style={styles.caption}>Last {period} days</Text><View style={styles.quickActions}>{([7,30] as const).map(value=><TouchableOpacity key={value} accessibilityRole="button" accessibilityLabel={'Show last '+value+' days'} accessibilityState={{selected:period===value}} onPress={()=>setPeriod(value)} style={styles.periodButton}><Text style={[styles.label,period===value&&styles.link]}>{value}D</Text></TouchableOpacity>)}</View></View>
-        {!ownReady ? <View style={styles.loading}>{extras.accountError ? <TouchableOpacity accessibilityRole="button" onPress={refresh}><Text style={styles.error}>Unable to load details · Retry</Text></TouchableOpacity> : <><ActivityIndicator color={colors.gold}/><Text style={styles.caption}>Loading detailed progress…</Text></>}</View> : <>
-          {detailTab==="activity"&&<>
-            <View style={styles.detailNote}>
-              <Text style={styles.actionTitle}>Activity calendar</Text>
-              <Text style={styles.caption}>{summary.activeDays} active days · Last {period} days</Text>
-              <View style={styles.calendarGrid}>{summary.days.map(day=><TouchableOpacity key={day.date} accessibilityRole="button" accessibilityLabel={displayDay(day.date)+(day.active?", activity recorded":", no activity logged")} accessibilityState={{selected:selectedDay===day.date}} onPress={()=>setSelectedDay(day.date)} style={[styles.calendarDay,day.active&&styles.calendarActive,selectedDay===day.date&&styles.calendarSelected]}><Text style={[styles.calendarDayText,day.active&&styles.calendarActiveText]}>{dayDate(day.date)?.getDate()}</Text></TouchableOpacity>)}</View>
-              <Text style={styles.actionTitle}>{selectedDay ? displayDay(selectedDay) : "Select a day"}</Text>
-              {(selectedDay ? summary.recent.filter(event=>event.date===selectedDay) : []).length ? (selectedDay ? summary.recent.filter(event=>event.date===selectedDay) : []).map(event=><TouchableOpacity key={event.id} accessibilityRole="button" onPress={()=>openEvent(event)} style={styles.historyEvent}><View style={styles.flex}><Text style={styles.label}>{event.title}</Text><Text style={styles.caption}>{event.source} · {displayDay(event.date)}</Text></View><Icon name="chevron-forward" size={17} color={colors.gold}/></TouchableOpacity>) : <Text style={styles.caption}>{selectedDay ? "No individual activity details recorded for this day." : "Tap a date to see its recorded activities."}</Text>}
-              {selectedDay&&<TouchableOpacity accessibilityRole="button" onPress={()=>setSelectedDay(null)} style={styles.back}><Text style={styles.link}>Show all records</Text></TouchableOpacity>}
-            </View>
-            <View style={styles.detailNote}><Text style={styles.actionTitle}>Your recorded movement</Text>
-              <Text style={styles.label}>{data.sessions} Treksor sessions · {health.loading||!health.hasSnapshot?'—':summary.watch.sessions} imported workouts</Text><Text style={styles.label}>{data.dailyWorkCount} activities · {data.dailyWorkMinutes} minutes logged manually</Text><Text style={styles.caption}>Treksor and imported workout totals remain separate because the same session may be recorded in both.</Text>
-              {health.sources.length>1&&<View accessibilityRole="tablist" style={styles.detailTabs}>{health.sources.map(source=><TouchableOpacity key={source.id} accessibilityRole="tab" accessibilityState={{selected:health.sourceId===source.id}} onPress={()=>health.selectSource(source.id)} style={[styles.detailTab,health.sourceId===source.id&&styles.selected]}><Text style={styles.label}>{source.name}</Text></TouchableOpacity>)}</View>}
-              <TouchableOpacity accessibilityRole="button" onPress={openConnections} style={styles.back}><Text style={styles.link}>Imported workout history</Text></TouchableOpacity>
-            </View>
-            <ProgressDashboard compactOverview data={data} period={period} onPeriod={setPeriod} trackers={trackingData} today={today} journalLoading={!ownExtras||extras.journalLoading} visionLoading={!ownExtras||extras.visionLoading} journalError={ownExtras&&extras.journalError} visionError={ownExtras&&extras.visionError} onRetry={refresh} onRoute={route=>route==="/(tabs)/today"?(closeDetails(),setShowRecorder(true)):router.push(route as any)} onLog={openLog} onCreate={()=>setShowAddTracker(true)} onCalendar={()=>setShowCalendar(true)}/>
-            <WalkingSummary rows={walks.rows} now={walks.now} loading={walks.loading} error={walks.error}/>
-          </>}
-          {detailTab==="wellbeing"&&<JourneyDashboard focused data={data} period={period} onPeriod={setPeriod} detailsOpen={false} onDetails={()=>setDetailTab("activity")} onCheckInSaved={date=>setExtras(s=>({...s,journeyDates:Array.from(new Set([...s.journeyDates,date]))}))}/>}
-          {detailTab==="plan"&&<>
-            <JourneyCard/>
-            <WeeklyHabits/>
-            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open Quick Notes and tasks" onPress={()=>router.push("/notes" as any)} style={styles.detailsButton}><Icon name="create-outline" color={colors.gold} size={20}/><Text style={styles.link}>Quick Notes</Text></TouchableOpacity>
-            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open goals and weekly review" onPress={()=>router.push("/progress/journey" as any)} style={styles.detailsButton}><Icon name="flag-outline" size={22} color={colors.gold}/><View style={styles.flex}><Text style={styles.actionTitle}>Goals & weekly review</Text><Text style={styles.caption}>Reflect on what matters</Text></View><Icon name="chevron-forward" size={18} color={colors.gold}/></TouchableOpacity>
-            {extras.sharedToday===true&&<Text style={styles.caption}>Your completed day is recorded in your Treksor account.</Text>}
-          </>}
+        <View style={styles.periodRow}>
+          <View><Text style={styles.actionTitle}>Explore activity</Text><Text style={styles.caption}>{summary.activeDays} active days</Text></View>
+          <View style={styles.quickActions}>{([7,30] as const).map(value=><TouchableOpacity key={value} accessibilityRole="button" accessibilityState={{selected:period===value}} accessibilityLabel={'Show last '+value+' days'} onPress={()=>{setPeriod(value);setSelectedDay(null)}} style={[styles.periodButton,period===value&&styles.selected]}><Text style={[styles.label,period===value&&styles.link]}>{value}D</Text></TouchableOpacity>)}</View>
+        </View>
+        {!ownReady ? <View style={styles.loading}>{extras.accountError ? <TouchableOpacity accessibilityRole="button" onPress={refresh}><Text style={styles.error}>Unable to load details · Retry</Text></TouchableOpacity> : <ActivityIndicator color={colors.gold}/>}</View> : <>
+          <View style={styles.calendarPanel}>
+            <View style={styles.calendarGrid}>{summary.days.map(day=><TouchableOpacity key={day.date} accessibilityRole="button" accessibilityLabel={displayDay(day.date)+(day.active?", activity recorded":", no activity logged")} accessibilityState={{selected:selectedDay===day.date}} onPress={()=>setSelectedDay(day.date)} style={styles.calendarCell}><View style={[styles.calendarDay,day.active&&styles.calendarActive,selectedDay===day.date&&styles.calendarSelected]}><Text style={[styles.calendarDayText,day.active&&styles.calendarActiveText]}>{dayDate(day.date)?.getDate()}</Text></View></TouchableOpacity>)}</View>
+            <View style={styles.calendarLegend}><View style={styles.legendDot}/><Text style={styles.caption}>Activity recorded</Text></View>
+          </View>
+          <View style={styles.dayDetails}>
+            <Text style={styles.actionTitle}>{selectedDay ? displayDay(selectedDay) : "Select a day"}</Text>
+            {selectedDay ? (summary.recent.filter(event=>event.date===selectedDay).length ? summary.recent.filter(event=>event.date===selectedDay).map(event=><TouchableOpacity key={event.id} accessibilityRole="button" onPress={()=>openEvent(event)} style={styles.historyEvent}><View style={styles.flex}><Text style={styles.label}>{event.title}</Text><Text style={styles.caption}>{event.source}</Text></View><Icon name="chevron-forward" size={17} color={colors.gold}/></TouchableOpacity>) : <Text style={styles.caption}>No detailed activity records for this day.</Text>) : <Text style={styles.caption}>Tap a date to see what you recorded.</Text>}
+          </View>
+          <TouchableOpacity accessibilityRole="button" onPress={openConnections} style={styles.healthLink}><Icon name="watch-outline" color={colors.muted} size={18}/><Text style={styles.caption}>Apple Health workouts</Text><Icon name="chevron-forward" color={colors.muted} size={16}/></TouchableOpacity>
         </>}
         <View style={styles.sync}><ProgressSyncStatus/></View>
       </>}
@@ -184,8 +170,14 @@ const styles = StyleSheet.create({
   detailTab:{minHeight:48,justifyContent:"center",alignItems:"center",flexGrow:1,padding:12,borderRadius:12,borderWidth:1,borderColor:colors.border},
   selected:{backgroundColor:colors.goldSoft,borderColor:colors.gold},selectedText:{color:colors.gold},
   periodRow:{flexDirection:"row",justifyContent:"space-between",alignItems:"center",flexWrap:"wrap",gap:8,marginTop:8},periodButton:{padding:12,minHeight:44,minWidth:44},
-  calendarGrid:{flexDirection:"row",flexWrap:"wrap",gap:8,marginVertical:8},
-  calendarDay:{width:"12.3%",minHeight:40,justifyContent:"center",alignItems:"center",borderRadius:12,borderWidth:1,borderColor:colors.border,backgroundColor:colors.surfaceRaised},
+  calendarPanel:{marginTop:18,padding:12,borderRadius:18,backgroundColor:colors.surface,borderWidth:1,borderColor:colors.border},
+  calendarGrid:{flexDirection:"row",flexWrap:"wrap",width:"100%"},
+  calendarCell:{width:"14.2857%",padding:3,alignItems:"center",justifyContent:"center"},
+  calendarDay:{width:"100%",aspectRatio:1,maxHeight:46,justifyContent:"center",alignItems:"center",borderRadius:12,borderWidth:1,borderColor:colors.border,backgroundColor:colors.surfaceRaised},
+  calendarLegend:{flexDirection:"row",alignItems:"center",gap:8,marginTop:12,paddingHorizontal:3},
+  legendDot:{width:8,height:8,borderRadius:4,backgroundColor:colors.gold},
+  dayDetails:{marginTop:18,gap:8},
+  healthLink:{marginTop:22,minHeight:44,flexDirection:"row",alignItems:"center",gap:10},
   calendarActive:{backgroundColor:colors.gold,borderColor:colors.gold},
   calendarSelected:{borderWidth:2,borderColor:colors.text},
   calendarDayText:{color:colors.secondary,fontSize:13,fontWeight:"600"},
