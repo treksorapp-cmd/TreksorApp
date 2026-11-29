@@ -58,6 +58,7 @@ export interface ProgressInput {
   walks?: {id:string;date:string;minutes:number|null}[];
   dailyActivities?: {id:string;date:string;kind:string;title:string;minutes:number|null}[];
   checkIns: Record<string, string[]>;
+  completedGymSessions?: {id:string;date:string;durationSeconds:number;setCount:number}[];
   gymSets: { id: string; exerciseName: string; kg: number; reps: number; recordedAt: string; metric?:string }[];
   reflections: { id: string; date: string }[];
   journalDates: string[];
@@ -75,6 +76,7 @@ export function buildProgressOverview(input: ProgressInput, period: 7 | 30, now 
     const date = recordedDay(raw);
     if (date && date >= days[0] && date <= today) events.push({ ...event, date });
   };
+  [...new Map((input.completedGymSessions||[]).map(x=>[x.id,x])).values()].filter(x=>Number.isFinite(x.durationSeconds)&&x.durationSeconds>0&&x.setCount>0).forEach(x=>add({id:`duration:${x.id}`,kind:"activity",title:"Gym workout",source:`Body · ${Math.floor(x.durationSeconds/60)} min ${x.durationSeconds%60} sec · ${x.setCount} sets`,route:"/body/workout/progress"},x.date));
   [...new Set(Object.values(input.checkIns).flat())].forEach(stamp => add({ id: `session:${stamp}`, kind: "session", title: "Training session completed", source: "Body · My plan", route: "/body/workout/my-plan" }, stamp));
   [...new Map(input.gymSets.map(s => [s.id, s])).values()].filter(s => Number.isFinite(s.kg) && s.kg >= 0 && Number.isInteger(s.reps) && s.reps >= 1 && s.reps <= 300).forEach(s => add({ id: `set:${s.id}`, kind: "set", title: s.exerciseName, source: s.metric==="seconds"?`Gym · ${s.reps} seconds`:s.kg===0?`Gym · ${s.reps} bodyweight reps`:`Gym · ${s.reps} reps × ${s.kg} kg`, route: "/body/workout/progress" }, s.recordedAt));
   [...new Map(input.reflections.map(r => [r.id, r])).values()].forEach(r => add({ id: `reflection:${r.id}`, kind: "reflection", title: "Reflection saved", source: "My space · Private", route: "/mental/myspace" }, r.date));
