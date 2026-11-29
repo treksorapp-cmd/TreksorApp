@@ -1,3 +1,4 @@
+import ProgressGuide from "@/components/progress/ProgressGuide";
 import DiscoveryCard from "@/components/discovery/DiscoveryCard";
 import { colors, navyOverlay } from "@/theme/architect";
 "use client"
@@ -20,6 +21,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
+  const [showProgressGuide,setShowProgressGuide] = useState(false);
   const [moodSummary,setMoodSummary]=useState<{average:number|null;days:number}>({average:null,days:0});
   const {isAuthenticated, logout, user, loading, requestResetPassword, getCurrentUser} = useAuthStore();
   const {deactivateAccount, cancelSubscription, setShowPackages} = useUserStore();
@@ -178,6 +180,8 @@ export default function ProfileScreen() {
         <TouchableOpacity onPress={()=>router.push("/mind/moments")} style={{marginHorizontal:20,padding:18,borderRadius:16,backgroundColor:"rgba(215,184,119,.08)",marginTop:18}}><Text style={{color:"#D7B877",fontWeight:"700",fontSize:17}}>Life moments & photo calendar</Text><Text style={{color:"#AAA",marginTop:7}}>Private memories, with selected moments shared by choice.</Text></TouchableOpacity>
         <TouchableOpacity onPress={() => router.push("/mind/journal")} style={{marginHorizontal:20,marginVertical:16,padding:18,borderRadius:16,backgroundColor:navyOverlay(0.3),borderWidth:1,borderColor:"rgba(242,215,164,0.42)"}}><Text style={{color:"#D7B877",fontSize:12,letterSpacing:2}}>MIND · PRIVATE</Text><Text style={{color:"#fff",fontSize:21,fontWeight:"700",marginTop:7}}>My Journal & Mood Tracking</Text><Text style={{color:"#aaa",marginTop:7}}>{moodSummary.days > 0 ? `Last 30 days · ${moodSummary.average?.toFixed(1)} / 5 · ${moodSummary.days} check-ins` : "Record how you feel and review your progress."}</Text></TouchableOpacity>
 
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open Treksor Progress guide" onPress={()=>setShowProgressGuide(true)} style={styles.guideItem}><Ionicons name="help-circle-outline" size={22} color={colors.gold}/><View style={{flex:1}}><Text style={styles.guideTitle}>How Treksor Progress works</Text></View><Ionicons name="chevron-forward" size={18} color={colors.muted}/></TouchableOpacity>
+
         {/* Subscription Plan Section */}
         {user?.plan && (
           <TouchableOpacity onPress={()=> setShowPackages(true)} style={styles.subscriptionSection}>
@@ -281,6 +285,7 @@ export default function ProfileScreen() {
           <Text style={styles.versionText}>Treksor v{Application.nativeApplicationVersion}</Text>
         </View>
       </ScrollView>
+      <ProgressGuide visible={showProgressGuide} onClose={()=>setShowProgressGuide(false)}/>
       <Modal visible={showPDF.visible} animationType="slide" presentationStyle="fullScreen">
         <PDFViewer title={showPDF.title} pdfUrl={showPDF.url} onClose={closePDF} />
       </Modal>
@@ -289,6 +294,8 @@ export default function ProfileScreen() {
 }
 
 const styles = StyleSheet.create({
+  guideItem:{marginHorizontal:20,marginTop:12,minHeight:54,borderRadius:14,borderWidth:1,borderColor:colors.border,backgroundColor:colors.surface,flexDirection:"row",alignItems:"center",gap:12,paddingHorizontal:16},
+  guideTitle:{color:colors.text,fontSize:14,fontWeight:"600"},
   container: {
     flex: 1,
     backgroundColor: colors.background,
