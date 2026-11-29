@@ -25,7 +25,7 @@ const kindLabel=(kind:SetKind)=>kind==="Warm-up"?"WARM UP":kind==="Drop"?"DROP S
 
 export default function WorkoutSession(){
   const insets=useSafeAreaInsets();
-  const active=useWorkoutStore(s=>s.activeGymWorkout),sets=useWorkoutStore(s=>s.gymSets)||[],completeSet=useWorkoutStore(s=>s.completeGymSet),setRestEnd=useWorkoutStore(s=>s.setGymRestEnd),finish=useWorkoutStore(s=>s.finishGymWorkout),discard=useWorkoutStore(s=>s.discardGymWorkout);
+  const active=useWorkoutStore(s=>s.activeGymWorkout),sets=useWorkoutStore(s=>s.gymSets)||[],completeSet=useWorkoutStore(s=>s.completeGymSet),setRestEnd=useWorkoutStore(s=>s.setGymRestEnd),toggleWorkoutPause=useWorkoutStore(s=>s.toggleGymWorkoutPause),toggleRestPause=useWorkoutStore(s=>s.toggleGymRestPause),finish=useWorkoutStore(s=>s.finishGymWorkout),discard=useWorkoutStore(s=>s.discardGymWorkout);
   const [library,setLibrary]=useState<GymExercise[]>(cachedGymCatalogue);
   const [catalogueReady,setCatalogueReady]=useState(false);
   const [values,setValues]=useState<Record<string,{kg:string;reps:string}>>({});
