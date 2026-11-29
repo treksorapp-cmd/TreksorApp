@@ -19,13 +19,13 @@ export default function WorkoutClock({active,now,completed,planned,topInset,onSk
      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Reset workout timer" onPress={onResetWorkout} style={s.iconButton}><Ionicons name="refresh" size={16} color={colors.secondary}/></TouchableOpacity>
     </View>
    </View>
-   <View style={[s.panel,s.restPanel]}>
-    <Text style={s.label}>REST</Text>
-    <Text style={[s.time,!restActive&&s.inactive,resting&&s.restTime]} numberOfLines={1} adjustsFontSizeToFit>{clockText(remaining)}</Text>
+   <View style={[s.panel,s.restPanel,resting&&s.restLit]}>
+    <Text style={[s.label,resting&&s.restInk]}>REST</Text>
+    <Text style={[s.time,!restActive&&s.inactive,resting&&s.restInk]} numberOfLines={1} adjustsFontSizeToFit>{clockText(remaining)}</Text>
     
     <View style={s.controls}>
-     <TouchableOpacity disabled={!restActive} accessibilityRole="button" accessibilityLabel={active.restPausedSeconds!=null?"Resume rest timer":"Pause rest timer"} accessibilityState={{disabled:!restActive}} onPress={onToggleRest} style={[s.primaryButton,!restActive&&s.disabledButton]}><Ionicons name={active.restPausedSeconds!=null?"play":"pause"} size={16} color={restActive?colors.gold:"#78818B"}/><Text style={[s.buttonLabel,!restActive&&s.disabledText]}>{active.restPausedSeconds!=null?"RESUME":"PAUSE"}</Text></TouchableOpacity>
-     <TouchableOpacity disabled={!restActive} accessibilityRole="button" accessibilityLabel="Reset rest timer" accessibilityState={{disabled:!restActive}} onPress={onResetRest} style={[s.iconButton,resting&&s.darkBorder,!restActive&&s.disabledButton]}><Ionicons name="refresh" size={16} color={restActive?colors.secondary:"#78818B"}/></TouchableOpacity>
+     <TouchableOpacity disabled={!restActive} accessibilityRole="button" accessibilityLabel={active.restPausedSeconds!=null?"Resume rest timer":"Pause rest timer"} accessibilityState={{disabled:!restActive}} onPress={onToggleRest} style={[s.primaryButton,resting&&s.restButton,!restActive&&s.disabledButton]}><Ionicons name={active.restPausedSeconds!=null?"play":"pause"} size={16} color={resting?"#20180B":restActive?colors.gold:"#78818B"}/><Text style={[s.buttonLabel,resting&&s.restInk,!restActive&&s.disabledText]}>{active.restPausedSeconds!=null?"RESUME":"PAUSE"}</Text></TouchableOpacity>
+     <TouchableOpacity disabled={!restActive} accessibilityRole="button" accessibilityLabel="Reset rest timer" accessibilityState={{disabled:!restActive}} onPress={onResetRest} style={[s.iconButton,resting&&s.restButton,!restActive&&s.disabledButton]}><Ionicons name="refresh" size={16} color={resting?"#20180B":restActive?colors.secondary:"#78818B"}/></TouchableOpacity>
     </View>
    </View>
   </View>
@@ -38,6 +38,9 @@ const s=StyleSheet.create({
  panel:{flex:1,minWidth:0,paddingHorizontal:10,paddingVertical:2,justifyContent:"center",alignItems:"center"},
  workoutPanel:{borderRightWidth:1,borderRightColor:"rgba(215,184,119,.18)"},
  restPanel:{},
+ restLit:{backgroundColor:"#D7B877",borderRadius:9},
+ restInk:{color:"#20180B"},
+ restButton:{borderColor:"rgba(32,24,11,.28)"},
  lit:{},
  label:{color:colors.muted,fontSize:10,fontWeight:"800",letterSpacing:1.1},
  time:{color:colors.text,textAlign:"center",width:"100%",fontSize:24,lineHeight:28,fontWeight:"650",fontVariant:["tabular-nums"],marginTop:0,includeFontPadding:false},
