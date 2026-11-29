@@ -2,7 +2,7 @@ import { colors, navyOverlay, layout } from "@/theme/architect";
 import BodyPageHeading from "@/components/BodyPageHeading";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import React,{useMemo} from "react";
-import {ScrollView,Text,TouchableOpacity,View} from "react-native";
+import {Share,ScrollView,Text,TouchableOpacity,View} from "react-native";
 import Ionicons from '@/components/ui/BrandIcon';
 import {router} from "expo-router";
 import {useWorkoutStore} from "@/store/workout-store";
@@ -54,6 +54,16 @@ export default function GymProgress(){
  <Text style={{color:"#C7C1B5",fontSize:12,marginTop:6}}>First estimated 1RM: {e.first.toFixed(1)} kg · Latest: {e.latest.toFixed(1)} kg</Text>
  <Text style={{color:"#AFA99F",fontSize:11,marginTop:5}}>Best: {e.best.toFixed(1)} kg · {e.sets} recorded sets</Text>
  </View>)}
+ <View style={{marginTop:25,paddingTop:18,borderTopWidth:1,borderTopColor:colors.border}}>
+ <Text style={{color:GOLD,fontSize:11,fontWeight:"800",letterSpacing:1.4}}>TREKSOR COMMUNITY</Text>
+ <Text style={{color:"#C7C1B5",fontSize:13,lineHeight:19,marginTop:7}}>Celebrate your progress with the people who keep you moving. Sharing is always your choice.</Text>
+ <TouchableOpacity accessibilityRole="button" accessibilityLabel="Share my gym results" onPress={()=>{const message=`TREKSOR · GYM PROGRESS\\n${sessions} sessions · ${stats.sets} sets logged · ${Math.round(stats.volume).toLocaleString()} kg total volume\\nBuilt with purpose.`;void Share.share({message}).catch(()=>{});}} style={{marginTop:14,minHeight:47,borderRadius:11,backgroundColor:GOLD,flexDirection:"row",alignItems:"center",justifyContent:"center",gap:9}}>
+ <Ionicons name="share-social-outline" size={19} color="#20190E"/><Text style={{color:"#20190E",fontSize:12,fontWeight:"800",letterSpacing:.6}}>SHARE MY RESULTS</Text>
+ </TouchableOpacity>
+ <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open Treksor community" onPress={()=>router.push("/(tabs)/community")} style={{marginTop:8,minHeight:42,flexDirection:"row",alignItems:"center",justifyContent:"center",gap:8}}>
+ <Ionicons name="people-outline" size={18} color={GOLD}/><Text style={{color:GOLD,fontSize:12,fontWeight:"800"}}>CONNECT WITH COMMUNITY</Text><Ionicons name="arrow-forward" size={15} color={GOLD}/>
+ </TouchableOpacity>
+ </View>
  <Text style={{color:"#8F8B82",fontSize:11,lineHeight:18,marginTop:13}}>Estimates use the Epley formula, capped at 12 reps. Compare consistent technique and similar effort. Training volume is the sum of kg × reps across logged sets.</Text>
  </ScrollView>;
 }
