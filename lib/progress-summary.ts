@@ -27,6 +27,7 @@ export function buildProgressSummary(data: Overview, workouts: HealthWorkout[], 
     route: '/body/workout/progress',
   });
   for (const workout of watch.rows) {
+    if (!Number.isFinite(workout.durationSeconds) || workout.durationSeconds < 60) continue;
     const date = recordedDay(workout.start);
     if (date) recent.push({ id: 'health:' + workout.id, date,
       title: workout.kind + ' · ' + Math.round(workout.durationSeconds / 60) + ' min',
