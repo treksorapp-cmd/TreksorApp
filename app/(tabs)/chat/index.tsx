@@ -105,7 +105,8 @@ export default function ChatScreen() {
   useFocusEffect(useCallback(() => {
     let active = true
     if (user?.id && currentUserId === user.id) {
-      setHistoryLoadedFor(null)
+      if (!useChatStore.getState().conversationIds[user.id] && !useChatStore.getState().chats[user.id]) setHistoryLoadedFor(null)
+      else setHistoryLoadedFor(user.id)
       void loadHistory().finally(() => {
         if (active) setHistoryLoadedFor(user.id)
       })
@@ -184,6 +185,10 @@ export default function ChatScreen() {
         </View>}
         data={messages}
         renderItem={renderMessage}
+        initialNumToRender={12}
+        maxToRenderPerBatch={12}
+        windowSize={7}
+        removeClippedSubviews={Platform.OS === "android"}
         keyExtractor={(item) => item.id}
         style={styles.messagesList}
         keyboardDismissMode="interactive"
