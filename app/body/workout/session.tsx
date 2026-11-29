@@ -13,7 +13,7 @@ import { useWorkoutStore } from "@/store/workout-store";
 import Ionicons from '@/components/ui/BrandIcon';
 import { router } from "expo-router";
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Alert, AppState, ScrollView, useWindowDimensions, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Alert, AppState, KeyboardAvoidingView, Platform, ScrollView, useWindowDimensions, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const GOLD="#D7B877",GLASS="rgba(183,221,240,0.075)";
@@ -35,6 +35,8 @@ export default function WorkoutSession(){
   const [collapsedExercises,setCollapsedExercises]=useState<Record<string,boolean>>({});
   const [collapseInitialized,setCollapseInitialized]=useState<string|null>(null);
   const positions=useRef<Record<string,number>>({});
+  const scrollRef=useRef<ScrollView>(null);
+  const focusInput=(target:number)=>{setTimeout(()=>scrollRef.current?.scrollResponderScrollNativeHandleToKeyboard?.(target,110,true),260)};
   const {height:windowHeight}=useWindowDimensions();
   const [now,setNow]=useState(Date.now());
   const [summary,setSummary]=useState<{sets:number;volume:number;seconds:number}|null>(null);
@@ -81,7 +83,8 @@ export default function WorkoutSession(){
   }
   return <View style={{flex:1,backgroundColor:colors.background}}>
     <WorkoutClock active={active} now={now} completed={logged.length} planned={plannedCount} topInset={insets.top} onSkip={()=>{setRestEnd(null);setNow(Date.now())}} onExtend={()=>{useWorkoutStore.getState().extendGymRest(15);setNow(Date.now())}} onToggleWorkout={toggleWorkoutPause} onResetWorkout={()=>Alert.alert("Reset workout timer?","The stopwatch will start from zero. Your saved sets will remain untouched.",[{text:"Cancel",style:"cancel"},{text:"Reset",onPress:resetWorkoutClock}])} onToggleRest={toggleRestPause} onResetRest={()=>{setRestEnd(null);setNow(Date.now())}}/>
-    <ScrollView scrollEventThrottle={120} onScroll={event=>{const target=event.nativeEvent.contentOffset.y+Math.min(180,windowHeight*.2);const candidate=demos.filter(item=>(positions.current[item.id]??Infinity)<=target).slice(-1)[0]||demos[0];if(candidate&&candidate.id!==visibleExercise)setVisibleExercise(candidate.id)}} contentContainerStyle={{paddingHorizontal:16,paddingTop:5,paddingBottom:insets.bottom+24}} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+    <KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS==="ios"?"padding":"height"} keyboardVerticalOffset={0}>
+    <ScrollView ref={scrollRef} automaticallyAdjustKeyboardInsets={Platform.OS==="ios"} keyboardDismissMode="interactive" scrollEventThrottle={120} onScroll={event=>{const target=event.nativeEvent.contentOffset.y+Math.min(180,windowHeight*.2);const candidate=demos.filter(item=>(positions.current[item.id]??Infinity)<=target).slice(-1)[0]||demos[0];if(candidate&&candidate.id!==visibleExercise)setVisibleExercise(candidate.id)}} contentContainerStyle={{paddingHorizontal:16,paddingTop:5,paddingBottom:insets.bottom+110}} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
       <BodyPageHeading trail="BODY / GYM / LIVE SESSION" title={active.dayName} subtitle="" style={{paddingHorizontal:0}}/>
       <View style={{padding:13,borderRadius:16,backgroundColor:GLASS,marginTop:9}}><View style={{flexDirection:"row",justifyContent:"space-between",alignItems:"center"}}><View><Text style={{color:"#AAA59A",fontSize:11,fontWeight:"800",letterSpacing:.8}}>SESSION PROGRESS</Text><Text style={{color:"white",fontSize:23,fontWeight:"800",marginTop:3}}>{completedCount}<Text style={{color:"#AFA99F",fontSize:15,fontWeight:"500"}}> / {plannedCount} sets</Text></Text></View><View style={{alignItems:"flex-end"}}><Text style={{color:"#AAA59A",fontSize:10,fontWeight:"800",letterSpacing:1}}>STARTED</Text><Text style={{color:GOLD,fontWeight:"700",fontSize:13,marginTop:3}}>{new Date(active.startedAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</Text></View></View><View style={{height:6,borderRadius:6,backgroundColor:"rgba(255,255,255,0.12)",overflow:"hidden",marginTop:10}}><View style={{height:"100%",width:`${Math.min(100,plannedCount?completedCount/plannedCount*100:0)}%`,backgroundColor:GOLD}}/></View></View>
 
@@ -104,8 +107,8 @@ export default function WorkoutSession(){
               <View style={{width:32,alignItems:"center"}}><Text style={{color:isDone?GOLD:"#E1DCD3",fontSize:17,fontWeight:"800"}}>{number}</Text></View>
               {exercise.equipment==="Bodyweight"
                 ?<View style={{flex:1,minWidth:0,height:42,alignItems:"center",justifyContent:"center",backgroundColor:navyOverlay(.24),borderRadius:10}}><Text style={{color:GOLD,fontSize:14,fontWeight:"800"}}>BW</Text></View>
-                :<TextInput editable={!isDone} accessibilityLabel={`Set ${number} weight in kilograms for ${exercise.name}`} keyboardType="decimal-pad" value={input.kg} onChangeText={kg=>setValues(old=>({...old,[key]:{...input,kg}}))} placeholder="—" placeholderTextColor="#827D74" selectTextOnFocus style={{flex:1,minWidth:0,height:42,textAlign:"center",color:"white",backgroundColor:navyOverlay(.24),borderRadius:10,fontSize:17,fontWeight:"700"}}/>}
-              <TextInput editable={!isDone} accessibilityLabel={`Set ${number} ${exercise.metric} for ${exercise.name}`} keyboardType="number-pad" value={input.reps} onChangeText={reps=>setValues(old=>({...old,[key]:{...input,reps}}))} placeholder="—" placeholderTextColor="#827D74" selectTextOnFocus style={{flex:1,minWidth:0,height:42,textAlign:"center",color:"white",backgroundColor:navyOverlay(.24),borderRadius:10,fontSize:17,fontWeight:"700"}}/>
+                :<TextInput editable={!isDone} accessibilityLabel={`Set ${number} weight in kilograms for ${exercise.name}`} keyboardType="decimal-pad" onFocus={event=>focusInput(event.nativeEvent.target)} value={input.kg} onChangeText={kg=>setValues(old=>({...old,[key]:{...input,kg}}))} placeholder="—" placeholderTextColor="#827D74" selectTextOnFocus style={{flex:1,minWidth:0,height:42,textAlign:"center",color:"white",backgroundColor:navyOverlay(.24),borderRadius:10,fontSize:17,fontWeight:"700"}}/>}
+              <TextInput editable={!isDone} accessibilityLabel={`Set ${number} ${exercise.metric} for ${exercise.name}`} keyboardType="number-pad" onFocus={event=>focusInput(event.nativeEvent.target)} value={input.reps} onChangeText={reps=>setValues(old=>({...old,[key]:{...input,reps}}))} placeholder="—" placeholderTextColor="#827D74" selectTextOnFocus style={{flex:1,minWidth:0,height:42,textAlign:"center",color:"white",backgroundColor:navyOverlay(.24),borderRadius:10,fontSize:17,fontWeight:"700"}}/>
               <TouchableOpacity accessibilityRole="button" accessibilityLabel={isDone?`Undo saved set ${number}`:`Save set ${number}`} onPress={()=>isDone&&loggedSet?Alert.alert("Undo this set?","This set will be removed from this session and progress.",[{text:"Keep",style:"cancel"},{text:"Undo",style:"destructive",onPress:()=>{useWorkoutStore.getState().removeGymSet(loggedSet.id)}}]):logSet(exercise,number)} style={{width:44,height:42,borderRadius:11,alignItems:"center",justifyContent:"center",backgroundColor:isDone?GOLD:"rgba(215,184,119,.14)"}}><Ionicons name={isDone?"checkmark":"add"} size={22} color={isDone?"#15120C":GOLD}/></TouchableOpacity>
             </View>
             <View style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between",paddingLeft:43,paddingRight:3,marginTop:4,minHeight:26}}>
@@ -119,5 +122,6 @@ export default function WorkoutSession(){
       <TouchableOpacity disabled={!logged.length} onPress={finishSession} style={{height:54,borderRadius:14,backgroundColor:logged.length?GOLD:"rgba(215,184,119,0.22)",flexDirection:"row",alignItems:"center",justifyContent:"center",gap:9,marginTop:19}}><Ionicons name="checkmark-done-outline" size={20} color={logged.length?"#15120C":"#867A61"}/><Text style={{color:logged.length?"#15120C":"#867A61",fontWeight:"900",letterSpacing:.7}}>FINISH WORKOUT</Text></TouchableOpacity>
       <TouchableOpacity onPress={()=>Alert.alert("Discard this session?","Recorded sets stay in Gym Progress. The unfinished workout will be cleared.",[{text:"Keep training",style:"cancel"},{text:"Discard session",style:"destructive",onPress:()=>{discard();router.replace("/body/workout/my-plan")}}])} style={{padding:16,alignItems:"center",marginTop:4}}><Text style={{color:"#908A80",fontSize:11,fontWeight:"700"}}>DISCARD SESSION</Text></TouchableOpacity>
     </ScrollView>
+    </KeyboardAvoidingView>
   </View>;
 }
