@@ -13,7 +13,7 @@ import { useWorkoutStore } from "@/store/workout-store";
 import Ionicons from '@/components/ui/BrandIcon';
 import { router } from "expo-router";
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Alert, AppState, KeyboardAvoidingView, Modal, Platform, ScrollView, useWindowDimensions, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Alert, AppState, Keyboard, KeyboardAvoidingView, Modal, Platform, ScrollView, useWindowDimensions, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const GOLD="#D7B877",GLASS="rgba(183,221,240,0.075)";
@@ -42,7 +42,8 @@ export default function WorkoutSession(){
   const [collapseInitialized,setCollapseInitialized]=useState<string|null>(null);
   const positions=useRef<Record<string,number>>({});
   const scrollRef=useRef<ScrollView>(null);
-  const focusInput=(target:number)=>{setTimeout(()=>scrollRef.current?.scrollResponderScrollNativeHandleToKeyboard?.(target,110,true),260)};
+  const [editingNumber,setEditingNumber]=useState(false);
+  const confirmNumber=()=>{Keyboard.dismiss();setEditingNumber(false)};
   const {height:windowHeight}=useWindowDimensions();
   const [now,setNow]=useState(Date.now());
   const [summary,setSummary]=useState<{sets:number;volume:number;seconds:number}|null>(null);
@@ -108,7 +109,7 @@ export default function WorkoutSession(){
       </View>
     </Modal>
     <KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS==="ios"?"padding":"height"} keyboardVerticalOffset={0}>
-    <ScrollView ref={scrollRef} automaticallyAdjustKeyboardInsets={Platform.OS==="ios"} keyboardDismissMode="interactive" scrollEventThrottle={120} onScroll={event=>{const target=event.nativeEvent.contentOffset.y+Math.min(180,windowHeight*.2);const candidate=demos.filter(item=>(positions.current[item.id]??Infinity)<=target).slice(-1)[0]||demos[0];if(candidate&&candidate.id!==visibleExercise)setVisibleExercise(candidate.id)}} contentContainerStyle={{paddingHorizontal:16,paddingTop:5,paddingBottom:insets.bottom+110}} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+    <ScrollView ref={scrollRef} automaticallyAdjustKeyboardInsets={false} keyboardDismissMode="none" scrollEventThrottle={120} onScroll={event=>{const target=event.nativeEvent.contentOffset.y+Math.min(180,windowHeight*.2);const candidate=demos.filter(item=>(positions.current[item.id]??Infinity)<=target).slice(-1)[0]||demos[0];if(candidate&&candidate.id!==visibleExercise)setVisibleExercise(candidate.id)}} contentContainerStyle={{paddingHorizontal:16,paddingTop:5,paddingBottom:insets.bottom+110}} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
       <View style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:10}}>
         <View style={{flex:1,minWidth:0}}><BodyPageHeading trail="BODY / GYM / LIVE SESSION" title={active.dayName} subtitle="" style={{paddingHorizontal:0}}/></View>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Swap an exercise from the library" onPress={()=>{setSwapTarget(null);setSwapQuery("");setSwapOpen(true)}} style={{flexDirection:"row",alignItems:"center",gap:5,paddingVertical:8,paddingHorizontal:5}}>
@@ -136,14 +137,14 @@ export default function WorkoutSession(){
               <View style={{width:32,height:42,alignItems:"center",justifyContent:"center",backgroundColor:navyOverlay(.24),borderRadius:10}}><Text style={{color:isDone?GOLD:"#E1DCD3",fontSize:16,fontWeight:"800",textAlign:"center",includeFontPadding:false}}>{number}</Text></View>
               {exercise.equipment==="Bodyweight"
                 ?<View style={{flex:1,minWidth:0,height:42,alignItems:"center",justifyContent:"center",backgroundColor:navyOverlay(.24),borderRadius:10}}><Text style={{color:GOLD,fontSize:14,fontWeight:"800"}}>BW</Text></View>
-                :<TextInput editable={!isDone} accessibilityLabel={`Set ${number} weight in kilograms for ${exercise.name}`} keyboardType="decimal-pad" onFocus={event=>focusInput(event.nativeEvent.target)} value={input.kg} onChangeText={kg=>setValues(old=>({...old,[key]:{...input,kg}}))} placeholder="—" placeholderTextColor="#827D74" selectTextOnFocus style={{flex:1,minWidth:0,height:42,textAlign:"center",color:"white",backgroundColor:navyOverlay(.24),borderRadius:10,fontSize:17,fontWeight:"700"}}/>}
+                :<TextInput editable={!isDone} accessibilityLabel={`Set ${number} weight in kilograms for ${exercise.name}`} keyboardType="decimal-pad" onFocus={()=>setEditingNumber(true)} value={input.kg} onChangeText={kg=>setValues(old=>({...old,[key]:{...input,kg}}))} placeholder="—" placeholderTextColor="#827D74" selectTextOnFocus style={{flex:1,minWidth:0,height:42,textAlign:"center",color:"white",backgroundColor:navyOverlay(.24),borderRadius:10,fontSize:17,fontWeight:"700"}}/>}
               <TextInput editable={!isDone} accessibilityLabel={`Set ${number} ${exercise.metric} for ${exercise.name}`} keyboardType="number-pad" onFocus={event=>focusInput(event.nativeEvent.target)} value={input.reps} onChangeText={reps=>setValues(old=>({...old,[key]:{...input,reps}}))} placeholder="—" placeholderTextColor="#827D74" selectTextOnFocus style={{flex:1,minWidth:0,height:42,textAlign:"center",color:"white",backgroundColor:navyOverlay(.24),borderRadius:10,fontSize:17,fontWeight:"700"}}/>
               <TouchableOpacity accessibilityRole="button" accessibilityLabel={isDone?`Undo saved set ${number}`:`Save set ${number}`} onPress={()=>isDone&&loggedSet?Alert.alert("Undo this set?","This set will be removed from this session and progress.",[{text:"Keep",style:"cancel"},{text:"Undo",style:"destructive",onPress:()=>{useWorkoutStore.getState().removeGymSet(loggedSet.id)}}]):logSet(exercise,number)} style={{width:44,height:42,borderRadius:11,alignItems:"center",justifyContent:"center",backgroundColor:isDone?GOLD:"rgba(215,184,119,.14)"}}><Ionicons name={isDone?"checkmark":"add"} size={22} color={isDone?"#15120C":GOLD}/></TouchableOpacity>
             </View>
-            <View style={{flexDirection:"row",alignItems:"center",backgroundColor:"#D7B877",borderRadius:7,marginTop:5,paddingHorizontal:10,minHeight:27,gap:9}}>
+            <View style={{flexDirection:"row",alignItems:"center",backgroundColor:"#D7B877",borderRadius:5,marginTop:3,paddingHorizontal:9,minHeight:21,gap:7}}>
               <Text style={{color:"#20180B",fontSize:10,fontWeight:"900",letterSpacing:.7}}>LAST</Text>
               <Text numberOfLines={1} style={{color:"#20180B",fontSize:12,fontWeight:"800",fontVariant:["tabular-nums"],flex:1}}>{previous?`${exercise.equipment==="Bodyweight"?"BW":`${previous.kg} kg`} × ${previous.reps} reps`:"No previous set"}</Text>
-              {isDone?<Text style={{color:"#20180B",fontSize:10,fontWeight:"800"}}>✓ SAVED</Text>:<TouchableOpacity accessibilityRole="button" accessibilityLabel={`Change set ${number} type`} onPress={()=>setKinds(old=>({...old,[key]:nextKind(kind)}))} style={{paddingVertical:5,paddingLeft:5}}><Text style={{color:"#20180B",fontSize:10,fontWeight:"900"}}>{kindLabel(kind)} <Ionicons name="chevron-down" size={10} color="#20180B"/></Text></TouchableOpacity>}
+              {isDone?<Text style={{color:"#20180B",fontSize:10,fontWeight:"800"}}>✓ SAVED</Text>:<TouchableOpacity accessibilityRole="button" accessibilityLabel={`Change set ${number} type`} onPress={()=>setKinds(old=>({...old,[key]:nextKind(kind)}))} style={{paddingVertical:2,paddingLeft:5}}><Text style={{color:"#20180B",fontSize:10,fontWeight:"900"}}>{kindLabel(kind)} <Ionicons name="chevron-down" size={10} color="#20180B"/></Text></TouchableOpacity>}
             </View>
           </View>;
         })}
@@ -152,6 +153,7 @@ export default function WorkoutSession(){
       <TouchableOpacity disabled={!logged.length} onPress={finishSession} style={{height:54,borderRadius:14,backgroundColor:logged.length?GOLD:"rgba(215,184,119,0.22)",flexDirection:"row",alignItems:"center",justifyContent:"center",gap:9,marginTop:19}}><Ionicons name="checkmark-done-outline" size={20} color={logged.length?"#15120C":"#867A61"}/><Text style={{color:logged.length?"#15120C":"#867A61",fontWeight:"900",letterSpacing:.7}}>FINISH WORKOUT</Text></TouchableOpacity>
       <TouchableOpacity onPress={()=>Alert.alert("Discard this session?","Recorded sets stay in Gym Progress. The unfinished workout will be cleared.",[{text:"Keep training",style:"cancel"},{text:"Discard session",style:"destructive",onPress:()=>{discard();router.replace("/body/workout/my-plan")}}])} style={{padding:16,alignItems:"center",marginTop:4}}><Text style={{color:"#908A80",fontSize:11,fontWeight:"700"}}>DISCARD SESSION</Text></TouchableOpacity>
     </ScrollView>
+    {editingNumber&&<TouchableOpacity accessibilityRole="button" accessibilityLabel="Confirm entered number" onPress={confirmNumber} style={{height:40,backgroundColor:GOLD,alignItems:"center",justifyContent:"center",flexDirection:"row",gap:8}}><Ionicons name="checkmark-circle-outline" size={18} color="#20180B"/><Text style={{color:"#20180B",fontWeight:"900",fontSize:12,letterSpacing:.6}}>DONE · CONFIRM NUMBER</Text></TouchableOpacity>}
     </KeyboardAvoidingView>
   </View>;
 }
