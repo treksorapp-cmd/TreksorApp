@@ -3,7 +3,7 @@ import {LinearGradient} from "expo-linear-gradient";
 import {StyleSheet,Text,TouchableOpacity,View} from "react-native";
 import {clockText,workoutClock} from "@/lib/workout-clock";
 import { colors, navyOverlay } from "@/theme/architect";
-type Props={active:{startedAt:string;restEndsAt?:string|null;restDuration?:number};now:number;completed:number;planned:number;topInset:number;onSkip:()=>void;onExtend:()=>void;onToggleWorkout:()=>void;onToggleRest:()=>void};
+type Props={active:{startedAt:string;restEndsAt?:string|null;restDuration?:number;workoutPausedAt?:string|null;workoutPausedMs?:number;restPausedSeconds?:number|null};now:number;completed:number;planned:number;topInset:number;onSkip:()=>void;onExtend:()=>void;onToggleWorkout:()=>void;onToggleRest:()=>void};
 export default function WorkoutClock({active,now,completed,planned,topInset,onSkip,onExtend,onToggleWorkout,onToggleRest}:Props){
  const {elapsed,remaining,resting,fraction}=workoutClock(active,now);
  return <View style={[s.shell,{paddingTop:topInset+8}]} accessibilityLabel="Workout and rest timers">
