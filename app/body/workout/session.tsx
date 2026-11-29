@@ -17,6 +17,7 @@ import { Alert, AppState, ScrollView, useWindowDimensions, Text, TextInput, Touc
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const GOLD="#D7B877",GLASS="rgba(183,221,240,0.075)";
+const restForMuscle=(muscle:string)=>/chest|back|leg|quad|hamstring|glute|pectoral|lat|espalda|pierna|pecho/i.test(muscle)?90:60;
 const weekKey=()=>{const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);d.setHours(0,0,0,0);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")};
 const muscles:Record<string,string[]>={"Full Body":["Chest","Back","Legs","Shoulders","Arms","Glutes","Core"],Upper:["Chest","Back","Shoulders","Arms"],Lower:["Legs","Glutes","Core"],Push:["Chest","Shoulders","Arms"],Pull:["Back","Arms"],Legs:["Legs","Glutes","Core"]};
 type SetKind="Working"|"Warm-up"|"Drop"|"Failure";
@@ -72,7 +73,7 @@ export default function WorkoutSession(){
     const kind=kinds[key]||"Working";
     completeSet({id:`${activeId}:${key}`,sessionId:activeId,exerciseId:exercise.id,exerciseName:exercise.name,day:activeDay,setNumber,kg,reps,recordedAt:new Date().toISOString(),setType:kind,metric:exercise.metric});
     void playCompletionFeedback();
-    setRestEnd(kind!=="Drop"&&exercise.rest_seconds>0?new Date(Date.now()+exercise.rest_seconds*1000).toISOString():null);setNow(Date.now());
+    setRestEnd(kind!=="Drop"?new Date(Date.now()+restForMuscle(exercise.muscle_group)*1000).toISOString():null);setNow(Date.now());
   }
   function finishSession(){
     if(!logged.length){Alert.alert("Log a set first","Your training session will count when you have recorded at least one set.");return}
@@ -108,7 +109,7 @@ export default function WorkoutSession(){
               <TouchableOpacity accessibilityRole="button" accessibilityLabel={isDone?`Undo saved set ${number}`:`Save set ${number}`} onPress={()=>isDone&&loggedSet?Alert.alert("Undo this set?","This set will be removed from this session and progress.",[{text:"Keep",style:"cancel"},{text:"Undo",style:"destructive",onPress:()=>{useWorkoutStore.getState().removeGymSet(loggedSet.id)}}]):logSet(exercise,number)} style={{width:44,height:42,borderRadius:11,alignItems:"center",justifyContent:"center",backgroundColor:isDone?GOLD:"rgba(215,184,119,.14)"}}><Ionicons name={isDone?"checkmark":"add"} size={22} color={isDone?"#15120C":GOLD}/></TouchableOpacity>
             </View>
             <View style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between",paddingLeft:43,paddingRight:3,marginTop:4,minHeight:26}}>
-              <Text numberOfLines={1} style={{flex:1,color:"#AAA49A",fontSize:12}}>{previous?`Last: ${exercise.equipment==="Bodyweight"?"BW":`${previous.kg} kg`} × ${previous.reps}`:"First set"}</Text>
+              <View style={{flex:1,flexDirection:"row",alignItems:"center",gap:7,minWidth:0}}><Text style={{color:"#8F8B83",fontSize:10,fontWeight:"800",letterSpacing:.6}}>LAST</Text><Text numberOfLines={1} style={{flexShrink:1,color:"#E2DCD0",fontSize:13,fontWeight:"700"}}>{previous?`${exercise.equipment==="Bodyweight"?"BW":`${previous.kg} kg`}  ×  ${previous.reps}`:"—"}</Text></View>
               {isDone?<Text style={{color:GOLD,fontSize:12,fontWeight:"800",marginLeft:8}}>✓ SAVED</Text>:<TouchableOpacity accessibilityRole="button" accessibilityLabel={`Change set ${number} type`} onPress={()=>setKinds(old=>({...old,[key]:nextKind(kind)}))} style={{paddingVertical:4,paddingHorizontal:9,borderRadius:8,backgroundColor:"rgba(215,184,119,.07)",marginLeft:8}}><Text style={{color:GOLD,fontSize:11,fontWeight:"800"}}>{kindLabel(kind)} <Ionicons name="chevron-down" size={10} color={GOLD}/></Text></TouchableOpacity>}
             </View>
           </View>;
