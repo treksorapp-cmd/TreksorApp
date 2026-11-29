@@ -119,11 +119,13 @@ export default function HomeScreen() {
           {atmosphereReady && <ImageBackground source={atmosphereUrl ? {uri:atmosphereUrl} : DAILY_HERO_IMAGES[dailyIndex]} onError={() => { if (atmosphereUrl) {setAtmosphereUrl(null);setAtmosphereMessage(null)} }} contentFit="cover" contentPosition={{left:"50%",top:"58%"}} cachePolicy="memory-disk" transition={0} style={StyleSheet.absoluteFill} />}
           <LinearGradient colors={[navyOverlay(0.96), navyOverlay(0.70), navyOverlay(0.50), colors.background]} locations={[0, 0.22, 0.57, 1]} style={StyleSheet.absoluteFill} />
           <View pointerEvents="none" style={styles.greetingWrap}>
-            <Animated.View style={[styles.greetingPulse,{opacity:pulse.interpolate({inputRange:[0,1],outputRange:[0.9,1]}),transform:[{scale:pulse.interpolate({inputRange:[0,1],outputRange:[1,1.18]})}]}]}>
-              <Animated.View style={[styles.greetingDotHalo,{opacity:pulse.interpolate({inputRange:[0,1],outputRange:[0.24,0.68]}),transform:[{scale:pulse.interpolate({inputRange:[0,1],outputRange:[1,2.4]})}]}]}/>
-              <View style={styles.greetingDot}/>
+            <View style={styles.greetingPulse}>
+              <View style={styles.greetingDotSlot}>
+                <Animated.View style={[styles.greetingDotHalo,{opacity:pulse.interpolate({inputRange:[0,1],outputRange:[0.18,0.52]}),transform:[{scale:pulse.interpolate({inputRange:[0,1],outputRange:[0.65,1.45]})}]}]}/>
+                <Animated.View style={[styles.greetingDot,{transform:[{scale:pulse.interpolate({inputRange:[0,1],outputRange:[0.75,1.35]})}]}]}/>
+              </View>
               <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} style={styles.heroGreeting}>{greeting}</Text>
-            </Animated.View>
+            </View>
           </View>
           <View style={styles.heroContent}>
             <Text style={styles.eyebrow}>YOUR DAILY DIRECTION</Text>
@@ -233,9 +235,10 @@ const styles = StyleSheet.create({
   heroSub: { color: "#D0C8B9", fontSize: 12, letterSpacing: 0.7, marginTop: 4 },
   sectionCount: { color: GOLD, fontSize: 10, fontWeight: "700", letterSpacing: 1.5 },
   greetingWrap:{position:"absolute",top:17,right:24,zIndex:2,maxWidth:"62%",alignSelf:"flex-end"},
-  greetingPulse:{flexDirection:"row",alignItems:"center",gap:9},
+  greetingPulse:{flexDirection:"row",alignItems:"center",gap:10},
+  greetingDotSlot:{width:22,height:22,alignItems:"center",justifyContent:"center",overflow:"hidden"},
   greetingDot:{width:7,height:7,borderRadius:4,backgroundColor:GOLD,shadowColor:GOLD,shadowOpacity:.8,shadowRadius:6,shadowOffset:{width:0,height:0}},
-  greetingDotHalo:{position:"absolute",left:-4,width:15,height:15,borderRadius:8,backgroundColor:GOLD},
+  greetingDotHalo:{position:"absolute",width:14,height:14,borderRadius:7,backgroundColor:GOLD},
   heroGreeting:{...type.caption,color:GOLD,fontSize:15,fontWeight:"600",letterSpacing:0.35,textShadowColor:"rgba(0,0,0,0.35)",textShadowOffset:{width:0,height:1},textShadowRadius:3},
   intro: { marginBottom: 34 },
   eyebrow: { color: GOLD, fontSize: 10, fontWeight: "600", letterSpacing: 2.1, marginBottom: 3 },
