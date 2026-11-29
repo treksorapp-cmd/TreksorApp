@@ -93,7 +93,6 @@ export default function WorkoutSession(){
           <Ionicons name={collapsedExercises[exercise.id]?"chevron-down":"chevron-up"} size={20} color={GOLD}/>
         </TouchableOpacity>
         {!collapsedExercises[exercise.id]&&<>
-        {!!exercise.instructions&&<Text style={{color:"#C8C2B7",fontSize:14,lineHeight:20,marginTop:6}}>{exercise.instructions}</Text>}
         {catalogueReady&&!!exercise.serverId&&(!!exercise.videoUrl||!!exercise.video_path)&&<ExerciseVideo key={`${exercise.serverId}:${exercise.video_path||"none"}`} exerciseId={exercise.serverId} videoUrl={exercise.videoUrl} videoPath={exercise.video_path} active={playingId===exercise.id} loadEnabled={playingId===exercise.id||demos[playingIndex+1]?.id===exercise.id}/>}
         <View style={{flexDirection:"row",alignItems:"center",gap:8,marginTop:12,marginBottom:5,paddingHorizontal:3}}><Text style={{width:32,color:"#AAA49A",fontSize:11,fontWeight:"800"}}>SET</Text><Text style={{flex:1,textAlign:"center",color:"#AAA49A",fontSize:11,fontWeight:"800"}}>{exercise.equipment==="Bodyweight"?"BODYWEIGHT":"KG"}</Text><Text style={{flex:1,textAlign:"center",color:"#AAA49A",fontSize:11,fontWeight:"800"}}>{exercise.metric.toUpperCase()}</Text><View style={{width:44}}/></View>
         {Array.from({length:exercise.sets},(_,indexSet)=>{
