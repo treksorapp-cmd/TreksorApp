@@ -83,10 +83,11 @@ export default function HomeScreen() {
 
   const [now,setNow]=useState(()=>new Date());
   const [atmosphereUrl,setAtmosphereUrl]=useState<string | null>(null);
+  const [atmosphereReady,setAtmosphereReady]=useState(false);
   const [atmosphereMessage,setAtmosphereMessage]=useState<readonly [string,string,string] | null>(null);
   const refreshAtmosphere=useCallback(async()=>{
     const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),8000);
-    try{const response=await fetch(ATMOSPHERE_ENDPOINT.replace("published_at=lte.","published_at=lte."+encodeURIComponent(new Date().toISOString())),{headers:{apikey:SUPABASE_PUBLISHABLE_KEY},signal:controller.signal});if(!response.ok)return;const rows=await response.json();const url=rows?.[0]?.public_url;if(typeof url==="string"&&url.startsWith("https://")){setAtmosphereUrl(url);const row=rows[0];const heading=typeof row.headline==="string"?row.headline.trim():typeof row.title==="string"?row.title.trim():"";const subtitle=typeof row.subtitle==="string"?row.subtitle.trim():typeof row.caption==="string"?row.caption.trim():"";const lines=heading.split(/\n|\|/).map((part:string)=>part.trim()).filter(Boolean);setAtmosphereMessage(lines.length>=2?[lines[0],lines.slice(1).join(" "),subtitle]:null)}}catch{}finally{clearTimeout(timeout)}
+    try{const response=await fetch(ATMOSPHERE_ENDPOINT.replace("published_at=lte.","published_at=lte."+encodeURIComponent(new Date().toISOString())),{headers:{apikey:SUPABASE_PUBLISHABLE_KEY},signal:controller.signal});if(!response.ok)return;const rows=await response.json();const url=rows?.[0]?.public_url;if(typeof url==="string"&&url.startsWith("https://")){setAtmosphereUrl(url);const row=rows[0];const heading=typeof row.headline==="string"?row.headline.trim():typeof row.title==="string"?row.title.trim():"";const subtitle=typeof row.subtitle==="string"?row.subtitle.trim():typeof row.caption==="string"?row.caption.trim():"";const lines=heading.split(/\n|\|/).map((part:string)=>part.trim()).filter(Boolean);setAtmosphereMessage(lines.length>=2?[lines[0],lines.slice(1).join(" "),subtitle]:null)}}catch{}finally{setAtmosphereReady(true);clearTimeout(timeout)}
   },[]);
   useContentRefresh(refreshAtmosphere);
   const reveal=useRef(new Animated.Value(0)).current;
@@ -112,7 +113,7 @@ export default function HomeScreen() {
     <SafeAreaView style={styles.screen} edges={hasFixedHeader ? [] : ["top"]}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Animated.View style={[styles.hero,{opacity:reveal,transform:[{translateY:reveal.interpolate({inputRange:[0,1],outputRange:[12,0]})}]}]}>
-          <ImageBackground source={atmosphereUrl ? {uri:atmosphereUrl} : DAILY_HERO_IMAGES[dailyIndex]} onError={() => { if (atmosphereUrl) {setAtmosphereUrl(null);setAtmosphereMessage(null)} }} contentFit="cover" contentPosition={{left:"50%",top:"58%"}} cachePolicy="memory-disk" transition={350} style={StyleSheet.absoluteFill} />
+          {atmosphereReady && <ImageBackground source={atmosphereUrl ? {uri:atmosphereUrl} : DAILY_HERO_IMAGES[dailyIndex]} onError={() => { if (atmosphereUrl) {setAtmosphereUrl(null);setAtmosphereMessage(null)} }} contentFit="cover" contentPosition={{left:"50%",top:"58%"}} cachePolicy="memory-disk" transition={0} style={StyleSheet.absoluteFill} />}
           <LinearGradient colors={[navyOverlay(0.96), navyOverlay(0.70), navyOverlay(0.50), colors.background]} locations={[0, 0.22, 0.57, 1]} style={StyleSheet.absoluteFill} />
           <Animated.View pointerEvents="none" style={[styles.greetingWrap,!reducedMotion&&{opacity:pulse.interpolate({inputRange:[0,1],outputRange:[0.92,1]}),transform:[{scale:pulse.interpolate({inputRange:[0,1],outputRange:[1,1.045]})}]}]}>
             <Animated.Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} style={styles.heroGreeting}>{greeting}</Animated.Text>
