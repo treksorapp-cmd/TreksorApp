@@ -20,18 +20,19 @@ export default function ProgressSummary({ children, unavailable=false, summary, 
   const recorded = summary.recent.length;
   const watchSessions = summary.watch.sessions;
   const watchMinutes = summary.watch.minutes;
+  const share = period ? active / period : 0;
   const wins = active === 0
-    ? 'A fresh start is ready whenever you are.'
-    : active === period
-      ? 'Every day has a recorded action. Brilliant consistency!'
-      : active >= Math.ceil(period * 0.6)
-        ? `${active} active days — strong momentum!`
-        : `${active} active ${active === 1 ? 'day' : 'days'} — every step counts.`;
+    ? 'Your next chapter starts with one action.'
+    : share >= 0.8 ? `${active} active days. Outstanding consistency.`
+    : share >= 0.45 ? `${active} active days. You're building momentum.`
+    : `${active} active ${active === 1 ? 'day' : 'days'}. Every step matters.`;
   const nextStep = active === 0
-    ? 'Start with one small action today.'
+    ? 'Choose one achievable action to record today.'
     : active === period
-      ? 'Keep your rhythm and make time to recover.'
-      : 'Aim for one more active day next ' + (period === 7 ? 'week.' : 'month.');
+      ? 'Protect your momentum with time to recover.'
+      : 'Try adding one more active day to your next ' + period + '-day window.';
+  const periodName = period === 7 ? 'LAST 7 DAYS' : 'LAST 30 DAYS';
+  const dataCaution = error || health.error || health.loading;
   const at = health.savedAt ? new Date(health.savedAt) : null;
   const imported = at && Number.isFinite(+at) ? at.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : null;
   const healthLabel = health.loading ? 'Apple Health · Syncing' : health.error ? 'Apple Health · Retry' : health.hasSnapshot ? 'Apple Health · ' + (imported || 'Connected') : 'Connect Apple Health';
@@ -43,10 +44,10 @@ export default function ProgressSummary({ children, unavailable=false, summary, 
         <View style={s.days}>{summary.days.map(day => <TouchableOpacity key={day.date} onPress={() => onDay(day.date)} accessibilityRole="button" style={s.day} accessibilityLabel={displayDay(day.date) + ': ' + (day.active ? 'activity recorded' : 'no record')}><View style={[s.dayCircle, day.active && s.dayActive]}><Text style={[s.dayNumber, day.active && s.dayNumberActive]}>{dayDate(day.date)?.getDate()}</Text></View>{period === 7 && <Text style={s.dayLabel}>{dayDate(day.date)?.toLocaleDateString(undefined, { weekday: 'narrow' })}</Text>}</TouchableOpacity>)}</View>
       </>}
       {!loading && !unavailable && <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open your progress highlights and detailed activity" onPress={() => setInsightsOpen(true)} activeOpacity={0.84} style={s.insightCard}>
-        <View style={s.insightHeader}><Text style={s.insightEyebrow}>{period === 7 ? 'YOUR WEEK IN REVIEW' : 'YOUR MONTH IN REVIEW'}</Text><Icon name="chevron-forward" color={colors.gold} size={17}/></View>
-        <Text style={s.insightWin}>✦  {wins}</Text>
+        <View style={s.insightHeader}><Text style={s.insightEyebrow}>{periodName + ' · YOUR HIGHLIGHTS'}</Text><Icon name="chevron-forward" color={colors.gold} size={17}/></View>
+        <Text style={s.insightWin}>{wins}</Text>
         <Text style={s.insightNext}>NEXT STEP  ·  {nextStep}</Text>
-        <Text style={s.insightLink}>Explore your progress</Text>
+        <Text style={s.insightLink}>View insights  →</Text>
       </TouchableOpacity>}
       <View style={s.legend}><View style={s.legendDot}/><Text style={s.caption}>Recorded</Text><View style={[s.legendDot, s.legendEmpty]}/><Text style={s.caption}>Not recorded</Text></View>
       {health.hasSnapshot && !health.loading && <View style={s.watchSummary}><Icon name="watch-outline" size={18} color={colors.gold}/><View style={s.flex}><Text style={s.watchTitle}>{summary.watch.sessions} imported workouts · {summary.watch.minutes} min</Text></View></View>}
@@ -57,16 +58,17 @@ export default function ProgressSummary({ children, unavailable=false, summary, 
     <TouchableOpacity accessibilityRole="button" accessibilityLabel="Review saved workouts and Apple Health import settings" onPress={onConnections} style={s.connection}><Icon name="watch-outline" color={colors.muted} size={20}/><Text accessibilityLiveRegion="polite" style={s.healthStatus}>{healthLabel}</Text><Icon name="chevron-forward" color={colors.muted} size={17}/></TouchableOpacity>
     <Modal visible={insightsOpen} transparent animationType="slide" onRequestClose={() => setInsightsOpen(false)}>
       <View style={s.insightBackdrop}><View style={s.insightSheet}>
-        <View style={s.insightSheetTop}><Text style={s.insightEyebrow}>{period === 7 ? 'YOUR WEEK' : 'YOUR MONTH'} · IN REVIEW</Text><TouchableOpacity accessibilityRole="button" accessibilityLabel="Close progress details" onPress={() => setInsightsOpen(false)} style={s.closeButton}><Icon name="close" color={colors.text} size={23}/></TouchableOpacity></View>
+        <View style={s.insightSheetTop}><Text style={s.insightEyebrow}>{periodName} · IN REVIEW</Text><TouchableOpacity accessibilityRole="button" accessibilityLabel="Close progress details" onPress={() => setInsightsOpen(false)} style={s.closeButton}><Icon name="close" color={colors.text} size={23}/></TouchableOpacity></View>
         <ScrollView contentContainerStyle={s.insightSheetContent}>
           <Text style={s.insightTitle}>Progress worth noticing.</Text>
           <Text style={s.insightWin}>{wins}</Text>
+          {dataCaution && <Text style={s.insightFootnote}>Some sources are still syncing or unavailable; totals may change.</Text>}
           <View style={s.insightMetrics}>
             <View style={s.insightMetric}><Text style={s.insightValue}>{active} / {period}</Text><Text style={s.caption}>Active days</Text></View>
             <View style={s.insightMetric}><Text style={s.insightValue}>{recorded}</Text><Text style={s.caption}>Recorded activity entries</Text></View>
             {health.hasSnapshot && <><View style={s.insightMetric}><Text style={s.insightValue}>{watchSessions}</Text><Text style={s.caption}>Apple Health workouts</Text></View><View style={s.insightMetric}><Text style={s.insightValue}>{watchMinutes}</Text><Text style={s.caption}>Apple Health minutes</Text></View></>}
           </View>
-          <Text style={s.insightSubheading}>A positive next step</Text><Text style={s.insightBody}>{nextStep}</Text>
+          <Text style={s.insightSubheading}>YOUR NEXT STEP</Text><Text style={s.insightBody}>{nextStep}</Text>
           <Text style={s.insightFootnote}>Based on saved Treksor actions and the latest imported Apple Health snapshot. Active days count each calendar day once; workout records from different sources are not automatically deduplicated. An unrecorded day is not a failed day.</Text>
           <TouchableOpacity accessibilityRole="button" onPress={() => setInsightsOpen(false)} style={s.insightDone}><Text style={s.insightDoneText}>Keep going</Text></TouchableOpacity>
         </ScrollView>
@@ -76,12 +78,12 @@ export default function ProgressSummary({ children, unavailable=false, summary, 
 }
 
 const s = StyleSheet.create({
-  insightCard: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 13, gap: 7 },
+  insightCard: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 14, paddingBottom: 3, gap: 6 },
   insightHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   insightEyebrow: { ...type.eyebrow, color: colors.gold, fontSize: 10, letterSpacing: 1.3 },
   insightWin: { color: colors.text, fontSize: 14, lineHeight: 21, fontWeight: '600' },
-  insightNext: { color: colors.secondary, fontSize: 12, lineHeight: 19 },
-  insightLink: { color: colors.gold, fontSize: 12, fontWeight: '600', marginTop: 3 },
+  insightNext: { color: colors.secondary, fontSize: 12, lineHeight: 18 },
+  insightLink: { color: colors.gold, fontSize: 12, fontWeight: '600', marginTop: 4 },
   insightBackdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.75)' },
   insightSheet: { backgroundColor: colors.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, borderColor: colors.border, borderWidth: 1, maxHeight: '85%' },
   insightSheetTop: { paddingHorizontal: 22, paddingTop: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
