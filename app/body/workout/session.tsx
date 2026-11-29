@@ -140,12 +140,10 @@ export default function WorkoutSession(){
               <TextInput editable={!isDone} accessibilityLabel={`Set ${number} ${exercise.metric} for ${exercise.name}`} keyboardType="number-pad" onFocus={event=>focusInput(event.nativeEvent.target)} value={input.reps} onChangeText={reps=>setValues(old=>({...old,[key]:{...input,reps}}))} placeholder="—" placeholderTextColor="#827D74" selectTextOnFocus style={{flex:1,minWidth:0,height:42,textAlign:"center",color:"white",backgroundColor:navyOverlay(.24),borderRadius:10,fontSize:17,fontWeight:"700"}}/>
               <TouchableOpacity accessibilityRole="button" accessibilityLabel={isDone?`Undo saved set ${number}`:`Save set ${number}`} onPress={()=>isDone&&loggedSet?Alert.alert("Undo this set?","This set will be removed from this session and progress.",[{text:"Keep",style:"cancel"},{text:"Undo",style:"destructive",onPress:()=>{useWorkoutStore.getState().removeGymSet(loggedSet.id)}}]):logSet(exercise,number)} style={{width:44,height:42,borderRadius:11,alignItems:"center",justifyContent:"center",backgroundColor:isDone?GOLD:"rgba(215,184,119,.14)"}}><Ionicons name={isDone?"checkmark":"add"} size={22} color={isDone?"#15120C":GOLD}/></TouchableOpacity>
             </View>
-            <View style={{flexDirection:"row",alignItems:"center",paddingLeft:43,paddingRight:3,marginTop:3,minHeight:23,gap:8}}>
-              <View style={{flex:1,minWidth:0,flexDirection:"row",alignItems:"baseline",gap:6}}>
-                <Text style={{color:"#888781",fontSize:10,fontWeight:"700",letterSpacing:.5}}>Last</Text>
-                <Text numberOfLines={1} style={{color:"#B9B4AB",fontSize:12,fontWeight:"600",fontVariant:["tabular-nums"],flexShrink:1}}>{previous?`${exercise.equipment==="Bodyweight"?"BW":`${previous.kg} kg`} × ${previous.reps}`:"—"}</Text>
-              </View>
-              {isDone?<Text style={{color:GOLD,fontSize:11,fontWeight:"800"}}>✓ SAVED</Text>:<TouchableOpacity accessibilityRole="button" accessibilityLabel={`Change set ${number} type`} onPress={()=>setKinds(old=>({...old,[key]:nextKind(kind)}))} style={{paddingVertical:3,paddingHorizontal:5}}><Text style={{color:GOLD,fontSize:11,fontWeight:"800"}}>{kindLabel(kind)} <Ionicons name="chevron-down" size={10} color={GOLD}/></Text></TouchableOpacity>}
+            <View style={{flexDirection:"row",alignItems:"center",backgroundColor:"#D7B877",borderRadius:7,marginTop:5,paddingHorizontal:10,minHeight:27,gap:9}}>
+              <Text style={{color:"#20180B",fontSize:10,fontWeight:"900",letterSpacing:.7}}>LAST</Text>
+              <Text numberOfLines={1} style={{color:"#20180B",fontSize:12,fontWeight:"800",fontVariant:["tabular-nums"],flex:1}}>{previous?`${exercise.equipment==="Bodyweight"?"BW":`${previous.kg} kg`} × ${previous.reps} reps`:"No previous set"}</Text>
+              {isDone?<Text style={{color:"#20180B",fontSize:10,fontWeight:"800"}}>✓ SAVED</Text>:<TouchableOpacity accessibilityRole="button" accessibilityLabel={`Change set ${number} type`} onPress={()=>setKinds(old=>({...old,[key]:nextKind(kind)}))} style={{paddingVertical:5,paddingLeft:5}}><Text style={{color:"#20180B",fontSize:10,fontWeight:"900"}}>{kindLabel(kind)} <Ionicons name="chevron-down" size={10} color="#20180B"/></Text></TouchableOpacity>}
             </View>
           </View>;
         })}
