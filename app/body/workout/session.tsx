@@ -27,6 +27,7 @@ export default function WorkoutSession(){
   const insets=useSafeAreaInsets();
   const active=useWorkoutStore(s=>s.activeGymWorkout),sets=useWorkoutStore(s=>s.gymSets)||[],completeSet=useWorkoutStore(s=>s.completeGymSet),setRestEnd=useWorkoutStore(s=>s.setGymRestEnd),finish=useWorkoutStore(s=>s.finishGymWorkout),discard=useWorkoutStore(s=>s.discardGymWorkout);
   const [library,setLibrary]=useState<GymExercise[]>(cachedGymCatalogue);
+  const [catalogueReady,setCatalogueReady]=useState(false);
   const [values,setValues]=useState<Record<string,{kg:string;reps:string}>>({});
   const [kinds,setKinds]=useState<Record<string,SetKind>>({});
   const [visibleExercise,setVisibleExercise]=useState<string|null>(null);
@@ -34,17 +35,17 @@ export default function WorkoutSession(){
   const {height:windowHeight}=useWindowDimensions();
   const [now,setNow]=useState(Date.now());
   const [summary,setSummary]=useState<{sets:number;volume:number;seconds:number}|null>(null);
-  useEffect(()=>{let mounted=true;getGymCatalogue().then(items=>{if(mounted)setLibrary(items)}).catch(()=>{});return()=>{mounted=false}},[]);
+  useEffect(()=>{let mounted=true;getGymCatalogue().then(items=>{if(mounted){setLibrary(items);setCatalogueReady(true)}}).catch(()=>{if(mounted)setCatalogueReady(true)});return()=>{mounted=false}},[]);
   useEffect(()=>{const timer=setInterval(()=>{if(AppState.currentState==="active")setNow(Date.now())},500);const resume=AppState.addEventListener("change",state=>{if(state==="active")setNow(Date.now())});return()=>{clearInterval(timer);resume.remove()}},[]);
   const exercises=useMemo(()=>{
     if(!active)return[];
     const selected=active.exerciseIds.map(id=>library.find(item=>item.id===id)).filter((item):item is GymExercise=>Boolean(item));
     return selected.map(e=>({...e,...active.prescriptions?.[e.id]}));
   },[active,library]);
-  const demos=exercises.filter(item=>!!item.videoUrl||!!item.video_path);
+  const demos=catalogueReady?exercises.filter(item=>!!item.serverId&&(!!item.videoUrl||!!item.video_path)):[];
   const playingId=visibleExercise||demos[0]?.id;
   const playingIndex=demos.findIndex(item=>item.id===playingId);
-  useEffect(()=>{for(const item of demos.slice(Math.max(0,playingIndex),Math.max(0,playingIndex)+2))void resolveExerciseVideo(item.serverId||item.id,item.video_path,item.videoUrl).catch(()=>{});},[playingId,library]);
+  useEffect(()=>{for(const item of demos.slice(Math.max(0,playingIndex),Math.max(0,playingIndex)+2))void resolveExerciseVideo(item.serverId!,item.video_path,item.videoUrl).catch(()=>{});},[playingId,library,catalogueReady]);
   const logged=active?sets.filter(item=>item.sessionId===active.id):[];
   const completedKeys=new Set(active?.completedSetIds||[]);
   const rest=active?workoutClock(active,now).remaining:0;
@@ -84,7 +85,7 @@ export default function WorkoutSession(){
       {exercises.map((exercise,index)=><View key={exercise.id} onLayout={event=>{positions.current[exercise.id]=event.nativeEvent.layout.y}} style={{marginTop:14,padding:16,borderRadius:18,backgroundColor:GLASS,borderWidth:1,borderColor:colors.border}}>
         <View style={{flexDirection:"row",alignItems:"flex-start",gap:11}}><View style={{width:31,height:31,borderRadius:10,backgroundColor:"rgba(215,184,119,0.13)",alignItems:"center",justifyContent:"center"}}><Text style={{color:GOLD,fontWeight:"800",fontSize:12}}>{String(index+1).padStart(2,"0")}</Text></View><View style={{flex:1}}><Text style={{color:"#F6F3EC",fontSize:16,fontWeight:"800",lineHeight:22}}>{exercise.name}</Text><Text style={{color:"#AFA99F",fontSize:11,marginTop:5}}>{exercise.muscle_group}{exercise.equipment?` · ${exercise.equipment}`:""}</Text></View>{(!!exercise.videoUrl||!!exercise.video_path)&&<TouchableOpacity onPress={()=>setVisibleExercise(exercise.id)} accessibilityRole="button" style={{padding:7}}><Ionicons name="videocam-outline" size={20} color={GOLD}/></TouchableOpacity>}</View>
         {!!exercise.instructions&&<Text style={{color:"#C8C2B7",fontSize:12,lineHeight:18,marginTop:11}}>{exercise.instructions}</Text>}
-        {(!!exercise.videoUrl||!!exercise.video_path)&&<ExerciseVideo exerciseId={exercise.serverId||exercise.id} videoUrl={exercise.videoUrl} videoPath={exercise.video_path} active={playingId===exercise.id} loadEnabled={playingId===exercise.id||demos[playingIndex+1]?.id===exercise.id}/>}
+        {catalogueReady&&!!exercise.serverId&&(!!exercise.videoUrl||!!exercise.video_path)&&<ExerciseVideo key={`${exercise.serverId}:${exercise.video_path||"none"}`} exerciseId={exercise.serverId} videoUrl={exercise.videoUrl} videoPath={exercise.video_path} active={playingId===exercise.id} loadEnabled={playingId===exercise.id||demos[playingIndex+1]?.id===exercise.id}/>}
         <View style={{flexDirection:"row",justifyContent:"space-between",marginTop:18,marginBottom:8,paddingHorizontal:3}}><Text style={{color:"#8E8A80",fontSize:9,fontWeight:"800",letterSpacing:1}}>SET</Text><Text style={{color:"#8E8A80",fontSize:9,fontWeight:"800",letterSpacing:1}}>PREVIOUS</Text><Text style={{color:"#8E8A80",fontSize:9,fontWeight:"800",letterSpacing:1}}>LOAD × {exercise.metric.toUpperCase()}</Text><View style={{width:40}}/></View>
         {Array.from({length:exercise.sets},(_,indexSet)=>{
           const number=indexSet+1,key=`${exercise.id}:${number}`,isDone=completedKeys.has(key),loggedSet=logged.find(item=>item.exerciseId===exercise.id&&item.setNumber===number),input=loggedSet?{kg:String(loggedSet.kg),reps:String(loggedSet.reps)}:seedValue(exercise,number),previous=sets.filter(item=>item.exerciseId===exercise.id&&(!item.sessionId||item.sessionId!==active.id)).slice(-1)[0];
