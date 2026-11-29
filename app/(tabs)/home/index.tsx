@@ -99,7 +99,7 @@ export default function HomeScreen() {
     pillarList.current?.scrollToOffset({offset:index*pillarStep,animated:!reducedMotion});
   };
   const pulse=useRef(new Animated.Value(0)).current;
-  useEffect(()=>{pulse.setValue(0);const loop=Animated.loop(Animated.sequence([Animated.timing(pulse,{toValue:1,duration:1050,easing:Easing.inOut(Easing.sin),useNativeDriver:true,isInteraction:false}),Animated.timing(pulse,{toValue:0,duration:1050,easing:Easing.inOut(Easing.sin),useNativeDriver:true,isInteraction:false})]),{resetBeforeIteration:true});loop.start();return()=>loop.stop()},[pulse]);
+  useEffect(()=>{pulse.setValue(0);const loop=Animated.loop(Animated.sequence([Animated.timing(pulse,{toValue:1,duration:1550,easing:Easing.inOut(Easing.sin),useNativeDriver:true,isInteraction:false}),Animated.timing(pulse,{toValue:0,duration:1050,easing:Easing.inOut(Easing.sin),useNativeDriver:true,isInteraction:false})]),{resetBeforeIteration:true});loop.start();return()=>loop.stop()},[pulse]);
   useEffect(()=>{Animated.timing(reveal,{toValue:1,duration:reducedMotion?0:480,easing:Easing.out(Easing.cubic),useNativeDriver:true}).start()},[reveal,reducedMotion]);
   useEffect(()=>{const refresh=()=>setNow(new Date());const timer=setInterval(refresh,15000);const sub=AppState.addEventListener("change",v=>{if(v==="active")refresh()});return()=>{clearInterval(timer);sub.remove()}},[]);
   const hour = now.getHours();
@@ -121,8 +121,8 @@ export default function HomeScreen() {
           <View pointerEvents="none" style={styles.greetingWrap}>
             <View style={styles.greetingPulse}>
               <View style={styles.greetingDotSlot}>
-                <Animated.View style={[styles.greetingDotHalo,{opacity:pulse.interpolate({inputRange:[0,1],outputRange:[0.18,0.52]}),transform:[{scale:pulse.interpolate({inputRange:[0,1],outputRange:[0.65,1.45]})}]}]}/>
-                <Animated.View style={[styles.greetingDot,{transform:[{scale:pulse.interpolate({inputRange:[0,1],outputRange:[0.75,1.35]})}]}]}/>
+                <Animated.View style={[styles.greetingDotHalo,{opacity:pulse.interpolate({inputRange:[0,1],outputRange:[0.12,0.28]}),transform:[{scale:pulse.interpolate({inputRange:[0,1],outputRange:[0.8,1.15]})}]}]}/>
+                <Animated.View style={[styles.greetingDot,{transform:[{scale:pulse.interpolate({inputRange:[0,1],outputRange:[0.9,1.12]})}]}]}/>
               </View>
               <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} style={styles.heroGreeting}>{greeting}</Text>
             </View>
@@ -235,10 +235,10 @@ const styles = StyleSheet.create({
   heroSub: { color: "#D0C8B9", fontSize: 12, letterSpacing: 0.7, marginTop: 4 },
   sectionCount: { color: GOLD, fontSize: 10, fontWeight: "700", letterSpacing: 1.5 },
   greetingWrap:{position:"absolute",top:17,right:24,zIndex:2,maxWidth:"62%",alignSelf:"flex-end"},
-  greetingPulse:{flexDirection:"row",alignItems:"center",gap:10},
-  greetingDotSlot:{width:22,height:22,alignItems:"center",justifyContent:"center",overflow:"hidden"},
-  greetingDot:{width:7,height:7,borderRadius:4,backgroundColor:GOLD,shadowColor:GOLD,shadowOpacity:.8,shadowRadius:6,shadowOffset:{width:0,height:0}},
-  greetingDotHalo:{position:"absolute",width:14,height:14,borderRadius:7,backgroundColor:GOLD},
+  greetingPulse:{flexDirection:"row",alignItems:"center",gap:7},
+  greetingDotSlot:{width:16,height:16,alignItems:"center",justifyContent:"center",overflow:"hidden"},
+  greetingDot:{width:5,height:5,borderRadius:3,backgroundColor:GOLD,shadowColor:GOLD,shadowOpacity:.8,shadowRadius:6,shadowOffset:{width:0,height:0}},
+  greetingDotHalo:{position:"absolute",width:10,height:10,borderRadius:5,backgroundColor:GOLD},
   heroGreeting:{...type.caption,color:GOLD,fontSize:15,fontWeight:"600",letterSpacing:0.35,textShadowColor:"rgba(0,0,0,0.35)",textShadowOffset:{width:0,height:1},textShadowRadius:3},
   intro: { marginBottom: 34 },
   eyebrow: { color: GOLD, fontSize: 10, fontWeight: "600", letterSpacing: 2.1, marginBottom: 3 },
