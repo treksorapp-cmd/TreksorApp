@@ -103,6 +103,7 @@ export default function TrackingScreen() {
   const summary=buildProgressSummary(data,health.rows,health.sourceId,period,now);
   const refresh=()=>{setReload(v=>v+1);void health.refresh();void dailyWork.reload();void walks.reload()};
   const openDetails=(tab:typeof detailTab)=>{setSelectedDay(null);setDetailTab(tab);setShowAdvanced(true);scroll.current?.scrollTo({y:0,animated:false})};
+  const openDay=(date:string)=>{setSelectedDay(date);setDetailTab("activity");setShowAdvanced(true);scroll.current?.scrollTo({y:0,animated:false})};
   const closeDetails=()=>{setShowAdvanced(false);scroll.current?.scrollTo({y:0,animated:false})};
   const openConnections=()=>router.push(("/progress/connections?source="+encodeURIComponent(health.sourceId)+"&period="+period) as any);
   const openEvent=(event:typeof summary.recent[number])=>{
@@ -121,7 +122,7 @@ export default function TrackingScreen() {
         <ProgressSummary summary={summary} period={period}
           loading={statsLoading} unavailable={!ownReady&&extras.accountError} error={extras.accountError||extras.activityError||extras.journalError||!!dailyWork.error||!!walks.error}
           onRetry={refresh} health={health}
-          onConnections={openConnections} onEvent={openEvent} onDetails={()=>openDetails("activity")} onPeriod={setPeriod}>
+          onConnections={openConnections} onEvent={openEvent} onDetails={()=>openDetails("activity")} onPeriod={setPeriod} onDay={openDay}>
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Log an activity" accessibilityState={{expanded:showRecorder}} onPress={()=>setShowRecorder(value=>!value)} style={styles.mainAction}>
             <Icon name={showRecorder?"close":"add"} size={22} color={colors.background}/><Text style={styles.mainText}>{showRecorder?"Close activity log":"Log activity"}</Text>
           </TouchableOpacity>
@@ -137,8 +138,8 @@ export default function TrackingScreen() {
               <Text style={styles.actionTitle}>Activity calendar</Text>
               <Text style={styles.caption}>{summary.activeDays} active days · Last {period} days</Text>
               <View style={styles.calendarGrid}>{summary.days.map(day=><TouchableOpacity key={day.date} accessibilityRole="button" accessibilityLabel={displayDay(day.date)+(day.active?", activity recorded":", no activity logged")} accessibilityState={{selected:selectedDay===day.date}} onPress={()=>setSelectedDay(day.date)} style={[styles.calendarDay,day.active&&styles.calendarActive,selectedDay===day.date&&styles.calendarSelected]}><Text style={[styles.calendarDayText,day.active&&styles.calendarActiveText]}>{dayDate(day.date)?.getDate()}</Text></TouchableOpacity>)}</View>
-              <Text style={styles.actionTitle}>{selectedDay ? displayDay(selectedDay) : "Recorded days"}</Text>
-              {(selectedDay ? summary.recent.filter(event=>event.date===selectedDay) : summary.recent).length ? (selectedDay ? summary.recent.filter(event=>event.date===selectedDay) : summary.recent).map(event=><TouchableOpacity key={event.id} accessibilityRole="button" onPress={()=>openEvent(event)} style={styles.historyEvent}><View style={styles.flex}><Text style={styles.label}>{event.title}</Text><Text style={styles.caption}>{event.source} · {displayDay(event.date)}</Text></View><Icon name="chevron-forward" size={17} color={colors.gold}/></TouchableOpacity>) : <Text style={styles.caption}>No individual records available for this selection.</Text>}
+              <Text style={styles.actionTitle}>{selectedDay ? displayDay(selectedDay) : "Select a day"}</Text>
+              {(selectedDay ? summary.recent.filter(event=>event.date===selectedDay) : []).length ? (selectedDay ? summary.recent.filter(event=>event.date===selectedDay) : []).map(event=><TouchableOpacity key={event.id} accessibilityRole="button" onPress={()=>openEvent(event)} style={styles.historyEvent}><View style={styles.flex}><Text style={styles.label}>{event.title}</Text><Text style={styles.caption}>{event.source} · {displayDay(event.date)}</Text></View><Icon name="chevron-forward" size={17} color={colors.gold}/></TouchableOpacity>) : <Text style={styles.caption}>{selectedDay ? "No individual activity details recorded for this day." : "Tap a date to see its recorded activities."}</Text>}
               {selectedDay&&<TouchableOpacity accessibilityRole="button" onPress={()=>setSelectedDay(null)} style={styles.back}><Text style={styles.link}>Show all records</Text></TouchableOpacity>}
             </View>
             <View style={styles.detailNote}><Text style={styles.actionTitle}>Your recorded movement</Text>
