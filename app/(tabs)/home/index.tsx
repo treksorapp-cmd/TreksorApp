@@ -190,9 +190,9 @@ export default function HomeScreen() {
           <Text style={styles.swipeHint}>Swipe to explore · Tap a card to enter</Text>
         </Animated.View>
 
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel={activeWorkout?"Continue current workout":trainingPlan?"Open next workout":"Choose a workout routine"} onPress={()=>router.push(activeWorkout?"/body/workout/session":trainingPlan?"/body/workout/my-plan":"/body/workout/selection")} activeOpacity={.86} style={styles.workoutAction}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Continue workout" onPress={()=>router.push(activeWorkout?"/body/workout/session":trainingPlan?"/body/workout/my-plan":"/body/workout/selection")} activeOpacity={.86} style={styles.workoutAction}>
           <Ionicons name="barbell-outline" size={20} color="#20180B"/>
-          <View style={{flex:1}}><Text style={styles.workoutActionTitle}>{activeWorkout?"CONTINUE ROUTINE":trainingPlan?"CONTINUE ROUTINE":"START A ROUTINE"}</Text><Text numberOfLines={1} style={styles.workoutActionHint}>{activeWorkout?activeWorkout.dayName:trainingPlan?"View your next training day":"Choose your training plan"}</Text></View>
+          <View style={{flex:1}}><Text style={styles.workoutActionTitle}>CONTINUE WORKOUT</Text><Text numberOfLines={1} style={styles.workoutActionHint}>{activeWorkout?activeWorkout.dayName:trainingPlan?"View your next training day":"Choose your training plan"}</Text></View>
           <Ionicons name="arrow-forward" size={19} color="#20180B"/>
         </TouchableOpacity>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open Quick Notes" onPress={()=>router.push("/notes" as Href)} activeOpacity={0.82} style={[styles.todayShortcut,{marginTop:9}]}>
