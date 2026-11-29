@@ -9,9 +9,9 @@ type Props={active:{startedAt:string;restEndsAt?:string|null;restDuration?:numbe
 export default function WorkoutClock({active,now,completed,planned,topInset,onSkip,onExtend,onToggleWorkout,onResetWorkout,onToggleRest,onResetRest}:Props){
  const {elapsed,remaining,resting,fraction}=workoutClock(active,now);
  const restActive=resting||active.restPausedSeconds!=null;
- return <View style={[s.shell,{paddingTop:topInset+1}]} accessibilityLabel="Workout and rest timers">
+ return <View style={[s.shell,{paddingTop:topInset+8}]} accessibilityLabel="Workout and rest timers">
   <View style={s.row}>
-   <View style={s.panel}>
+   <View style={[s.panel,s.workoutPanel]}>
     <Text style={s.label}>WORKOUT</Text>
     <Text style={s.time} numberOfLines={1} adjustsFontSizeToFit>{clockText(elapsed)}</Text>
     
@@ -34,10 +34,11 @@ export default function WorkoutClock({active,now,completed,planned,topInset,onSk
  </View>;
 }
 const s=StyleSheet.create({
- shell:{paddingHorizontal:12,paddingBottom:6,backgroundColor:colors.surface,borderBottomWidth:1,borderBottomColor:"rgba(215,184,119,.18)"},
+ shell:{paddingHorizontal:14,paddingBottom:9,backgroundColor:colors.surface,borderBottomWidth:1,borderBottomColor:"rgba(215,184,119,.18)"},
  row:{flexDirection:"row",gap:10,alignItems:"stretch"},
- panel:{flex:1,minWidth:0,paddingHorizontal:10,paddingVertical:7,justifyContent:"center",alignItems:"center",backgroundColor:"rgba(255,255,255,.025)",borderRadius:12},
- restPanel:{borderRadius:12},lit:{borderColor:"#EDD6A6"},
+ panel:{flex:1,minWidth:0,paddingHorizontal:10,paddingVertical:8,justifyContent:"center",alignItems:"center",borderRadius:13,borderWidth:1,borderColor:"rgba(215,184,119,.13)"},
+ workoutPanel:{backgroundColor:colors.surfaceRaised},
+ restPanel:{borderRadius:13},lit:{borderColor:"#EDD6A6"},
  label:{color:colors.muted,fontSize:11,fontWeight:"800",letterSpacing:.8},
  time:{color:colors.text,textAlign:"center",width:"100%",fontSize:26,lineHeight:31,fontWeight:"650",fontVariant:["tabular-nums"],marginTop:1},
  inactive:{color:"#74808D"},dark:{color:"#261C0F"},
