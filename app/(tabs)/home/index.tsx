@@ -227,8 +227,8 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { paddingHorizontal: 20, paddingTop: 0, paddingBottom: 28 },
-  hero: { minHeight: 306, marginHorizontal: -20, marginTop: 0, marginBottom: 13, overflow: "hidden", backgroundColor: colors.surface },
-  heroContent: { flex: 1, paddingTop: 16, justifyContent: "flex-end", paddingHorizontal: 24, paddingBottom: 23 },
+  hero: { minHeight: 252, marginHorizontal: -20, marginTop: 0, marginBottom: 10, overflow: "hidden", backgroundColor: colors.surface },
+  heroContent: { flex: 1, paddingTop: 16, justifyContent: "flex-end", paddingHorizontal: 24, paddingBottom: 17 },
   heroTitle: { ...type.page, color: colors.text, lineHeight: 38, includeFontPadding: false },
   heroSub: { color: "#D0C8B9", fontSize: 12, letterSpacing: 0.7, marginTop: 4 },
   sectionCount: { color: GOLD, fontSize: 10, fontWeight: "700", letterSpacing: 1.5 },
