@@ -9,12 +9,12 @@ type Props={active:{startedAt:string;restEndsAt?:string|null;restDuration?:numbe
 export default function WorkoutClock({active,now,completed,planned,topInset,onSkip,onExtend,onToggleWorkout,onResetWorkout,onToggleRest,onResetRest}:Props){
  const {elapsed,remaining,resting,fraction}=workoutClock(active,now);
  const restActive=resting||active.restPausedSeconds!=null;
- return <View style={[s.shell,{paddingTop:topInset+3}]} accessibilityLabel="Workout and rest timers">
+ return <View style={[s.shell,{paddingTop:topInset+1}]} accessibilityLabel="Workout and rest timers">
   <View style={s.row}>
    <View style={s.panel}>
     <Text style={s.label}>WORKOUT</Text>
     <Text style={s.time} numberOfLines={1} adjustsFontSizeToFit>{clockText(elapsed)}</Text>
-    <Text style={s.detail}>{completed}/{planned} sets saved</Text>
+    
     <View style={s.controls}>
      <TouchableOpacity accessibilityRole="button" accessibilityLabel={active.workoutPausedAt?"Resume workout timer":"Pause workout timer"} onPress={onToggleWorkout} style={s.primaryButton}><Ionicons name={active.workoutPausedAt?"play":"pause"} size={15} color={colors.gold}/><Text style={s.buttonLabel}>{active.workoutPausedAt?"RESUME":"PAUSE"}</Text></TouchableOpacity>
      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Reset workout timer" onPress={onResetWorkout} style={s.iconButton}><Ionicons name="refresh" size={16} color={colors.secondary}/></TouchableOpacity>
@@ -23,9 +23,9 @@ export default function WorkoutClock({active,now,completed,planned,topInset,onSk
    <LinearGradient colors={resting?["#D7B877","#BA985C"]:[colors.surfaceRaised,colors.surface]} style={[s.panel,s.restPanel,resting&&s.lit]}>
     <Text style={[s.label,resting&&s.dark]}>REST</Text>
     <Text style={[s.time,!restActive&&s.inactive,resting&&s.dark]} numberOfLines={1} adjustsFontSizeToFit>{clockText(remaining)}</Text>
-    <Text style={[s.detail,resting&&s.dark]}>{restActive?(active.restPausedSeconds!=null?"Paused":"Recovery"):"Starts after a set"}</Text>
+    
     <View style={s.controls}>
-     {restActive?<><TouchableOpacity accessibilityRole="button" accessibilityLabel={active.restPausedSeconds!=null?"Resume rest timer":"Pause rest timer"} onPress={onToggleRest} style={[s.primaryButton,resting&&s.darkBorder]}><Ionicons name={active.restPausedSeconds!=null?"play":"pause"} size={15} color={resting?"#261C0F":colors.gold}/><Text style={[s.buttonLabel,resting&&s.dark]}>{active.restPausedSeconds!=null?"RESUME":"PAUSE"}</Text></TouchableOpacity><TouchableOpacity accessibilityRole="button" accessibilityLabel="Reset rest timer" onPress={onResetRest} style={[s.iconButton,resting&&s.darkBorder]}><Ionicons name="refresh" size={16} color={resting?"#261C0F":colors.secondary}/></TouchableOpacity></>:<View style={s.inactiveControls}><Ionicons name="timer-outline" size={15} color="#7D858D"/><Text style={s.inactiveText}>READY</Text></View>}
+     {restActive?<><TouchableOpacity accessibilityRole="button" accessibilityLabel={active.restPausedSeconds!=null?"Resume rest timer":"Pause rest timer"} onPress={onToggleRest} style={[s.primaryButton,resting&&s.darkBorder]}><Ionicons name={active.restPausedSeconds!=null?"play":"pause"} size={15} color={resting?"#261C0F":colors.gold}/><Text style={[s.buttonLabel,resting&&s.dark]}>{active.restPausedSeconds!=null?"RESUME":"PAUSE"}</Text></TouchableOpacity><TouchableOpacity accessibilityRole="button" accessibilityLabel="Reset rest timer" onPress={onResetRest} style={[s.iconButton,resting&&s.darkBorder]}><Ionicons name="refresh" size={16} color={resting?"#261C0F":colors.secondary}/></TouchableOpacity></>:<View style={s.inactiveControls}><Ionicons name="timer-outline" size={15} color="#7D858D"/></View>}
     </View>
    </LinearGradient>
   </View>
@@ -33,24 +33,24 @@ export default function WorkoutClock({active,now,completed,planned,topInset,onSk
  </View>;
 }
 const s=StyleSheet.create({
- shell:{paddingHorizontal:16,paddingBottom:9,backgroundColor:colors.surface,borderBottomWidth:1,borderBottomColor:"rgba(215,184,119,.18)"},
- row:{flexDirection:"row",gap:9,alignItems:"stretch"},
- panel:{flex:1,minWidth:0,paddingHorizontal:13,paddingVertical:12,borderWidth:1,borderColor:colors.border,borderRadius:15,justifyContent:"space-between"},
- restPanel:{overflow:"hidden"},lit:{borderColor:"#EDD6A6"},
+ shell:{paddingHorizontal:16,paddingBottom:5,backgroundColor:colors.surface,borderBottomWidth:1,borderBottomColor:"rgba(215,184,119,.18)"},
+ row:{flexDirection:"row",gap:0,alignItems:"stretch"},
+ panel:{width:"50%",minWidth:0,paddingHorizontal:11,paddingVertical:7,justifyContent:"center"},
+ restPanel:{overflow:"hidden",borderLeftWidth:1,borderLeftColor:"rgba(215,184,119,.16)",borderRadius:0},lit:{borderColor:"#EDD6A6"},
  label:{color:colors.muted,fontSize:11,fontWeight:"800",letterSpacing:1.2},
- time:{color:colors.text,fontSize:29,lineHeight:36,fontWeight:"650",fontVariant:["tabular-nums"],marginTop:3},
+ time:{color:colors.text,fontSize:28,lineHeight:32,fontWeight:"650",fontVariant:["tabular-nums"],marginTop:1},
  inactive:{color:"#74808D"},dark:{color:"#261C0F"},
  detail:{color:"#A5AAAF",fontSize:11,lineHeight:16,marginTop:1},
- controls:{flexDirection:"row",alignItems:"center",gap:7,marginTop:9,minHeight:33},
- primaryButton:{height:33,minWidth:84,flexDirection:"row",alignItems:"center",justifyContent:"center",gap:5,borderWidth:1,borderColor:"rgba(215,184,119,.42)",borderRadius:9,paddingHorizontal:8},
- iconButton:{height:33,width:35,alignItems:"center",justifyContent:"center",borderWidth:1,borderColor:colors.border,borderRadius:9},
+ controls:{flexDirection:"row",alignItems:"center",gap:6,marginTop:5,minHeight:30},
+ primaryButton:{height:30,minWidth:78,flexDirection:"row",alignItems:"center",justifyContent:"center",gap:5,borderWidth:1,borderColor:"rgba(215,184,119,.42)",borderRadius:9,paddingHorizontal:8},
+ iconButton:{height:30,width:32,alignItems:"center",justifyContent:"center",borderWidth:1,borderColor:colors.border,borderRadius:9},
  buttonLabel:{color:colors.gold,fontSize:10,fontWeight:"800",letterSpacing:.35},
  darkBorder:{borderColor:"rgba(38,28,15,.42)"},
- inactiveControls:{height:33,flexDirection:"row",alignItems:"center",gap:6},
+ inactiveControls:{height:30,flexDirection:"row",alignItems:"center",gap:6},
  inactiveText:{color:"#7D858D",fontSize:10,fontWeight:"700",letterSpacing:.7},
- restActions:{marginTop:9,position:"relative",borderTopWidth:1,borderTopColor:colors.border,paddingTop:7},
+ restActions:{marginTop:3,position:"relative",borderTopWidth:1,borderTopColor:colors.border,paddingTop:3},
  progress:{position:"absolute",top:-1,left:0,height:2,backgroundColor:colors.gold},
  restActionButtons:{flexDirection:"row",justifyContent:"flex-end",gap:13},
- restAction:{minHeight:32,flexDirection:"row",alignItems:"center",gap:5,paddingHorizontal:8},
+ restAction:{minHeight:29,flexDirection:"row",alignItems:"center",gap:5,paddingHorizontal:8},
  restActionText:{color:colors.gold,fontSize:11,fontWeight:"800",letterSpacing:.5}
 });
