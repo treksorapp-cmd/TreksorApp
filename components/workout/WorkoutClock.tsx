@@ -25,7 +25,8 @@ export default function WorkoutClock({active,now,completed,planned,topInset,onSk
     <Text style={[s.time,!restActive&&s.inactive,resting&&s.dark]} numberOfLines={1} adjustsFontSizeToFit>{clockText(remaining)}</Text>
     
     <View style={s.controls}>
-     {restActive?<><TouchableOpacity accessibilityRole="button" accessibilityLabel={active.restPausedSeconds!=null?"Resume rest timer":"Pause rest timer"} onPress={onToggleRest} style={[s.primaryButton,resting&&s.darkBorder]}><Ionicons name={active.restPausedSeconds!=null?"play":"pause"} size={15} color={resting?"#261C0F":colors.gold}/><Text style={[s.buttonLabel,resting&&s.dark]}>{active.restPausedSeconds!=null?"RESUME":"PAUSE"}</Text></TouchableOpacity><TouchableOpacity accessibilityRole="button" accessibilityLabel="Reset rest timer" onPress={onResetRest} style={[s.iconButton,resting&&s.darkBorder]}><Ionicons name="refresh" size={16} color={resting?"#261C0F":colors.secondary}/></TouchableOpacity></>:<View style={s.inactiveControls}><Ionicons name="timer-outline" size={15} color="#7D858D"/></View>}
+     <TouchableOpacity disabled={!restActive} accessibilityRole="button" accessibilityLabel={active.restPausedSeconds!=null?"Resume rest timer":"Pause rest timer"} accessibilityState={{disabled:!restActive}} onPress={onToggleRest} style={[s.primaryButton,resting&&s.darkBorder,!restActive&&s.disabledButton]}><Ionicons name={active.restPausedSeconds!=null?"play":"pause"} size={16} color={resting?"#261C0F":restActive?colors.gold:"#78818B"}/><Text style={[s.buttonLabel,resting&&s.dark,!restActive&&s.disabledText]}>{active.restPausedSeconds!=null?"RESUME":"PAUSE"}</Text></TouchableOpacity>
+     <TouchableOpacity disabled={!restActive} accessibilityRole="button" accessibilityLabel="Reset rest timer" accessibilityState={{disabled:!restActive}} onPress={onResetRest} style={[s.iconButton,resting&&s.darkBorder,!restActive&&s.disabledButton]}><Ionicons name="refresh" size={16} color={resting?"#261C0F":restActive?colors.secondary:"#78818B"}/></TouchableOpacity>
     </View>
    </LinearGradient>
   </View>
@@ -35,16 +36,17 @@ export default function WorkoutClock({active,now,completed,planned,topInset,onSk
 const s=StyleSheet.create({
  shell:{paddingHorizontal:16,paddingBottom:5,backgroundColor:colors.surface,borderBottomWidth:1,borderBottomColor:"rgba(215,184,119,.18)"},
  row:{flexDirection:"row",gap:0,alignItems:"stretch"},
- panel:{width:"50%",minWidth:0,paddingHorizontal:11,paddingVertical:7,justifyContent:"center"},
+ panel:{width:"50%",minWidth:0,paddingHorizontal:10,paddingVertical:6,justifyContent:"center"},
  restPanel:{overflow:"hidden",borderLeftWidth:1,borderLeftColor:"rgba(215,184,119,.16)",borderRadius:0},lit:{borderColor:"#EDD6A6"},
- label:{color:colors.muted,fontSize:11,fontWeight:"800",letterSpacing:1.2},
- time:{color:colors.text,fontSize:28,lineHeight:32,fontWeight:"650",fontVariant:["tabular-nums"],marginTop:1},
+ label:{color:colors.muted,fontSize:12,fontWeight:"800",letterSpacing:.8},
+ time:{color:colors.text,fontSize:30,lineHeight:34,fontWeight:"650",fontVariant:["tabular-nums"],marginTop:1},
  inactive:{color:"#74808D"},dark:{color:"#261C0F"},
  detail:{color:"#A5AAAF",fontSize:11,lineHeight:16,marginTop:1},
- controls:{flexDirection:"row",alignItems:"center",gap:6,marginTop:5,minHeight:30},
- primaryButton:{height:30,minWidth:78,flexDirection:"row",alignItems:"center",justifyContent:"center",gap:5,borderWidth:1,borderColor:"rgba(215,184,119,.42)",borderRadius:9,paddingHorizontal:8},
- iconButton:{height:30,width:32,alignItems:"center",justifyContent:"center",borderWidth:1,borderColor:colors.border,borderRadius:9},
- buttonLabel:{color:colors.gold,fontSize:10,fontWeight:"800",letterSpacing:.35},
+ controls:{flexDirection:"row",alignItems:"center",gap:6,marginTop:4,minHeight:32},
+ primaryButton:{height:32,minWidth:79,flexDirection:"row",alignItems:"center",justifyContent:"center",gap:5,borderWidth:1,borderColor:"rgba(215,184,119,.42)",borderRadius:9,paddingHorizontal:8},
+ iconButton:{height:32,width:33,alignItems:"center",justifyContent:"center",borderWidth:1,borderColor:colors.border,borderRadius:9},
+ buttonLabel:{color:colors.gold,fontSize:11,fontWeight:"800",letterSpacing:.2},
+ disabledButton:{opacity:.65},disabledText:{color:"#8B929A"},
  darkBorder:{borderColor:"rgba(38,28,15,.42)"},
  inactiveControls:{height:30,flexDirection:"row",alignItems:"center",gap:6},
  inactiveText:{color:"#7D858D",fontSize:10,fontWeight:"700",letterSpacing:.7},
