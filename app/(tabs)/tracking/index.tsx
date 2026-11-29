@@ -70,7 +70,7 @@ export default function TrackingScreen() {
   useFocusEffect(useCallback(() => {
     let active = true;
     setNow(new Date());
-    setExtras({ owner: userId, ready: false, accountError: false, activityError:false, journalDates: [], journeyDates:[], sharedToday:null, momentDates:[], visionAnswers: null, journalLoading: true, visionLoading: true, journalError: false, visionError: false });
+    setExtras(previous => previous.owner === userId && previous.ready ? previous : { owner: userId, ready: false, accountError: false, activityError:false, journalDates: [], journeyDates:[], sharedToday:null, momentDates:[], visionAnswers: null, journalLoading: true, visionLoading: true, journalError: false, visionError: false });
     void (async () => {
       try { if (userId && !isProgressAccountReady(userId)) await prepareProgressAccount(userId); }
       catch { if (active) setExtras(s => ({ ...s, accountError: true })); return; }
