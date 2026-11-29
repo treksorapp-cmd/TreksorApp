@@ -120,7 +120,7 @@ export default function TrackingScreen() {
     <StatusBar style="light"/>
     <ScrollView ref={scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={statsLoading} onRefresh={refresh} tintColor={colors.gold}/>}>
       <BodyPageHeading trail="YOUR JOURNEY" title="Progress" goldTitle style={styles.heading}/>
-      {guide.firstWeek && <TouchableOpacity accessibilityRole="button" accessibilityLabel="Replay Progress guide" onPress={()=>guide.setOpen(true)} style={styles.guideShortcut}><Icon name="help-circle-outline" size={16} color={colors.gold}/><Text style={styles.guideText}>How it works</Text></TouchableOpacity>}
+      {guide.firstWeek && !showAdvanced && <TouchableOpacity accessibilityRole="button" accessibilityLabel="Replay Progress guide" onPress={()=>guide.setOpen(true)} style={styles.guideShortcut}><Icon name="help-circle-outline" size={16} color={colors.gold}/><Text style={styles.guideText}>How it works</Text></TouchableOpacity>}
       {!showAdvanced ? <>
         <ProgressSummary summary={summary} period={period}
           loading={statsLoading} unavailable={!ownReady&&extras.accountError} error={extras.accountError||extras.activityError||extras.journalError||!!dailyWork.error||!!walks.error}
@@ -165,7 +165,7 @@ const styles = StyleSheet.create({
   guideShortcut:{alignSelf:"flex-end",flexDirection:"row",alignItems:"center",gap:6,minHeight:36,marginBottom:4},
   guideText:{color:colors.gold,fontSize:12,fontWeight:"600"},
   content:{paddingHorizontal:20,paddingTop:layout.compactTop,paddingBottom:38,flexGrow:1},
-  heading:{paddingHorizontal:0,paddingTop:0,paddingBottom:0,marginBottom:16},
+  heading:{paddingHorizontal:0,paddingTop:0,paddingBottom:0,marginBottom:6},
   flex:{flex:1,minWidth:0}, eyebrow:{...type.eyebrow,fontSize:12},
   caption:{color:colors.muted,fontSize:12,lineHeight:19}, label:{color:colors.secondary,fontSize:14,lineHeight:21},
   link:{color:colors.gold,fontSize:14,fontWeight:"600",lineHeight:21},
@@ -174,7 +174,7 @@ const styles = StyleSheet.create({
   mainText:{color:colors.background,fontSize:16,fontWeight:"600"},
   actionTitle:{color:colors.text,fontSize:16,lineHeight:24,fontWeight:"600"},
   detailsButton:{minHeight:76,flexDirection:"row",alignItems:"center",gap:12,padding:16,marginTop:18,borderRadius:16,borderWidth:1,borderColor:colors.border},
-  back:{minHeight:44,flexDirection:"row",alignItems:"center",gap:8},
+  back:{minHeight:36,flexDirection:"row",alignItems:"center",gap:8},
   detailTabs:{flexDirection:"row",flexWrap:"wrap",gap:8,marginTop:8},
   detailTab:{minHeight:48,justifyContent:"center",alignItems:"center",flexGrow:1,padding:12,borderRadius:12,borderWidth:1,borderColor:colors.border},
   selected:{backgroundColor:colors.goldSoft,borderColor:colors.gold},selectedText:{color:colors.gold},
@@ -186,7 +186,7 @@ const styles = StyleSheet.create({
   calendarLegend:{flexDirection:"row",alignItems:"center",gap:8,marginTop:12,paddingHorizontal:3},
   legendDot:{width:8,height:8,borderRadius:4,backgroundColor:colors.gold},
   dayDetails:{marginTop:14,gap:8},
-  dayHeader:{flexDirection:"row",alignItems:"center",marginTop:18,paddingBottom:12,borderBottomWidth:1,borderBottomColor:colors.border},
+  dayHeader:{flexDirection:"row",alignItems:"center",marginTop:2,paddingBottom:10,borderBottomWidth:1,borderBottomColor:colors.border},
   dayEyebrow:{color:colors.gold,fontSize:11,fontWeight:"600",letterSpacing:1.5,marginBottom:8},
   dayTitle:{color:colors.text,fontSize:24,fontWeight:"600"},
   calendarReturn:{width:44,height:44,justifyContent:"center",alignItems:"center",borderWidth:1,borderColor:colors.border,borderRadius:12},
