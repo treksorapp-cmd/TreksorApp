@@ -99,7 +99,7 @@ export default function HomeScreen() {
     pillarList.current?.scrollToOffset({offset:index*pillarStep,animated:!reducedMotion});
   };
   const pulse=useRef(new Animated.Value(0)).current;
-  useEffect(()=>{if(reducedMotion){pulse.setValue(0);return;}const loop=Animated.loop(Animated.sequence([Animated.timing(pulse,{toValue:1,duration:1500,easing:Easing.inOut(Easing.sin),useNativeDriver:true}),Animated.timing(pulse,{toValue:0,duration:1500,easing:Easing.inOut(Easing.sin),useNativeDriver:true})]));loop.start();return()=>loop.stop()},[pulse,reducedMotion]);
+  useEffect(()=>{if(reducedMotion){pulse.setValue(0);return;}const loop=Animated.loop(Animated.sequence([Animated.timing(pulse,{toValue:1,duration:1900,easing:Easing.inOut(Easing.sin),useNativeDriver:true}),Animated.timing(pulse,{toValue:0,duration:1500,easing:Easing.inOut(Easing.sin),useNativeDriver:true})]));loop.start();return()=>loop.stop()},[pulse,reducedMotion]);
   useEffect(()=>{Animated.timing(reveal,{toValue:1,duration:reducedMotion?0:480,easing:Easing.out(Easing.cubic),useNativeDriver:true}).start()},[reveal,reducedMotion]);
   useEffect(()=>{const refresh=()=>setNow(new Date());const timer=setInterval(refresh,15000);const sub=AppState.addEventListener("change",v=>{if(v==="active")refresh()});return()=>{clearInterval(timer);sub.remove()}},[]);
   const hour = now.getHours();
@@ -118,9 +118,13 @@ export default function HomeScreen() {
         <Animated.View style={[styles.hero,{opacity:reveal,transform:[{translateY:reveal.interpolate({inputRange:[0,1],outputRange:[12,0]})}]}]}>
           {atmosphereReady && <ImageBackground source={atmosphereUrl ? {uri:atmosphereUrl} : DAILY_HERO_IMAGES[dailyIndex]} onError={() => { if (atmosphereUrl) {setAtmosphereUrl(null);setAtmosphereMessage(null)} }} contentFit="cover" contentPosition={{left:"50%",top:"58%"}} cachePolicy="memory-disk" transition={0} style={StyleSheet.absoluteFill} />}
           <LinearGradient colors={[navyOverlay(0.96), navyOverlay(0.70), navyOverlay(0.50), colors.background]} locations={[0, 0.22, 0.57, 1]} style={StyleSheet.absoluteFill} />
-          <Animated.View pointerEvents="none" style={[styles.greetingWrap,!reducedMotion&&{opacity:pulse.interpolate({inputRange:[0,1],outputRange:[0.92,1]}),transform:[{scale:pulse.interpolate({inputRange:[0,1],outputRange:[1,1.045]})}]}]}>
-            <Animated.Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} style={styles.heroGreeting}>{greeting}</Animated.Text>
-          </Animated.View>
+          <View pointerEvents="none" style={styles.greetingWrap}>
+            <Animated.View style={[styles.greetingPulse,!reducedMotion&&{opacity:pulse.interpolate({inputRange:[0,1],outputRange:[0.84,1]}),transform:[{scale:pulse.interpolate({inputRange:[0,1],outputRange:[1,1.055]})}]}]}>
+              <Animated.View style={[styles.greetingDotHalo,!reducedMotion&&{opacity:pulse.interpolate({inputRange:[0,1],outputRange:[0.25,0.72]}),transform:[{scale:pulse.interpolate({inputRange:[0,1],outputRange:[1,1.5]})}]}]}/>
+              <View style={styles.greetingDot}/>
+              <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} style={styles.heroGreeting}>{greeting}</Text>
+            </Animated.View>
+          </View>
           <View style={styles.heroContent}>
             <Text style={styles.eyebrow}>YOUR DAILY DIRECTION</Text>
             <Text style={styles.heroTitle}>{dailyMessage[0]}{"\n"}<Text style={styles.name}>{dailyMessage[1]}</Text></Text>
@@ -228,7 +232,10 @@ const styles = StyleSheet.create({
   heroTitle: { ...type.page, color: colors.text, lineHeight: 38, includeFontPadding: false },
   heroSub: { color: "#D0C8B9", fontSize: 12, letterSpacing: 0.7, marginTop: 4 },
   sectionCount: { color: GOLD, fontSize: 10, fontWeight: "700", letterSpacing: 1.5 },
-  greetingWrap:{position:"absolute",top:17,right:24,zIndex:2,maxWidth:"58%",alignSelf:"flex-end"},
+  greetingWrap:{position:"absolute",top:17,right:24,zIndex:2,maxWidth:"62%",alignSelf:"flex-end"},
+  greetingPulse:{flexDirection:"row",alignItems:"center",gap:9},
+  greetingDot:{width:7,height:7,borderRadius:4,backgroundColor:GOLD,shadowColor:GOLD,shadowOpacity:.8,shadowRadius:6,shadowOffset:{width:0,height:0}},
+  greetingDotHalo:{position:"absolute",left:-4,width:15,height:15,borderRadius:8,backgroundColor:GOLD},
   heroGreeting:{...type.caption,color:GOLD,fontSize:15,fontWeight:"600",letterSpacing:0.35,textShadowColor:"rgba(0,0,0,0.35)",textShadowOffset:{width:0,height:1},textShadowRadius:3},
   intro: { marginBottom: 34 },
   eyebrow: { color: GOLD, fontSize: 10, fontWeight: "600", letterSpacing: 2.1, marginBottom: 3 },
