@@ -31,13 +31,14 @@ import { useMySpaceStore } from "@/store/myspace-store";
 import { useMediationStore } from "@/store/mediation-store";
 import { useArticleStore } from "@/store/article-store";
 import { getEntries } from "@/lib/mood-journal";
-import { buildProgressOverview, dayKey } from "@/lib/progress-metrics";
+import { buildProgressOverview, dayKey, dayDate, displayDay } from "@/lib/progress-metrics";
 import { isProgressAccountReady, prepareProgressAccount } from "@/lib/local-progress";
 import { colors, layout, type } from "@/theme/architect";
 
 export default function TrackingScreen() {
   const health = useProgressHealth();
   const scroll = useRef<ScrollView>(null);
+  const [selectedDay, setSelectedDay] = useState<string | null>(null);
   const [detailTab, setDetailTab] = useState<"activity" | "wellbeing" | "plan">("activity");
   const walks = useWalks();
   const dailyWork = useDailyActivities();
@@ -101,7 +102,7 @@ export default function TrackingScreen() {
   const statsLoading=(!ownReady && !extras.accountError)||dailyWork.loading||walks.loading||(ownReady&&extras.journalLoading);
   const summary=buildProgressSummary(data,health.rows,health.sourceId,period,now);
   const refresh=()=>{setReload(v=>v+1);void health.refresh();void dailyWork.reload();void walks.reload()};
-  const openDetails=(tab:typeof detailTab)=>{setDetailTab(tab);setShowAdvanced(true);scroll.current?.scrollTo({y:0,animated:false})};
+  const openDetails=(tab:typeof detailTab)=>{setSelectedDay(null);setDetailTab(tab);setShowAdvanced(true);scroll.current?.scrollTo({y:0,animated:false})};
   const closeDetails=()=>{setShowAdvanced(false);scroll.current?.scrollTo({y:0,animated:false})};
   const openConnections=()=>router.push(("/progress/connections?source="+encodeURIComponent(health.sourceId)+"&period="+period) as any);
   const openEvent=(event:typeof summary.recent[number])=>{
@@ -132,6 +133,14 @@ export default function TrackingScreen() {
         <View style={styles.periodRow}><Text style={styles.caption}>Last {period} days</Text><View style={styles.quickActions}>{([7,30] as const).map(value=><TouchableOpacity key={value} accessibilityRole="button" accessibilityLabel={'Show last '+value+' days'} accessibilityState={{selected:period===value}} onPress={()=>setPeriod(value)} style={styles.periodButton}><Text style={[styles.label,period===value&&styles.link]}>{value}D</Text></TouchableOpacity>)}</View></View>
         {!ownReady ? <View style={styles.loading}>{extras.accountError ? <TouchableOpacity accessibilityRole="button" onPress={refresh}><Text style={styles.error}>Unable to load details · Retry</Text></TouchableOpacity> : <><ActivityIndicator color={colors.gold}/><Text style={styles.caption}>Loading detailed progress…</Text></>}</View> : <>
           {detailTab==="activity"&&<>
+            <View style={styles.detailNote}>
+              <Text style={styles.actionTitle}>Activity calendar</Text>
+              <Text style={styles.caption}>{summary.activeDays} active days · Last {period} days</Text>
+              <View style={styles.calendarGrid}>{summary.days.map(day=><TouchableOpacity key={day.date} accessibilityRole="button" accessibilityLabel={displayDay(day.date)+(day.active?", activity recorded":", no activity logged")} accessibilityState={{selected:selectedDay===day.date}} onPress={()=>setSelectedDay(day.date)} style={[styles.calendarDay,day.active&&styles.calendarActive,selectedDay===day.date&&styles.calendarSelected]}><Text style={[styles.calendarDayText,day.active&&styles.calendarActiveText]}>{dayDate(day.date)?.getDate()}</Text></TouchableOpacity>)}</View>
+              <Text style={styles.actionTitle}>{selectedDay ? displayDay(selectedDay) : "Recorded days"}</Text>
+              {(selectedDay ? summary.recent.filter(event=>event.date===selectedDay) : summary.recent).length ? (selectedDay ? summary.recent.filter(event=>event.date===selectedDay) : summary.recent).map(event=><TouchableOpacity key={event.id} accessibilityRole="button" onPress={()=>openEvent(event)} style={styles.historyEvent}><View style={styles.flex}><Text style={styles.label}>{event.title}</Text><Text style={styles.caption}>{event.source} · {displayDay(event.date)}</Text></View><Icon name="chevron-forward" size={17} color={colors.gold}/></TouchableOpacity>) : <Text style={styles.caption}>No individual records available for this selection.</Text>}
+              {selectedDay&&<TouchableOpacity accessibilityRole="button" onPress={()=>setSelectedDay(null)} style={styles.back}><Text style={styles.link}>Show all records</Text></TouchableOpacity>}
+            </View>
             <View style={styles.detailNote}><Text style={styles.actionTitle}>Your recorded movement</Text>
               <Text style={styles.label}>{data.sessions} Treksor sessions · {health.loading||!health.hasSnapshot?'—':summary.watch.sessions} imported workouts</Text><Text style={styles.label}>{data.dailyWorkCount} activities · {data.dailyWorkMinutes} minutes logged manually</Text><Text style={styles.caption}>Treksor and imported workout totals remain separate because the same session may be recorded in both.</Text>
               {health.sources.length>1&&<View accessibilityRole="tablist" style={styles.detailTabs}>{health.sources.map(source=><TouchableOpacity key={source.id} accessibilityRole="tab" accessibilityState={{selected:health.sourceId===source.id}} onPress={()=>health.selectSource(source.id)} style={[styles.detailTab,health.sourceId===source.id&&styles.selected]}><Text style={styles.label}>{source.name}</Text></TouchableOpacity>)}</View>}
@@ -174,6 +183,13 @@ const styles = StyleSheet.create({
   detailTab:{minHeight:48,justifyContent:"center",alignItems:"center",flexGrow:1,padding:12,borderRadius:12,borderWidth:1,borderColor:colors.border},
   selected:{backgroundColor:colors.goldSoft,borderColor:colors.gold},selectedText:{color:colors.gold},
   periodRow:{flexDirection:"row",justifyContent:"space-between",alignItems:"center",flexWrap:"wrap",gap:8,marginTop:8},periodButton:{padding:12,minHeight:44,minWidth:44},
+  calendarGrid:{flexDirection:"row",flexWrap:"wrap",gap:8,marginVertical:8},
+  calendarDay:{width:"12.3%",minHeight:40,justifyContent:"center",alignItems:"center",borderRadius:12,borderWidth:1,borderColor:colors.border,backgroundColor:colors.surfaceRaised},
+  calendarActive:{backgroundColor:colors.gold,borderColor:colors.gold},
+  calendarSelected:{borderWidth:2,borderColor:colors.text},
+  calendarDayText:{color:colors.secondary,fontSize:13,fontWeight:"600"},
+  calendarActiveText:{color:colors.background},
+  historyEvent:{flexDirection:"row",alignItems:"center",gap:10,paddingVertical:12,borderBottomWidth:1,borderBottomColor:colors.border},
   detailNote:{backgroundColor:colors.surface,borderWidth:1,borderColor:colors.border,borderRadius:16,padding:18,gap:8,marginTop:12},
   loading:{paddingVertical:40,alignItems:"center",gap:16},error:{color:colors.danger,fontSize:14,lineHeight:21},sync:{marginTop:24}
 });
