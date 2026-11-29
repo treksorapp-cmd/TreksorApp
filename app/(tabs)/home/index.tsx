@@ -190,11 +190,11 @@ export default function HomeScreen() {
           <Text style={styles.swipeHint}>Swipe to explore · Tap a card to enter</Text>
         </Animated.View>
 
-        {(activeWorkout||trainingPlan)&&<TouchableOpacity accessibilityRole="button" accessibilityLabel={activeWorkout?"Continue current workout":"Open next workout"} onPress={()=>router.push(activeWorkout?"/body/workout/session":"/body/workout/my-plan")} activeOpacity={.86} style={styles.workoutAction}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={activeWorkout?"Continue current workout":trainingPlan?"Open next workout":"Choose a workout routine"} onPress={()=>router.push(activeWorkout?"/body/workout/session":trainingPlan?"/body/workout/my-plan":"/body/workout/selection")} activeOpacity={.86} style={styles.workoutAction}>
           <Ionicons name="barbell-outline" size={20} color="#20180B"/>
-          <View style={{flex:1}}><Text style={styles.workoutActionTitle}>{activeWorkout?"CONTINUE WORKOUT":"NEXT WORKOUT"}</Text><Text numberOfLines={1} style={styles.workoutActionHint}>{activeWorkout?activeWorkout.dayName:"View your next training day"}</Text></View>
+          <View style={{flex:1}}><Text style={styles.workoutActionTitle}>{activeWorkout?"CONTINUE ROUTINE":trainingPlan?"CONTINUE ROUTINE":"START A ROUTINE"}</Text><Text numberOfLines={1} style={styles.workoutActionHint}>{activeWorkout?activeWorkout.dayName:trainingPlan?"View your next training day":"Choose your training plan"}</Text></View>
           <Ionicons name="arrow-forward" size={19} color="#20180B"/>
-        </TouchableOpacity>}
+        </TouchableOpacity>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open Quick Notes" onPress={()=>router.push("/notes" as Href)} activeOpacity={0.82} style={[styles.todayShortcut,{marginTop:9}]}>
           <View style={styles.todayShortcutIcon}><Ionicons name="create-outline" size={24} color={colors.gold}/></View>
           <View style={{flex:1}}><Text style={styles.todayShortcutEyebrow}>CAPTURE IT QUICKLY</Text><Text style={styles.todayShortcutTitle}>Quick Notes</Text><Text style={styles.todayShortcutHint}>Tasks, reminders & ideas</Text></View>
@@ -224,13 +224,13 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: 20, paddingTop: 0, paddingBottom: 28 },
   hero: { minHeight: 306, marginHorizontal: -20, marginTop: 0, marginBottom: 13, overflow: "hidden", backgroundColor: colors.surface },
   heroContent: { flex: 1, paddingTop: 16, justifyContent: "flex-end", paddingHorizontal: 24, paddingBottom: 23 },
-  heroTitle: { ...type.page, color: colors.text },
-  heroSub: { color: "#D0C8B9", fontSize: 12, letterSpacing: 0.7, marginTop: 9 },
+  heroTitle: { ...type.page, color: colors.text, lineHeight: 38, includeFontPadding: false },
+  heroSub: { color: "#D0C8B9", fontSize: 12, letterSpacing: 0.7, marginTop: 4 },
   sectionCount: { color: GOLD, fontSize: 10, fontWeight: "700", letterSpacing: 1.5 },
   greetingWrap:{position:"absolute",top:17,right:24,zIndex:2,maxWidth:"58%",alignSelf:"flex-end"},
   heroGreeting:{...type.caption,color:GOLD,fontSize:15,fontWeight:"600",letterSpacing:0.35,textShadowColor:"rgba(0,0,0,0.35)",textShadowOffset:{width:0,height:1},textShadowRadius:3},
   intro: { marginBottom: 34 },
-  eyebrow: { color: GOLD, fontSize: 10, fontWeight: "600", letterSpacing: 2.1, marginBottom: 8 },
+  eyebrow: { color: GOLD, fontSize: 10, fontWeight: "600", letterSpacing: 2.1, marginBottom: 3 },
   greeting: { ...type.page, color: colors.text },
   name: { color: GOLD },
   subtitle: { color: "#A9A7A4", fontSize: 14, lineHeight: 21, marginTop: 12 },
