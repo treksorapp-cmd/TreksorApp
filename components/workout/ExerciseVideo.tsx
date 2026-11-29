@@ -1,6 +1,6 @@
 import { colors, navyOverlay } from "@/theme/architect";
 import React, {useCallback,useEffect,useRef,useState} from "react";
-import {ActivityIndicator,AppState,StyleSheet,Text,TouchableOpacity,View} from "react-native";
+import {ActivityIndicator,AppState,Image,StyleSheet,Text,TouchableOpacity,View} from "react-native";
 import {useIsFocused} from "@react-navigation/native";
 import Ionicons from '@/components/ui/BrandIcon';
 import {useVideoPlayer,VideoView} from "expo-video";
@@ -9,11 +9,13 @@ import {cachedExerciseVideo,resolveExerciseVideo} from "@/lib/exercise-video";
 type Props={exerciseId:string;videoUrl?:string;videoPath?:string|null;muscleGroup?:string;active?:boolean;loadEnabled?:boolean};
 export default function ExerciseVideo({exerciseId,videoUrl,videoPath,muscleGroup,active=true,loadEnabled=true}:Props){
  const [showMuscles,setShowMuscles]=useState(false);
+ const [photoUrl,setPhotoUrl]=useState<string|null>(null),[photoError,setPhotoError]=useState(false);
  const focused=useIsFocused(),[foreground,setForeground]=useState(AppState.currentState==="active"),[url,setUrl]=useState<string|null>(()=>cachedExerciseVideo(exerciseId,videoPath)),[loading,setLoading]=useState(true),[error,setError]=useState(""),[paused,setPaused]=useState(false),[retry,setRetry]=useState(0);
  const shouldPlay=loadEnabled&&active&&focused&&foreground&&!paused&&!showMuscles,playRef=useRef(shouldPlay),refreshAttempt=useRef(false);
  playRef.current=shouldPlay;
  const player=useVideoPlayer(null,p=>{p.loop=true;p.muted=true;p.audioMixingMode="mixWithOthers";p.bufferOptions={preferredForwardBufferDuration:2,minBufferForPlayback:.25,waitsToMinimizeStalling:false}});
  const refresh=useCallback(()=>{refreshAttempt.current=false;setError("");setLoading(true);setPaused(false);setRetry(n=>n+1)},[]);
+ useEffect(()=>{if(!showMuscles||!exerciseId)return;let alive=true;setPhotoError(false);fetch(`https://niakfwerfqmrmhuypkpd.supabase.co/functions/v1/treksor-exercise-photo?id=${encodeURIComponent(exerciseId)}`).then(async response=>{if(!response.ok)throw Error("Photo unavailable");return response.json()}).then(data=>{if(alive&&typeof data.url==="string")setPhotoUrl(data.url)}).catch(()=>{if(alive)setPhotoError(true)});return()=>{alive=false}},[showMuscles,exerciseId]);
  useEffect(()=>{const subscription=AppState.addEventListener("change",state=>setForeground(state==="active"));return()=>subscription.remove()},[]);
  useEffect(()=>{if(!loadEnabled){setUrl(null);return}let alive=true;setLoading(!cachedExerciseVideo(exerciseId,videoPath));setError("");setPaused(false);
    const cached=cachedExerciseVideo(exerciseId,videoPath);if(cached)setUrl(cached);
@@ -36,7 +38,7 @@ export default function ExerciseVideo({exerciseId,videoUrl,videoPath,muscleGroup
 
  return <View style={s.wrap}>
    <View style={s.frame}><VideoView player={player} style={s.video} nativeControls={false} contentFit="cover" allowsFullscreen={false}/>
-     {showMuscles&&<View style={s.musclePanel}><Ionicons name="body-outline" size={38} color="#D7B877"/><Text style={s.muscleTitle}>{muscleGroup||"MUSCLE GUIDE"}</Text><Text style={s.muscleNote}>Muscle reference · Anatomical image pending</Text></View>}
+     {showMuscles&&<View style={s.musclePanel}>{photoUrl&&!photoError?<Image source={{uri:photoUrl}} style={StyleSheet.absoluteFillObject} resizeMode="contain" onError={()=>setPhotoError(true)}/>:<><Ionicons name="body-outline" size={38} color="#D7B877"/><Text style={s.muscleTitle}>{muscleGroup||"MUSCLE GUIDE"}</Text><Text style={s.muscleNote}>{photoError?"No anatomical photo linked to this exercise yet.":"Preparing muscle guide…"}</Text></>}</View>}
      {!showMuscles&&loading&&!error&&<View pointerEvents="none" style={s.overlay}><ActivityIndicator color="#D7B877"/><Text style={s.note}>Preparing your demonstration…</Text></View>}
      {!showMuscles&&!!error&&<View style={s.overlay}><Ionicons name="cloud-offline-outline" color="#D7B877" size={28}/><Text style={s.note}>{error}</Text><TouchableOpacity onPress={refresh} accessibilityRole="button" style={s.retry}><Text style={s.retryText}>RETRY VIDEO</Text></TouchableOpacity></View>}
    </View>
