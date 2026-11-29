@@ -5,7 +5,7 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
 export type GymSet = { id:string; exerciseId:string; exerciseName:string; day:number; kg:number; reps:number; recordedAt:string; sessionId?:string; setNumber?:number; setType?:string; metric?:"reps"|"seconds" };
-export type ActiveGymWorkout = { id:string; day:number; dayName:string; exerciseIds:string[]; completedSetIds:string[]; startedAt:string; restEndsAt?:string|null; restDuration?:number; prescriptions?: Record<string,{sets:number;reps:string;rest_seconds:number}> };
+export type ActiveGymWorkout = { id:string; day:number; dayName:string; exerciseIds:string[]; completedSetIds:string[]; startedAt:string; restEndsAt?:string|null; restDuration?:number; workoutPausedAt?:string|null; workoutPausedMs?:number; restPausedSeconds?:number|null; prescriptions?: Record<string,{sets:number;reps:string;rest_seconds:number}> };
 export type TrainingPlan = { days:number; location:"Gym"|"Home"; savedAt:string; age?:number; heightCm?:number; weightKg?:number; goal?:"strength"|"muscle"|"definition"; experience?:"beginner"|"intermediate"|"advanced" };
 interface WorkoutState {
     trainingPlan: TrainingPlan | null;
@@ -15,6 +15,8 @@ interface WorkoutState {
     completeGymSet: (entry:GymSet)=>void;
     setGymRestEnd: (value:string|null)=>void;
     extendGymRest: (seconds:number)=>void;
+    toggleGymWorkoutPause: ()=>void;
+    toggleGymRestPause: ()=>void;
     finishGymWorkout: (week:string)=>void;
     discardGymWorkout: ()=>void;
     addGymSet: (entry:GymSet)=>void;
@@ -56,8 +58,10 @@ export const useWorkoutStore = create<WorkoutState>()(
             activeGymWorkout: active ? {...active,completedSetIds:active.completedSetIds.includes(key)?active.completedSetIds:[...active.completedSetIds,key]} : active,
           };
         }),
-        setGymRestEnd: restEndsAt => set(state=>({activeGymWorkout:state.activeGymWorkout?{...state.activeGymWorkout,restEndsAt,restDuration:restEndsAt?Math.max(0,Math.ceil((Date.parse(restEndsAt)-Date.now())/1000)):0}:null})),
+        setGymRestEnd: restEndsAt => set(state=>({activeGymWorkout:state.activeGymWorkout?{...state.activeGymWorkout,restEndsAt,restPausedSeconds:null,restDuration:restEndsAt?Math.max(0,Math.ceil((Date.parse(restEndsAt)-Date.now())/1000)):0}:null})),
         extendGymRest: seconds => set(state=>{const active=state.activeGymWorkout,end=Date.parse(active?.restEndsAt||"");if(!active||!Number.isFinite(end)||end<=Date.now()||seconds<=0||seconds>60)return {};return {activeGymWorkout:{...active,restEndsAt:new Date(end+seconds*1000).toISOString(),restDuration:(active.restDuration||Math.ceil((end-Date.now())/1000))+seconds}}}),
+        toggleGymWorkoutPause: ()=>set(state=>{const a=state.activeGymWorkout;if(!a)return {};const now=Date.now();if(a.workoutPausedAt){const start=Date.parse(a.workoutPausedAt);return {activeGymWorkout:{...a,workoutPausedAt:null,workoutPausedMs:(a.workoutPausedMs||0)+(Number.isFinite(start)?Math.max(0,now-start):0)}}}return {activeGymWorkout:{...a,workoutPausedAt:new Date(now).toISOString()}}}),
+        toggleGymRestPause: ()=>set(state=>{const a=state.activeGymWorkout;if(!a)return {};if(a.restPausedSeconds!=null){const remaining=a.restPausedSeconds;return {activeGymWorkout:{...a,restPausedSeconds:null,restEndsAt:remaining>0?new Date(Date.now()+remaining*1000).toISOString():null}}}const end=Date.parse(a.restEndsAt||"");if(!Number.isFinite(end)||end<=Date.now())return {};return {activeGymWorkout:{...a,restPausedSeconds:Math.ceil((end-Date.now())/1000),restEndsAt:null}}}),
         finishGymWorkout: week => set(state=>state.activeGymWorkout?({checkIns:{...state.checkIns,[week]:[...(state.checkIns[week]||[]),new Date().toISOString()]},activeGymWorkout:null}):{}),
         discardGymWorkout: ()=>set({activeGymWorkout:null}),
         addGymSet: entry=>set(state=>({gymSets:[...(state.gymSets||[]),entry]})),
