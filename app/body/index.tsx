@@ -10,7 +10,6 @@ import {colors} from "@/theme/architect";
 const GOLD="#D7B877",PANEL="rgba(9,14,21,.93)",BORDER="rgba(196,183,156,.19)";
 const startOfWeek=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return d};
 const tiles=[
- {label:"Daily walks",icon:"walk-outline",href:"/body/walks"},
  {label:"Nutrition",icon:"nutrition-outline",href:"/body/nutrition"},
  {label:"Workout plans",icon:"calendar-outline",href:"/body/workout/my-plan"},
  {label:"Gym progress",icon:"stats-chart-outline",href:"/body/workout/progress"},
@@ -37,7 +36,7 @@ export default function BodyScreen(){
    </View>
    <View style={{flexDirection:"row",flexWrap:"wrap",justifyContent:"space-between",rowGap:11,marginBottom:16}}>
      {tiles.map(item=><TouchableOpacity key={item.label} accessibilityRole="button" accessibilityLabel={item.label} onPress={()=>router.push(item.href)} style={{width:"48.5%",height:119,borderRadius:16,borderWidth:1,borderColor:BORDER,backgroundColor:PANEL,padding:15,justifyContent:"space-between"}}>
-       <View style={{flexDirection:"row",justifyContent:"space-between",alignItems:"center"}}><Ionicons name={item.icon} color={GOLD} size={23}/>{item.label==="Daily walks"?<Text style={{color:"#BDB9B2",fontSize:11}}>Today</Text>:<Ionicons name="arrow-forward" color={GOLD} size={19}/>}</View>
+       <View style={{flexDirection:"row",justifyContent:"space-between",alignItems:"center"}}><Ionicons name={item.icon} color={GOLD} size={23}/><Ionicons name="arrow-forward" color={GOLD} size={19}/></View>
        <Text style={{color:"white",fontSize:16,fontWeight:"700"}}>{item.label}</Text>
      </TouchableOpacity>)}
    </View>
