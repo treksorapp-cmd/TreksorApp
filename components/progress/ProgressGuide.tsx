@@ -88,8 +88,8 @@ const s = StyleSheet.create({
   dot:{width:6,height:6,borderRadius:3,backgroundColor:colors.border},
   activeDot:{width:22,backgroundColor:colors.gold},
   buttons:{flexDirection:'row',gap:10,alignItems:'center'},
-  secondary:{height:48,paddingHorizontal:14,justifyContent:'center'},
-  secondaryText:{color:colors.secondary,fontSize:14,fontWeight:'600'},
+  secondary:{height:50,minWidth:90,paddingHorizontal:18,justifyContent:'center',alignItems:'center',borderRadius:12,borderWidth:1,borderColor:colors.border,backgroundColor:colors.surfaceRaised},
+  secondaryText:{color:colors.text,fontSize:14,fontWeight:'600'},
   primary:{height:50,flex:1,flexDirection:'row',gap:10,backgroundColor:colors.gold,borderRadius:12,alignItems:'center',justifyContent:'center'},
   primaryText:{color:colors.background,fontSize:15,fontWeight:'700'},
 });
