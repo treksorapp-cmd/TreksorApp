@@ -64,7 +64,8 @@ export default function ProgressSummary({ children, unavailable=false, summary, 
   const recorded = summary.recent.length;
   const watchSessions = summary.watch.sessions;
   const watchMinutes = summary.watch.minutes;
-  const share = period ? active / period : 0;
+  const elapsedDays = summary.days.length;
+  const share = elapsedDays ? active / elapsedDays : 0;
   const wins = active === 0
     ? 'Start with one action today.'
     : share >= 0.8 ? `${active} active days. Great consistency.`
@@ -72,10 +73,10 @@ export default function ProgressSummary({ children, unavailable=false, summary, 
     : `${active} active ${active === 1 ? 'day' : 'days'}. Keep going.`;
   const nextStep = active === 0
     ? 'Record one action today.'
-    : active === period
+    : active === elapsedDays
       ? 'Protect your momentum with time to recover.'
-      : 'Try adding one more active day to your next ' + period + '-day window.';
-  const periodName = period === 7 ? 'LAST 7 DAYS' : 'LAST 30 DAYS';
+      : 'Try adding one more active day this ' + (period === 7 ? 'week.' : 'month.')';
+  const periodName = period === 7 ? 'LAST 7 DAYS' : 'THIS MONTH';
   const dataCaution = error || health.error || health.loading;
   const at = health.savedAt ? new Date(health.savedAt) : null;
   const imported = at && Number.isFinite(+at) ? at.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : null;
@@ -84,23 +85,30 @@ export default function ProgressSummary({ children, unavailable=false, summary, 
     <View style={s.summary}>
       <View style={s.periodHeader}><Text style={s.eyebrow}>ACTIVITY</Text><View style={s.periodOptions}>{([7, 30] as const).map(value => <TouchableOpacity key={value} accessibilityRole="button" accessibilityLabel={`Show last ${value} days`} accessibilityState={{selected: period === value}} onPress={() => onPeriod(value)} style={[s.periodOption, period === value && s.periodSelected]}><Text style={[s.periodText, period === value && s.periodTextSelected]}>{value}D</Text></TouchableOpacity>)}</View></View>
       {unavailable ? <Text style={s.caption}>Progress unavailable</Text> : loading ? <View style={s.loading}><ActivityIndicator color={colors.gold}/><Text style={s.caption}>Loading…</Text></View> : <>
-        <View accessible accessibilityLabel={summary.activeDays + ' of ' + period + ' days with recorded activity'} style={s.scoreRow}><Text style={s.score}>{summary.activeDays}<Text style={s.denominator}> / {period}</Text></Text><Text style={s.scoreLabel}>active days</Text></View>
+        <View accessible accessibilityLabel={summary.activeDays + ' of ' + summary.days.length + ' elapsed days with recorded activity'} style={s.scoreRow}><Text style={s.score}>{summary.activeDays}<Text style={s.denominator}> / {summary.days.length}</Text></Text><Text style={s.scoreLabel}>active days</Text></View>
         <ActivityTrend days={summary.days} period={period}/>
         <View style={s.calendar}>
-          <View style={s.calendarTop}><Text style={s.calendarTitle}>{period === 7 ? 'Last 7 days' : 'Last 30 days'}</Text><View style={s.legendCompact}><View style={s.legendDot}/><Text style={s.legendText}>Recorded</Text></View></View>
-          {period === 30 ? <>
-            <Text style={s.rangeLabel}>{summary.days.length ? displayDay(summary.days[0].date) : ''}  —  {summary.days.length ? displayDay(summary.days[summary.days.length - 1].date) : ''}</Text>
-            <View style={s.monthMap}>
-              {summary.days.map(day => <TouchableOpacity key={day.date} accessibilityRole="button"
-                accessibilityLabel={displayDay(day.date) + ': ' + (day.active ? 'activity recorded' : 'no record')}
-                onPress={() => onDay(day.date)} style={s.mapCell}>
-                <View style={[s.dayCircle, day.active && s.dayActive, day.date === summary.days[summary.days.length - 1]?.date && s.dayToday]}>
-                  <Text style={[s.dayNumber, day.active && s.dayNumberActive]}>{dayDate(day.date)?.getDate()}</Text>
-                </View>
-              </TouchableOpacity>)}
-            </View>
-            <Text style={s.rangeHint}>30 consecutive days · oldest to newest</Text>
-          </> : <View style={s.days}>{summary.days.map(day => <CalendarDay key={day.date} day={day} period={period} isToday={day.date === summary.days[summary.days.length - 1]?.date} onDay={onDay}/>)}</View>}
+          <View style={s.calendarTop}><Text style={s.calendarTitle}>{period === 7 ? 'Last 7 days' : (dayDate(summary.days[summary.days.length - 1]?.date ?? '') ?? new Date()).toLocaleDateString(undefined,{month:'long',year:'numeric'})}</Text><View style={s.legendCompact}><View style={s.legendDot}/><Text style={s.legendText}>Recorded</Text></View></View>
+          {period === 30 ? (() => {
+            const today = dayDate(summary.days[summary.days.length - 1]?.date ?? '') ?? new Date();
+            const daysInMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
+            const offset = (new Date(today.getFullYear(), today.getMonth(), 1).getDay() + 6) % 7;
+            const byDate = new Map(summary.days.map(day => [day.date, day]));
+            return <>
+              <View style={s.weekdays}>{['M','T','W','T','F','S','S'].map((name, index) => <Text key={index} style={s.weekday}>{name}</Text>)}</View>
+              <View style={s.days}>
+                {Array.from({length: offset}, (_, index) => <View key={'blank-'+index} style={s.day}/>)}
+                {Array.from({length: daysInMonth}, (_, index) => {
+                  const date = new Date(today.getFullYear(), today.getMonth(), index + 1, 12);
+                  const key = date.getFullYear() + '-' + String(date.getMonth()+1).padStart(2,'0') + '-' + String(date.getDate()).padStart(2,'0');
+                  const day = byDate.get(key);
+                  return day
+                    ? <CalendarDay key={key} day={day} period={30} isToday={index+1===today.getDate()} onDay={onDay}/>
+                    : <View key={key} style={s.day}><View style={s.dayFuture}><Text style={s.futureNumber}>{index+1}</Text></View></View>;
+                })}
+              </View>
+            </>;
+          })() : <View style={s.days}>{summary.days.map(day => <CalendarDay key={day.date} day={day} period={period} isToday={day.date === summary.days[summary.days.length - 1]?.date} onDay={onDay}/>)}</View>}
         </View>
       </>}
       {!loading && !unavailable && <TouchableOpacity accessibilityRole="button" accessibilityLabel="View progress insights" onPress={() => setInsightsOpen(true)} activeOpacity={0.84} style={s.insightCard}>
@@ -123,7 +131,7 @@ export default function ProgressSummary({ children, unavailable=false, summary, 
           <Text style={s.insightWin}>{wins}</Text>
           {dataCaution && <Text style={s.insightFootnote}>Some data is still syncing.</Text>}
           <View style={s.insightMetrics}>
-            <View style={s.insightMetric}><Text style={s.insightValue}>{active} / {period}</Text><Text style={s.caption}>Active days</Text></View>
+            <View style={s.insightMetric}><Text style={s.insightValue}>{active} / {elapsedDays}</Text><Text style={s.caption}>Active days</Text></View>
             <View style={s.insightMetric}><Text style={s.insightValue}>{recorded}</Text><Text style={s.caption}>Recorded activity entries</Text></View>
             {health.hasSnapshot && <><View style={s.insightMetric}><Text style={s.insightValue}>{watchSessions}</Text><Text style={s.caption}>Apple Health workouts</Text></View><View style={s.insightMetric}><Text style={s.insightValue}>{watchMinutes}</Text><Text style={s.caption}>Apple Health minutes</Text></View></>}
           </View>
@@ -189,6 +197,8 @@ const s = StyleSheet.create({
   calendarTitle: { color: colors.text, fontSize: 13, lineHeight: 18, fontWeight: '600' },
   rangeLabel: { color: colors.secondary, fontSize: 11, lineHeight: 16, paddingHorizontal: 3 },
   rangeHint: { color: colors.muted, fontSize: 10, lineHeight: 14, paddingHorizontal: 3 },
+  dayFuture: { width:34,height:34,justifyContent:'center',alignItems:'center',opacity:0.3 },
+  futureNumber: { color:colors.muted,fontSize:12 },
   monthMap: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 5 },
   mapCell: { width: '16.6667%', minHeight: 36, alignItems: 'center', justifyContent: 'center' },
   legendCompact: { flexDirection: 'row', alignItems: 'center', gap: 6 },
