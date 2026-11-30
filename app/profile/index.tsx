@@ -178,7 +178,7 @@ export default function ProfileScreen() {
         </View>
 
         <TouchableOpacity onPress={()=>router.push("/mind/moments")} style={{marginHorizontal:20,padding:18,borderRadius:16,backgroundColor:"rgba(215,184,119,.08)",marginTop:18}}><Text style={{color:"#D7B877",fontWeight:"700",fontSize:17}}>Life moments & photo calendar</Text><Text style={{color:"#AAA",marginTop:7}}>Private memories, with selected moments shared by choice.</Text></TouchableOpacity>
-        <TouchableOpacity onPress={() => router.push("/mind/journal")} style={{marginHorizontal:20,marginVertical:16,padding:18,borderRadius:16,backgroundColor:navyOverlay(0.3),borderWidth:1,borderColor:"rgba(242,215,164,0.42)"}}><Text style={{color:"#D7B877",fontSize:12,letterSpacing:2}}>MIND · PRIVATE</Text><Text style={{color:"#fff",fontSize:21,fontWeight:"700",marginTop:7}}>My Journal & Mood Tracking</Text><Text style={{color:"#aaa",marginTop:7}}>{moodSummary.days > 0 ? `Last 30 days · ${moodSummary.average?.toFixed(1)} / 5 · ${moodSummary.days} check-ins` : "Record how you feel and review your progress."}</Text></TouchableOpacity>
+        <TouchableOpacity onPress={() => router.push("/mind/journal")} style={{marginHorizontal:20,marginVertical:16,padding:18,borderRadius:16,backgroundColor:navyOverlay(0.3),borderWidth:1,borderColor:"rgba(242,215,164,0.42)"}}><Text style={{color:"#D7B877",fontSize:14,letterSpacing:2}}>MIND · PRIVATE</Text><Text style={{color:"#fff",fontSize:21,fontWeight:"700",marginTop:7}}>My Journal & Mood Tracking</Text><Text style={{color:"#aaa",marginTop:7}}>{moodSummary.days > 0 ? `Last 30 days · ${moodSummary.average?.toFixed(1)} / 5 · ${moodSummary.days} check-ins` : "Record how you feel and review your progress."}</Text></TouchableOpacity>
 
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open Treksor Progress guide" onPress={()=>setShowProgressGuide(true)} style={styles.guideItem}><Ionicons name="help-circle-outline" size={22} color={colors.gold}/><View style={{flex:1}}><Text style={styles.guideTitle}>How Treksor Progress works</Text></View><Ionicons name="chevron-forward" size={18} color={colors.muted}/></TouchableOpacity>
 
@@ -365,7 +365,7 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: "600",
     color: "#F5F4F1",
-    marginBottom: 15, lineHeight: 23, letterSpacing: -0.2, includeFontPadding: false, },
+    marginBottom: 15, lineHeight:21, letterSpacing: -0.2, includeFontPadding: false, },
   menuItem: {
     flexDirection: "row",
     alignItems: "center",
@@ -414,7 +414,7 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: "600",
     color: "#D7B877",
-    marginLeft: 10, lineHeight: 23, letterSpacing: -0.2, includeFontPadding: false, },
+    marginLeft: 10, lineHeight:21, letterSpacing: -0.2, includeFontPadding: false, },
   planName: {
     fontSize: 20,
     fontWeight: "600",
