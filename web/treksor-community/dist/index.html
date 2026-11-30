@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#05080D">
-  <meta name="description" content="Your journey, connected. Explore wellbeing, community, one-to-one connections and mentorship with Treksor.">
-  <meta property="og:title" content="Treksor — Grow your own way"><meta property="og:description" content="Body. Mind. Balance. Purpose. One account. Your progress. Your people.">
+  <meta name="description" content="Treksor combines workouts, habits, reflection, progress tracking and community. Train your body, strengthen your mind and live with direction.">
+  <meta property="og:title" content="Treksor — Train your body. Strengthen your mind."><meta property="og:description" content="One connected experience for training, wellbeing, habits and personal growth.">
   <title>Treksor — Grow your own way</title>
   <link rel="icon" href="/assets/treksor-mark.png" type="image/png"><link rel="stylesheet" href="/styles.css">
-  <script defer src="/assets/supabase.js"></script><script defer src="/config.js"></script><script defer src="/app.js"></script><script defer src="/community.js"></script><script defer src="/portal.js"></script><script defer src="/today.js"></script><script defer src="/groceries.js"></script><script defer src="/events.js"></script>
+  <script defer src="/onboarding.js"></script><script defer src="/assets/supabase.js"></script><script defer src="/config.js"></script><script defer src="/app.js"></script><script defer src="/community.js"></script><script defer src="/portal.js"></script><script defer src="/today.js"></script><script defer src="/groceries.js"></script><script defer src="/events.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -18,6 +18,7 @@
     <button class="mobile-menu icon-button" aria-label="Open menu" aria-expanded="false" data-action="menu">☰</button>
   </div></header>
   <main id="main" tabindex="-1"></main>
+  <div id="treksor-intro" class="treksor-intro" hidden aria-hidden="true"><div class="treksor-intro-panel" role="dialog" aria-modal="true" aria-label="Discover Treksor"><button id="treksor-intro-skip" class="treksor-intro-skip" type="button">Skip intro ×</button><div class="treksor-intro-brand">TREKSOR <span> / THE METHOD</span></div><div id="treksor-intro-content" aria-live="polite"></div><div class="treksor-intro-bottom"><span id="treksor-intro-count">01 / 03</span><div id="treksor-intro-dots" class="treksor-intro-dots" aria-label="Introduction progress"></div><button id="treksor-intro-next" class="button" type="button">Continue →</button></div></div></div>
   <footer><div class="footer-top"><a class="brand" href="#/" aria-label="Treksor home"><img src="/assets/treksor-mark.png" alt="" width="32" height="32"><span>TREKSOR</span></a><p>A life with more intention.<br>A journey worth sharing.</p><div><a href="#/community">Find your community ↗</a><a href="#/community/mentors">Explore mentorship ↗</a></div></div><div class="footer-bottom"><span>© <span id="year"></span> Treksor</span><div><button data-action="principles">Community guidelines</button><button data-action="privacy">Privacy</button><a href="https://unsplash.com/es/fotos/gente-caminando-junto-a-las-colinas-1YAAaJIqzPg" target="_blank" rel="noopener">Photography: Jeffrey Eisen</a></div><span>Body · Mind · Balance · Purpose</span></div></footer>
   <dialog id="dialog" aria-labelledby="dialog-title"><button class="dialog-close icon-button" data-action="close" aria-label="Close">×</button><div id="dialog-content"></div></dialog>
   <div id="toast" role="status" aria-live="polite"></div>
