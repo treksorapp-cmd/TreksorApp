@@ -44,11 +44,11 @@ export default function ProgressSummary({ children, unavailable=false, summary, 
         <View style={s.days}>{summary.days.map(day => <TouchableOpacity key={day.date} onPress={() => onDay(day.date)} accessibilityRole="button" style={[s.day, period === 30 && s.dayMonth]} accessibilityLabel={displayDay(day.date) + ': ' + (day.active ? 'activity recorded' : 'no record')}><View style={[s.dayCircle, day.active && s.dayActive]}><Text style={[s.dayNumber, day.active && s.dayNumberActive]}>{dayDate(day.date)?.getDate()}</Text></View>{period === 7 && <Text style={s.dayLabel}>{dayDate(day.date)?.toLocaleDateString(undefined, { weekday: 'narrow' })}</Text>}</TouchableOpacity>)}</View>
       </>}
       {!loading && !unavailable && <TouchableOpacity accessibilityRole="button" accessibilityLabel="View progress insights" onPress={() => setInsightsOpen(true)} activeOpacity={0.84} style={s.insightCard}>
-        <View style={s.flex}><Text style={s.insightEyebrow}>YOUR HIGHLIGHTS</Text><Text style={s.insightWin} numberOfLines={2}>{wins}</Text></View>
+        <View style={s.flex}><Text style={s.insightWin} numberOfLines={2}>{wins}</Text><Text style={s.insightHint}>View insights</Text></View>
         <Icon name="chevron-forward" color={colors.gold} size={19}/>
       </TouchableOpacity>}
       {(health.hasSnapshot && !health.loading || error || health.error) && <View style={s.importStatus}>
-        {health.hasSnapshot && !health.loading && <View style={s.importInfo}><Icon name="watch-outline" size={18} color={colors.gold}/><Text style={s.watchTitle} numberOfLines={2}>{summary.watch.sessions} imported workouts · {summary.watch.minutes} min</Text></View>}
+        {health.hasSnapshot && !health.loading && <View style={s.importInfo}><Icon name="watch-outline" size={17} color={colors.gold}/><Text style={s.watchTitle} numberOfLines={2}>{summary.watch.sessions} imported workouts · {summary.watch.minutes} min</Text></View>}
         {(error || health.error) && <TouchableOpacity accessibilityRole="button" accessibilityLabel="Retry progress sync" onPress={onRetry} style={s.retry}><Icon name="refresh-outline" size={15} color={colors.gold}/><Text style={s.retryText}>Retry sync</Text></TouchableOpacity>}
       </View>}
     </View>
@@ -77,10 +77,11 @@ export default function ProgressSummary({ children, unavailable=false, summary, 
 }
 
 const s = StyleSheet.create({
-  insightCard: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 12, paddingBottom: 2, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 58 },
+  insightCard: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 10, paddingBottom: 3, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 51 },
   insightHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   insightEyebrow: { ...type.eyebrow, color: colors.gold, fontSize: 11, lineHeight: 15, letterSpacing: 0.9 },
-  insightWin: { color: colors.text, fontSize: 15, lineHeight: 19, fontWeight: '600', marginTop: 3 },
+  insightWin: { color: colors.text, fontSize: 14, lineHeight: 19, fontWeight: '600' },
+  insightHint: { color: colors.gold, fontSize: 12, lineHeight: 17, marginTop: 2 },
   insightNext: { color: colors.secondary, fontSize: 14, lineHeight: 18 },
   insightLink: { color: colors.gold, fontSize: 14, fontWeight: '600', marginTop: 4 },
   insightBackdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.75)' },
@@ -97,29 +98,29 @@ const s = StyleSheet.create({
   insightFootnote: { color: colors.muted, fontSize: 13, lineHeight: 17 },
   insightDone: { backgroundColor: colors.gold, padding: 15, borderRadius: 12, alignItems: 'center', marginTop: 6 },
   insightDoneText: { color: colors.background, fontSize: 14, fontWeight: '700' },
-  summary: { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: 18, padding: 15, gap: 7 },
+  summary: { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: 18, paddingHorizontal: 16, paddingTop: 13, paddingBottom: 12, gap: 8 },
   eyebrow: { ...type.eyebrow, fontSize: 12 },
-  importStatus: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 9, gap: 7 },
-  importInfo: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 25 },
+  importStatus: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 9, flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: 12, rowGap: 4, justifyContent: 'space-between' },
+  importInfo: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 28, flexShrink: 1 },
   retryText: { color: colors.gold, fontSize: 13, lineHeight: 18, fontWeight: '700' },
   watchSummary: { flexDirection: 'row', alignItems: 'center', gap: 9, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 10 },
   watchTitle: { color: colors.secondary, fontSize: 13, lineHeight: 18, fontWeight: '500' },
-  periodHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 32 },
+  periodHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 30 },
   periodOptions: { flexDirection: 'row', gap: 6 },
   periodOption: { minWidth: 44, minHeight: 34, justifyContent: 'center', alignItems: 'center', borderRadius: 12, borderWidth: 1, borderColor: colors.border },
   periodSelected: { borderColor: colors.gold, backgroundColor: colors.surfaceRaised },
   periodText: { color: colors.muted, fontSize: 13, fontWeight: '600' },
   periodTextSelected: { color: colors.gold },
-  scoreRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', gap: 8, marginTop: -2 },
+  scoreRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', gap: 8, marginTop: -4, marginBottom: 1 },
   score: { color: colors.gold, fontSize: 43, lineHeight: 46, fontWeight: '600', fontVariant: ['tabular-nums'] },
   denominator: { fontSize: 21, color: colors.muted, fontWeight: '400' }, scoreLabel: { color: colors.secondary, fontSize: 16, lineHeight: 20 },
-  days: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 8 }, day: { width: '13.5%', gap: 4, alignItems: 'center' }, dayMonth: { width: '13.5%' }, dayCircle: { width: 36, height: 36, maxWidth: '100%', borderRadius: 18, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surfaceRaised, justifyContent: 'center', alignItems: 'center' }, dayActive: { backgroundColor: colors.gold, borderColor: colors.gold }, dayNumber: { color: colors.secondary, fontSize: 12, fontWeight: '600' }, dayNumberActive: { color: colors.background }, dayLabel: { color: colors.muted, fontSize: 13 }, legend: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8 }, legendDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.gold }, legendEmpty: { backgroundColor: colors.surfaceRaised, borderWidth: 1, borderColor: colors.border },
+  days: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 7, paddingVertical: 2 }, day: { width: '13.5%', gap: 4, alignItems: 'center' }, dayMonth: { width: '13.5%' }, dayCircle: { width: 36, height: 36, maxWidth: '100%', borderRadius: 18, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surfaceRaised, justifyContent: 'center', alignItems: 'center' }, dayActive: { backgroundColor: colors.gold, borderColor: colors.gold }, dayNumber: { color: colors.secondary, fontSize: 12, fontWeight: '600' }, dayNumberActive: { color: colors.background }, dayLabel: { color: colors.muted, fontSize: 13 }, legend: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8 }, legendDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.gold }, legendEmpty: { backgroundColor: colors.surfaceRaised, borderWidth: 1, borderColor: colors.border },
   caption: { color: colors.muted, fontSize: 13, lineHeight: 17, flexShrink: 1 },
   actions: { marginTop: 10 },
   healthStatus: { color: colors.muted, fontSize: 14, lineHeight: 18, flexShrink: 1 },
-  connection: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', gap: 9, minHeight: 44, marginTop: 6, paddingHorizontal: 3 },
+  connection: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', gap: 9, minHeight: 44, marginTop: 3, paddingHorizontal: 7 },
   link: { color: colors.gold, fontSize: 14, fontWeight: '600', lineHeight: 21 }, flex: { flex: 1, minWidth: 0 },
-  loading: { minHeight: 130, justifyContent: 'center', alignItems: 'center', gap: 10 }, retry: { alignSelf: 'flex-start', minHeight: 36, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 10, borderRadius: 10, backgroundColor: colors.surfaceRaised }, error: { color: colors.danger, fontSize: 14, lineHeight: 21 },
+  loading: { minHeight: 130, justifyContent: 'center', alignItems: 'center', gap: 10 }, retry: { alignSelf: 'flex-start', minHeight: 38, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surfaceRaised }, error: { color: colors.danger, fontSize: 14, lineHeight: 21 },
   detailsLink: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 7, minHeight: 48, paddingVertical: 10, paddingHorizontal: 14, borderWidth: 1, borderColor: colors.border, borderRadius: 16, backgroundColor: colors.surface }, detailsTitle: { color: colors.text, fontSize: 15, fontWeight: "600" },
   sectionHeading: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginTop: 20 }, title: { ...type.card, flexShrink: 1 }, textButton: { minHeight: 44, justifyContent: 'center' },
   event: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 15, borderBottomWidth: 1, borderBottomColor: colors.border }, eventTitle: { color: colors.text, fontSize: 15, lineHeight: 19, fontWeight: '600' },
