@@ -147,7 +147,14 @@ export default function TrackingScreen() {
             <View style={styles.quickActions}>{([7,30] as const).map(value=><TouchableOpacity key={value} accessibilityRole="button" accessibilityState={{selected:period===value}} accessibilityLabel={'Show last '+value+' days'} onPress={()=>setPeriod(value)} style={[styles.periodButton,period===value&&styles.selected]}><Text style={[styles.label,period===value&&styles.link]}>{value}D</Text></TouchableOpacity>)}</View>
           </View>
           <View style={styles.calendarPanel}>
-            <View style={styles.calendarGrid}>{summary.days.map(day=><TouchableOpacity key={day.date} accessibilityRole="button" accessibilityLabel={displayDay(day.date)+(day.active?", activity recorded":", no activity logged")} onPress={()=>setSelectedDay(day.date)} style={styles.calendarCell}><View style={[styles.calendarDay,day.active&&styles.calendarActive]}><Text style={[styles.calendarDayText,day.active&&styles.calendarActiveText]}>{dayDate(day.date)?.getDate()}</Text></View></TouchableOpacity>)}</View>
+            {period === 30 && <View style={styles.calendarWeekdays}>{['M','T','W','T','F','S','S'].map((day,index)=><Text key={index} style={styles.calendarWeekday}>{day}</Text>)}</View>}
+            <View style={styles.calendarGrid}>
+              {period === 30 && summary.days.length > 0 && Array.from({length:((dayDate(summary.days[0].date)?.getDay() ?? 1)+6)%7},(_,index)=><View key={'pad-'+index} style={styles.calendarCell}/>)}
+              {summary.days.map(day=><TouchableOpacity key={day.date} accessibilityRole="button" accessibilityLabel={displayDay(day.date)+(day.active?", activity recorded":", no activity logged")} onPress={()=>setSelectedDay(day.date)} style={styles.calendarCell}>
+                {period===7 && <Text style={styles.calendarWeekday}>{dayDate(day.date)?.toLocaleDateString(undefined,{weekday:'short'})?.slice(0,2)}</Text>}
+                <View style={[styles.calendarDay,day.active&&styles.calendarActive,day.date===today&&styles.calendarToday]}><Text style={[styles.calendarDayText,day.active&&styles.calendarActiveText]}>{dayDate(day.date)?.getDate()}</Text></View>
+              </TouchableOpacity>)}
+            </View>
             <View style={styles.calendarLegend}><View style={styles.legendDot}/><Text style={styles.caption}>Recorded</Text></View>
           </View>
         </>}
@@ -179,10 +186,13 @@ const styles = StyleSheet.create({
   detailTab:{minHeight:48,justifyContent:"center",alignItems:"center",flexGrow:1,padding:12,borderRadius:12,borderWidth:1,borderColor:colors.border},
   selected:{backgroundColor:colors.goldSoft,borderColor:colors.gold},selectedText:{color:colors.gold},
   periodRow:{flexDirection:"row",justifyContent:"space-between",alignItems:"center",flexWrap:"wrap",gap:8,marginTop:8},periodButton:{padding:12,minHeight:44,minWidth:44},
-  calendarPanel:{marginTop:9,padding:10,borderRadius:18,backgroundColor:colors.surface,borderWidth:1,borderColor:colors.border},
-  calendarGrid:{flexDirection:"row",flexWrap:"wrap",width:"100%"},
-  calendarCell:{width:"14.2857%",padding:3,alignItems:"center",justifyContent:"center"},
-  calendarDay:{width:"100%",aspectRatio:1,maxHeight:46,justifyContent:"center",alignItems:"center",borderRadius:12,borderWidth:1,borderColor:colors.border,backgroundColor:colors.surfaceRaised},
+  calendarPanel:{marginTop:9,padding:13,borderRadius:18,backgroundColor:colors.surface,borderWidth:1,borderColor:colors.border,gap:8},
+  calendarGrid:{flexDirection:"row",flexWrap:"wrap",width:"100%",rowGap:6},
+  calendarWeekdays:{flexDirection:"row"},
+  calendarWeekday:{width:"14.2857%",textAlign:"center",color:colors.muted,fontSize:11,lineHeight:16},
+  calendarToday:{borderWidth:2,borderColor:colors.gold},
+  calendarCell:{width:"14.2857%",padding:3,alignItems:"center",justifyContent:"center",gap:4},
+  calendarDay:{width:38,height:38,maxWidth:"100%",justifyContent:"center",alignItems:"center",borderRadius:12,borderWidth:1,borderColor:colors.border,backgroundColor:colors.surfaceRaised},
   calendarLegend:{flexDirection:"row",alignItems:"center",gap:8,marginTop:12,paddingHorizontal:3},
   legendDot:{width:8,height:8,borderRadius:4,backgroundColor:colors.gold},
   dayDetails:{marginTop:9,gap:6},
