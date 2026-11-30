@@ -54,7 +54,7 @@ export default function ProgressDashboard(props: Props) {
       <View accessibilityRole="tablist" style={styles.segment}>{([7, 30] as const).map(p => <TouchableOpacity key={p} accessibilityRole="tab" accessibilityState={{ selected: period === p }} onPress={() => { onPeriod(p); setShowAll(false); }} style={[styles.segmentItem, period === p && styles.segmentSelected]}><Text style={[styles.segmentText, period === p && styles.segmentTextSelected]}>{p} days</Text></TouchableOpacity>)}</View>
     </View>
     <LinearGradient colors={[colors.surfaceRaised, colors.surface]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
-      <View style={styles.row}><Text style={styles.eyebrow}>SMALL STEPS, MADE VISIBLE</Text><Ionicons name="sparkles-outline" size={19} color={colors.gold} /></View>
+      <View style={styles.row}><Text style={styles.eyebrow}>YOUR PROGRESS</Text><Ionicons name="sparkles-outline" size={19} color={colors.gold} /></View>
       <View style={styles.heroMetric}><Text style={styles.heroNumber}>{data.activeDays}</Text><View style={styles.heroMetricCopy}><Text style={styles.heroUnit}>of {period} days</Text><Text style={styles.body}>with a saved action</Text></View></View>
       <View style={styles.dayGrid}>{weekRows.map((row, index) => <View key={index} style={styles.dayRow}>{row.map(day => <View key={day.date} accessible accessibilityLabel={`${displayDay(day.date)}: ${day.count} saved actions`} style={styles.dayColumn}>
         {period === 7 && <Text style={styles.dayLabel}>{dayDate(day.date)?.toLocaleDateString("en-US", { weekday: "narrow" })}</Text>}
@@ -63,11 +63,11 @@ export default function ProgressDashboard(props: Props) {
       <View style={styles.legend}><View style={styles.legendDot}/><Text style={styles.caption}>Saved action</Text><View style={[styles.legendDot, styles.legendEmpty]}/><Text style={styles.caption}>No record</Text></View>
       <Text style={styles.heroMessage}>{data.activeDays ? "Keep a rhythm that works for you." : "Your next small step starts the story."}</Text>
       <TouchableOpacity accessibilityRole="button" onPress={() => setDetail("activity")} style={styles.textAction}><Text style={styles.link}>What counts?</Text><Ionicons name="information-circle-outline" size={17} color={colors.gold}/></TouchableOpacity>
-      {props.journalLoading && <Text style={styles.caption}>Updating private journal activity…</Text>}
-      {props.journalError && <Text accessibilityRole="alert" style={styles.error}>Journal could not be loaded. Activity totals may be incomplete.</Text>}
+      {props.journalLoading && <Text style={styles.caption}>Updating journal…</Text>}
+      {props.journalError && <Text accessibilityRole="alert" style={styles.error}>Journal unavailable. Totals may be incomplete.</Text>}
     </LinearGradient></>}
 
-    <View style={styles.sectionTop}><View style={styles.flex}><Text style={styles.sectionTitle}>Four pillars. Real progress.</Text><Text style={styles.caption}>Each measure tells its own story.</Text></View></View>
+    <View style={styles.sectionTop}><View style={styles.flex}><Text style={styles.sectionTitle}>Progress by pillar</Text><Text style={styles.caption}>Your activity across Treksor.</Text></View></View>
     <View style={styles.pillarGrid}>{cards.map(card => <TouchableOpacity accessibilityRole="button" accessibilityLabel={`${card.name}: ${card.value} ${card.label}. ${card.period}. See source and calculation.`} key={card.id} onPress={() => setDetail(card.id)} style={[styles.pillarCard, compact ? styles.fullCard : styles.halfCard]}>
       <View style={styles.row}><View style={styles.pillarIcon}><Ionicons name={card.icon} size={22} color={colors.gold}/></View><Text style={styles.scope}>{card.period}</Text></View>
       <Text style={styles.pillarTitle}>{card.name}</Text><Text style={styles.pillarNumber}>{card.value}</Text><Text style={styles.metricLabel}>{card.label}</Text>
@@ -76,8 +76,8 @@ export default function ProgressDashboard(props: Props) {
       <View style={styles.cardSource}><Text style={styles.sourceText}>{card.source}</Text><Ionicons name="chevron-forward" size={16} color={colors.gold}/></View>
     </TouchableOpacity>)}</View>
 
-    <View style={styles.sectionTop}><View style={styles.flex}><Text style={styles.sectionTitle}>Your personal trackers</Text><Text style={styles.caption}>You choose the habit. You record the action.</Text></View><TouchableOpacity accessibilityRole="button" accessibilityLabel="Add a personal tracker" onPress={props.onCreate} style={styles.iconButton}><Ionicons name="add" size={23} color={colors.gold}/></TouchableOpacity></View>
-    {!personal.length ? <View style={styles.emptyCard}><Ionicons name="checkmark-circle-outline" size={30} color={colors.gold}/><Text style={styles.cardTitle}>Make one intention tangible.</Text><Text style={styles.body}>A walk. Ten pages. A moment outside. Set a daily tracker and check it off here.</Text><TouchableOpacity accessibilityRole="button" onPress={props.onCreate} style={styles.primaryButton}><Text style={styles.primaryText}>Create your first tracker</Text><Ionicons name="arrow-forward" size={18} color={colors.background}/></TouchableOpacity></View> : <View style={styles.trackerList}>{personal.map(tracker => {
+    <View style={styles.sectionTop}><View style={styles.flex}><Text style={styles.sectionTitle}>Your trackers</Text><Text style={styles.caption}>Track what matters.</Text></View><TouchableOpacity accessibilityRole="button" accessibilityLabel="Add a personal tracker" onPress={props.onCreate} style={styles.iconButton}><Ionicons name="add" size={23} color={colors.gold}/></TouchableOpacity></View>
+    {!personal.length ? <View style={styles.emptyCard}><Ionicons name="checkmark-circle-outline" size={30} color={colors.gold}/><Text style={styles.cardTitle}>Start with one tracker.</Text><Text style={styles.body}>Choose a habit and log it daily.</Text><TouchableOpacity accessibilityRole="button" onPress={props.onCreate} style={styles.primaryButton}><Text style={styles.primaryText}>Create your first tracker</Text><Ionicons name="arrow-forward" size={18} color={colors.background}/></TouchableOpacity></View> : <View style={styles.trackerList}>{personal.map(tracker => {
       const stats = trackerCompletion(tracker.items, today);
       const due = tracker.items.filter(i => isScheduled(i, today));
       const done = due.filter(i => i.record?.[today]).length;
@@ -90,15 +90,15 @@ export default function ProgressDashboard(props: Props) {
       </TouchableOpacity>;
     })}</View>}
     <View style={styles.actions}><TouchableOpacity accessibilityRole="button" onPress={() => onLog(today)} style={styles.secondaryButton}><Ionicons name="checkmark-done-outline" size={19} color={colors.gold}/><Text style={styles.link}>Log today</Text></TouchableOpacity><TouchableOpacity accessibilityRole="button" onPress={props.onCalendar} style={styles.secondaryButton}><Ionicons name="calendar-outline" size={19} color={colors.gold}/><Text style={styles.link}>Past dates</Text></TouchableOpacity></View>
-    <Text style={styles.footnote}>Tracker percentages use scheduled check-ins through today. Future days are not counted as missed.</Text>
+    <Text style={styles.footnote}>Only scheduled days up to today count.</Text>
 
-    <View style={styles.sectionTop}><Text style={styles.sectionTitle}>Your activity trail</Text><Text style={styles.scope}>{period} days</Text></View>
-    <View style={styles.trailCard}>{!data.events.length ? <View style={styles.trailEmpty}><Text style={styles.cardTitle}>No dated actions yet</Text><Text style={styles.body}>Complete a session, log Daily Work, save a reflection or mark a habit. Its source and date will appear here.</Text></View> : (showAll ? data.events : data.events.slice(0, 5)).map(event => <TouchableOpacity key={event.id} accessibilityRole="button" onPress={() => event.trackerId ? onLog(event.date, event.trackerId) : event.route && onRoute(event.route)} style={styles.trailRow}>
+    <View style={styles.sectionTop}><Text style={styles.sectionTitle}>Recent activity</Text><Text style={styles.scope}>{period} days</Text></View>
+    <View style={styles.trailCard}>{!data.events.length ? <View style={styles.trailEmpty}><Text style={styles.cardTitle}>No dated actions yet</Text><Text style={styles.body}>Your saved activities will appear here.</Text></View> : (showAll ? data.events : data.events.slice(0, 5)).map(event => <TouchableOpacity key={event.id} accessibilityRole="button" onPress={() => event.trackerId ? onLog(event.date, event.trackerId) : event.route && onRoute(event.route)} style={styles.trailRow}>
       <View style={styles.trailIcon}><Ionicons name={event.kind === "walk" ? "walk-outline" : event.kind === "activity" ? "trail-sign-outline" : event.kind === "session" || event.kind === "set" ? "barbell-outline" : event.kind === "habit" ? "checkmark-outline" : event.kind === "moment" ? "images-outline" : event.kind === "checkin" ? "heart-outline" : "create-outline"} size={20} color={colors.gold}/></View>
       <View style={styles.flex}><Text style={styles.trailTitle}>{event.title}</Text><Text style={styles.caption}>{event.source}</Text><Text style={styles.trailDate}>{displayDay(event.date)}</Text></View><Ionicons name="chevron-forward" size={16} color={colors.muted}/>
     </TouchableOpacity>)}{data.events.length > 5 && <TouchableOpacity accessibilityRole="button" onPress={() => setShowAll(v => !v)} style={styles.moreButton}><Text style={styles.link}>{showAll ? "Show less" : `View all ${data.events.length} actions`}</Text></TouchableOpacity>}</View>
 
-    <TouchableOpacity accessibilityRole="button" onPress={() => setDetail("sources")} style={styles.sourcesButton}><Ionicons name="git-network-outline" size={20} color={colors.gold}/><Text style={styles.link}>Data sources & how it works</Text><Ionicons name="chevron-forward" size={17} color={colors.gold}/></TouchableOpacity>
+    <TouchableOpacity accessibilityRole="button" onPress={() => setDetail("sources")} style={styles.sourcesButton}><Ionicons name="git-network-outline" size={20} color={colors.gold}/><Text style={styles.link}>How progress is counted</Text><Ionicons name="chevron-forward" size={17} color={colors.gold}/></TouchableOpacity>
 
     <Modal visible={!!info} transparent animationType="slide" onRequestClose={() => setDetail(null)}><View style={[styles.modalBackdrop, { paddingTop: insets.top + 24 }]}><View style={[styles.sheet, { paddingBottom: insets.bottom + 20 }]}>
       <View style={styles.sheetHeader}><Text style={styles.eyebrow}>BEHIND THE NUMBER</Text><TouchableOpacity accessibilityRole="button" accessibilityLabel="Close explanation" onPress={() => setDetail(null)} style={styles.iconButton}><Ionicons name="close" size={24} color={colors.text}/></TouchableOpacity></View>
