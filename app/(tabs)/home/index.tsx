@@ -299,7 +299,7 @@ const styles = StyleSheet.create({
   thoughtSection: { marginTop: 18 },
   thoughtHeading: { flexDirection: "row", alignItems: "center", gap: 9, marginBottom: 10 },
   thoughtLabel: { color: GOLD, fontSize:13, lineHeight:16, fontWeight: "800", letterSpacing: 1.1 },
-  thoughtCard: { borderRadius: 19, backgroundColor: colors.surface, padding: 16 },
+  thoughtCard: { borderRadius: 19, backgroundColor: colors.surface, borderWidth: 1, borderColor: "rgba(215,184,119,0.28)", padding: 16 },
   quoteMark: { color: GOLD, fontSize: 42, fontWeight: "700", height: 38 },
   thoughtText: { color: "#F4EEE5", fontSize: 19, lineHeight: 23, fontWeight: "500", marginTop: 0 },
   thoughtFooter: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10, marginTop: 14, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.border },
