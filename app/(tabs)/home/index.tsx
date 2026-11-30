@@ -204,20 +204,32 @@ export default function HomeScreen() {
 
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open Quick Notes" onPress={()=>router.push("/notes" as Href)} activeOpacity={0.82} style={[styles.todayShortcut,{marginTop:9}]}>
           <View style={styles.todayShortcutIcon}><Ionicons name="create-outline" size={24} color={colors.gold}/></View>
-          <View style={{flex:1}}><Text style={styles.todayShortcutEyebrow}>CAPTURE IT QUICKLY</Text><Text style={styles.todayShortcutTitle}>Quick Notes</Text><Text style={styles.todayShortcutHint}>Tasks, reminders & ideas</Text></View>
+          <View style={{flex:1}}><Text style={styles.todayShortcutEyebrow}>CAPTURE IT QUICKLY</Text><Text style={styles.todayShortcutTitle}>Quick Notes</Text></View>
           <Ionicons name="arrow-forward" size={19} color={colors.gold}/>
         </TouchableOpacity>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open daily practice in Progress" activeOpacity={0.82} onPress={()=>router.push("/(tabs)/tracking" as Href)} style={styles.todayShortcut}>
           <View style={styles.todayShortcutIcon}><Ionicons name="today-outline" size={24} color={colors.gold}/></View>
-          <View style={{flex:1}}><Text style={styles.todayShortcutEyebrow}>YOUR DAILY PRACTICE</Text><Text style={styles.todayShortcutTitle}>Daily practice</Text><Text style={styles.todayShortcutHint}>Activities, habits and daily direction in Progress</Text></View>
+          <View style={{flex:1}}><Text style={styles.todayShortcutEyebrow}>YOUR DAILY PRACTICE</Text><Text style={styles.todayShortcutTitle}>Daily practice</Text></View>
           <Ionicons name="arrow-forward" size={19} color={colors.gold}/>
         </TouchableOpacity>
         <View style={styles.thoughtSection}>
-          <View style={styles.thoughtHeading}><Ionicons name="sunny-outline" color={GOLD} size={19} /><Text style={styles.thoughtLabel}>TODAY ON TREKSOR</Text></View>
+          <View style={styles.thoughtHeading}>
+            <Ionicons name="sunny-outline" color={GOLD} size={19}/>
+            <Text style={styles.thoughtLabel}>POWER THOUGHT</Text>
+            {todayThought && !todayThought.isRead && <UnreadBadge dot label="unread Power Thought"/>}
+          </View>
           <View style={styles.thoughtCard}>
-            <Text style={{color:GOLD,fontSize:13,lineHeight:16,fontWeight:"800",letterSpacing:1.0,marginBottom:10}}>{isCurrentThought?"POWER THOUGHT · TODAY":"POWER THOUGHT · LATEST"}</Text>
             <Text style={styles.thoughtText}>{thought}</Text>
-            <View style={styles.thoughtFooter}>{todayThought && !todayThought.isRead && <UnreadBadge dot label="unread Power Thought"/>}<TouchableOpacity onPress={() => router.push("/mental/thoughts")}><Text style={styles.thoughtLink}>EXPLORE THOUGHTS</Text></TouchableOpacity><TouchableOpacity disabled={!todayThought || !!todayThought.isRead} accessibilityRole="checkbox" accessibilityState={{checked:!!todayThought?.isRead}} onPress={completeThought} style={{flexDirection:"row",alignItems:"center",gap:8,backgroundColor:todayThought?.isRead?colors.goldSoft:colors.goldSoft,paddingHorizontal:13,paddingVertical:11,borderRadius:12}}><Ionicons name={todayThought?.isRead?"checkmark-circle":"checkmark-circle-outline"} size={19} color={todayThought?.isRead?colors.gold:GOLD}/><Text style={{color:todayThought?.isRead?"#BFE7F4":GOLD,fontWeight:"800",fontSize:14}}>{todayThought?.isRead?(isCurrentThought?"READ TODAY":"READ"):"MARK AS READ"}</Text></TouchableOpacity></View>
+            <View style={styles.thoughtFooter}>
+              <TouchableOpacity accessibilityRole="button" onPress={() => router.push("/mental/thoughts")} style={styles.thoughtExplore}>
+                <Text style={styles.thoughtLink}>EXPLORE THOUGHTS</Text>
+                <Ionicons name="arrow-forward" size={16} color={GOLD}/>
+              </TouchableOpacity>
+              <TouchableOpacity disabled={!todayThought || !!todayThought.isRead} accessibilityRole="checkbox" accessibilityState={{checked:!!todayThought?.isRead}} onPress={completeThought} style={[styles.thoughtRead,(!todayThought || todayThought.isRead)&&styles.thoughtReadDone]}>
+                <Ionicons name={todayThought?.isRead?"checkmark-circle":"checkmark-circle-outline"} size={18} color={GOLD}/>
+                <Text style={styles.thoughtReadText}>{todayThought?.isRead?"READ":"MARK AS READ"}</Text>
+              </TouchableOpacity>
+            </View>
           </View>
         </View>
         <Text style={styles.footer}>TREKSOR · BUILT WITH PURPOSE</Text>
@@ -290,7 +302,7 @@ const styles = StyleSheet.create({
   thoughtCard: { borderRadius: 19, backgroundColor: colors.surface, padding: 16 },
   quoteMark: { color: GOLD, fontSize: 42, fontWeight: "700", height: 38 },
   thoughtText: { color: "#F4EEE5", fontSize: 19, lineHeight: 23, fontWeight: "500", marginTop: 0 },
-  thoughtFooter: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12, marginTop: 15, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.border },
+  thoughtFooter: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10, marginTop: 14, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.border },\n  thoughtExplore:{flexDirection:"row",alignItems:"center",gap:6,minHeight:42},\n  thoughtRead:{flexDirection:"row",alignItems:"center",gap:7,backgroundColor:colors.goldSoft,paddingHorizontal:12,minHeight:42,borderRadius:12},\n  thoughtReadDone:{opacity:0.65},\n  thoughtReadText:{color:GOLD,fontSize:12,fontWeight:"800",letterSpacing:0.2},
   thoughtLink: { color: GOLD, fontSize: 12, lineHeight:15, fontWeight: "800", letterSpacing: .7 },
   footer: { color: "#A99D88", textAlign: "center", marginTop: 24, fontSize: 12, lineHeight:16, fontWeight: "700", letterSpacing: 1.2 },
 });
