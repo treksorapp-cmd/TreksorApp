@@ -171,14 +171,17 @@ export default function ChatScreen() {
 
 
 
-      <BodyPageHeading trail="YOUR JOURNEY" title="Guide" goldTitle compactSubtitle style={{ marginTop: 0, marginBottom: 6 }} />
+      <BodyPageHeading trail="YOUR JOURNEY" title="Guide" goldTitle compactSubtitle style={{ marginTop: 0, marginBottom: 4 }} />
       <MentorCompanion compact showPrompts={messages.length===0&&(historyLoadedFor===user?.id||!user?.id)} busy={loading} onShare={sendMessage} onPrompt={(text,nextMode)=>{setInputText(text);setMode(nextMode);inputRef.current?.focus()}}/>
       {/* Messages */}
       <FlatList
         ref={flatListRef}
         ListEmptyComponent={historyLoadedFor===user?.id||!user?.id ? <View style={styles.emptyChat}>
-          <Text style={styles.emptyTitle}>Start wherever you are.</Text>
-          <Text style={styles.emptyCopy}>Choose a prompt above, or ask Guide below.</Text>
+          <View style={styles.welcomeIcon}><Ionicons name={GUIDE_ICON} size={25} color={colors.gold}/></View>
+          <Text style={styles.emptyEyebrow}>YOUR SPACE TO THINK</Text>
+          <Text style={styles.emptyTitle}>Where shall we begin?</Text>
+          <Text style={styles.emptyCopy}>Talk through a challenge, find clarity or choose your next step.</Text>
+          <Text style={styles.emptyHint}>Choose a suggestion above or write your own message.</Text>
         </View> : <View style={styles.historyLoading}>
           <ActivityIndicator color={colors.gold} />
           <Text style={styles.historyLoadingText}>Loading your conversation…</Text>
@@ -272,10 +275,13 @@ const styles = StyleSheet.create({
   premiumHeaderCenter: { flexDirection: "row", alignItems: "center", gap: 8 },
   premiumHeaderTitle: { ...type.page },
   beta: { color: "#161008", fontSize: 10, fontWeight: "800", backgroundColor: "#D7B877", paddingHorizontal: 9, paddingVertical: 4, borderRadius: 9 },
-  emptyChat: { paddingHorizontal: 24, paddingTop: 24, alignItems: "center" },
-  emptyTitle: { ...type.section, textAlign: "center" },
-  emptyCopy: { color: colors.secondary, fontSize: 13, lineHeight: 20, textAlign: "center", marginTop: 7 },
-  historyLoading: { paddingTop: 28, alignItems: "center", gap: 10 },
+  emptyChat: { paddingHorizontal: 24, paddingTop: 30, alignItems: "center", gap: 8 },
+  welcomeIcon: { width: 52, height: 52, borderRadius: 18, backgroundColor: colors.goldSoft, borderWidth: 1, borderColor: colors.border, justifyContent: "center", alignItems: "center", marginBottom: 5 },
+  emptyEyebrow: { color: colors.gold, fontSize: 12, lineHeight: 15, fontWeight: "700", letterSpacing: 1.1 },
+  emptyHint: { color: colors.gold, fontSize: 13, lineHeight: 17, textAlign: "center", marginTop: 5 },
+  emptyTitle: { ...type.section, fontSize: 24, lineHeight: 28, textAlign: "center" },
+  emptyCopy: { color: colors.secondary, fontSize: 15, lineHeight: 20, textAlign: "center", marginTop: 2 },
+  historyLoading: { paddingTop: 20, alignItems: "center", gap: 8 },
   historyLoadingText: { color: colors.secondary, fontSize: 12, lineHeight: 18 },
 
   container: {
