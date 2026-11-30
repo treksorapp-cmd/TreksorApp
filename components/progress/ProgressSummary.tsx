@@ -88,28 +88,19 @@ export default function ProgressSummary({ children, unavailable=false, summary, 
         <ActivityTrend days={summary.days} period={period}/>
         <View style={s.calendar}>
           <View style={s.calendarTop}><Text style={s.calendarTitle}>{period === 7 ? 'Last 7 days' : 'Last 30 days'}</Text><View style={s.legendCompact}><View style={s.legendDot}/><Text style={s.legendText}>Recorded</Text></View></View>
-          {period === 30 ? (() => {
-            const groups: { key: string; label: string; days: typeof summary.days }[] = [];
-            summary.days.forEach(day => {
-              const date = dayDate(day.date);
-              if (!date) return;
-              const key = day.date.slice(0, 7);
-              if (groups[groups.length - 1]?.key !== key) groups.push({ key, label: date.toLocaleDateString(undefined, { month: 'long', year: 'numeric' }), days: [] });
-              groups[groups.length - 1].days.push(day);
-            });
-            return groups.map(group => {
-              const firstDate = dayDate(group.days[0].date);
-              const offset = firstDate ? (firstDate.getDay() + 6) % 7 : 0;
-              return <View key={group.key} style={s.monthSection}>
-                <Text style={s.monthTitle}>{group.label}</Text>
-                <View style={s.weekdays}>{['M','T','W','T','F','S','S'].map((name, index) => <Text key={index} style={s.weekday}>{name}</Text>)}</View>
-                <View style={s.days}>
-                  {Array.from({ length: offset }, (_, index) => <View key={'blank-' + index} style={s.day}/>)}
-                  {group.days.map(day => <CalendarDay key={day.date} day={day} period={period} isToday={day.date === summary.days[summary.days.length - 1]?.date} onDay={onDay}/>)}
+          {period === 30 ? <>
+            <Text style={s.rangeLabel}>{summary.days.length ? displayDay(summary.days[0].date) : ''}  —  {summary.days.length ? displayDay(summary.days[summary.days.length - 1].date) : ''}</Text>
+            <View style={s.monthMap}>
+              {summary.days.map(day => <TouchableOpacity key={day.date} accessibilityRole="button"
+                accessibilityLabel={displayDay(day.date) + ': ' + (day.active ? 'activity recorded' : 'no record')}
+                onPress={() => onDay(day.date)} style={s.mapCell}>
+                <View style={[s.dayCircle, day.active && s.dayActive, day.date === summary.days[summary.days.length - 1]?.date && s.dayToday]}>
+                  <Text style={[s.dayNumber, day.active && s.dayNumberActive]}>{dayDate(day.date)?.getDate()}</Text>
                 </View>
-              </View>;
-            });
-          })() : <View style={s.days}>{summary.days.map(day => <CalendarDay key={day.date} day={day} period={period} isToday={day.date === summary.days[summary.days.length - 1]?.date} onDay={onDay}/>)}</View>}
+              </TouchableOpacity>)}
+            </View>
+            <Text style={s.rangeHint}>30 consecutive days · oldest to newest</Text>
+          </> : <View style={s.days}>{summary.days.map(day => <CalendarDay key={day.date} day={day} period={period} isToday={day.date === summary.days[summary.days.length - 1]?.date} onDay={onDay}/>)}</View>}
         </View>
       </>}
       {!loading && !unavailable && <TouchableOpacity accessibilityRole="button" accessibilityLabel="View progress insights" onPress={() => setInsightsOpen(true)} activeOpacity={0.84} style={s.insightCard}>
@@ -196,6 +187,10 @@ const s = StyleSheet.create({
   calendar: { backgroundColor: colors.surfaceRaised, borderRadius: 15, paddingHorizontal: 10, paddingTop: 9, paddingBottom: 9, gap: 7 },
   calendarTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingHorizontal: 3 },
   calendarTitle: { color: colors.text, fontSize: 13, lineHeight: 18, fontWeight: '600' },
+  rangeLabel: { color: colors.secondary, fontSize: 11, lineHeight: 16, paddingHorizontal: 3 },
+  rangeHint: { color: colors.muted, fontSize: 10, lineHeight: 14, paddingHorizontal: 3 },
+  monthMap: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 5 },
+  mapCell: { width: '16.6667%', minHeight: 36, alignItems: 'center', justifyContent: 'center' },
   legendCompact: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   legendDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.gold },
   legendText: { color: colors.muted, fontSize: 11, lineHeight: 15 },
