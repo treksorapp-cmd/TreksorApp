@@ -267,11 +267,11 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     color: "#FFFFFF",
     marginBottom: 4,
-    lineHeight: 22,
+    lineHeight:20,
   },
   exerciseDetails: {
     fontSize: 14,
-    lineHeight:21,
+    lineHeight:19,
     color: "#C8C3BA",
     fontWeight: "500",
   },
