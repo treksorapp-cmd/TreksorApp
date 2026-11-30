@@ -30,7 +30,7 @@ export default function BodyScreen(){
    <View style={{backgroundColor:"rgba(11,15,20,.93)",borderWidth:1,borderColor:"rgba(215,184,119,.5)",borderRadius:19,padding:15,marginTop:2,marginBottom:13}}>
      <View style={{flexDirection:"row",alignItems:"center",gap:13,marginBottom:17}}>
        <View style={{height:62,width:62,borderRadius:13,backgroundColor:"rgba(215,184,119,.11)",alignItems:"center",justifyContent:"center"}}><Ionicons name="barbell-outline" size={29} color={GOLD}/></View>
-       <View style={{flex:1}}><Text style={{color:GOLD,fontWeight:"800",fontSize:11,letterSpacing:1.8}}>YOUR TRAINING TODAY</Text><Text style={{color:"white",fontSize:23,fontWeight:"800",marginTop:4}}>{todayTitle}</Text><Text style={{color:"#BDB9B2",fontSize:12,marginTop:5,lineHeight:17}}>{todayDescription}</Text></View>
+       <View style={{flex:1}}><Text style={{color:GOLD,fontWeight:"800",fontSize:13,letterSpacing:1.8}}>YOUR TRAINING TODAY</Text><Text style={{color:"white",fontSize:23,fontWeight:"800",marginTop:4}}>{todayTitle}</Text><Text style={{color:"#BDB9B2",fontSize:14,marginTop:5,lineHeight:17}}>{todayDescription}</Text></View>
      </View>
      <TouchableOpacity accessibilityRole="button" onPress={()=>router.push(todayHref)} style={{backgroundColor:GOLD,minHeight:57,borderRadius:12,flexDirection:"row",alignItems:"center",justifyContent:"center",gap:12}}><Text style={{color:"#20180B",fontSize:13,fontWeight:"900",letterSpacing:1.2}}>{active?"CONTINUE WORKOUT":"VIEW TRAINING PLAN"}</Text><Ionicons name="chevron-forward" color="#20180B" size={20}/></TouchableOpacity>
    </View>
@@ -41,16 +41,16 @@ export default function BodyScreen(){
      </TouchableOpacity>)}
    </View>
    <View style={{backgroundColor:PANEL,borderRadius:16,borderWidth:1,borderColor:BORDER,padding:17,marginBottom:15}}>
-     <Text style={{color:GOLD,fontSize:11,fontWeight:"800",letterSpacing:1.8,marginBottom:16}}>YOUR WEEK IN MOTION</Text>
+     <Text style={{color:GOLD,fontSize:13,fontWeight:"800",letterSpacing:1.8,marginBottom:16}}>YOUR WEEK IN MOTION</Text>
      <View style={{flexDirection:"row",justifyContent:"space-between"}}>
-       <View style={{flex:1}}><Text style={{color:"white",fontSize:21,fontWeight:"800"}}>{workouts}/{plan?.days||4}</Text><Text style={{color:"#BDB9B2",fontSize:11}}>Workouts</Text></View>
-       <View style={{flex:1}}><Text style={{color:"white",fontSize:21,fontWeight:"800"}}>—</Text><Text style={{color:"#BDB9B2",fontSize:11}}>Walks</Text></View>
-       <View style={{flex:1}}><Text style={{color:"white",fontSize:21,fontWeight:"800"}}>—</Text><Text style={{color:"#BDB9B2",fontSize:11}}>Walk minutes</Text></View>
+       <View style={{flex:1}}><Text style={{color:"white",fontSize:21,fontWeight:"800"}}>{workouts}/{plan?.days||4}</Text><Text style={{color:"#BDB9B2",fontSize:13}}>Workouts</Text></View>
+       <View style={{flex:1}}><Text style={{color:"white",fontSize:21,fontWeight:"800"}}>—</Text><Text style={{color:"#BDB9B2",fontSize:13}}>Walks</Text></View>
+       <View style={{flex:1}}><Text style={{color:"white",fontSize:21,fontWeight:"800"}}>—</Text><Text style={{color:"#BDB9B2",fontSize:13}}>Walk minutes</Text></View>
      </View>
      <View style={{height:5,backgroundColor:"#19212C",borderRadius:4,marginTop:15,overflow:"hidden"}}><View style={{height:"100%",width:`${Math.min(100,100*workouts/(plan?.days||4))}%`,backgroundColor:GOLD}}/></View>
    </View>
    <TouchableOpacity accessibilityRole="button" onPress={()=>router.push("/(tabs)/progress")} style={{backgroundColor:PANEL,borderRadius:15,borderWidth:1,borderColor:BORDER,padding:16,flexDirection:"row",alignItems:"center",gap:13}}>
-     <Ionicons name="watch-outline" size={25} color={GOLD}/><View style={{flex:1}}><Text style={{color:"white",fontSize:16,fontWeight:"700"}}>Connected devices</Text><Text style={{color:"#BDB9B2",fontSize:11,marginTop:4}}>Review saved activity and availability</Text></View><Ionicons name="chevron-forward" size={19} color={GOLD}/>
+     <Ionicons name="watch-outline" size={25} color={GOLD}/><View style={{flex:1}}><Text style={{color:"white",fontSize:16,fontWeight:"700"}}>Connected devices</Text><Text style={{color:"#BDB9B2",fontSize:13,marginTop:4}}>Review saved activity and availability</Text></View><Ionicons name="chevron-forward" size={19} color={GOLD}/>
    </TouchableOpacity>
  </PillarMenuScreen>;
 }
