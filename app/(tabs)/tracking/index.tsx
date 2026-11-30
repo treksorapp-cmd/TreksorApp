@@ -163,12 +163,12 @@ export default function TrackingScreen() {
 const styles = StyleSheet.create({
   screen:{flex:1,backgroundColor:colors.background},
   guideShortcut:{alignSelf:"flex-end",flexDirection:"row",alignItems:"center",gap:6,minHeight:36,marginBottom:4},
-  guideText:{color:colors.gold,fontSize:12,fontWeight:"600"},
+  guideText:{color:colors.gold,fontSize:14,fontWeight:"600"},
   content:{paddingHorizontal:20,paddingTop:layout.compactTop,paddingBottom:38,flexGrow:1},
   heading:{paddingHorizontal:0,paddingTop:0,paddingBottom:0,marginBottom:6},
-  flex:{flex:1,minWidth:0}, eyebrow:{...type.eyebrow,fontSize:12},
-  caption:{color:colors.muted,fontSize:12,lineHeight:19}, label:{color:colors.secondary,fontSize:14,lineHeight:21},
-  link:{color:colors.gold,fontSize:14,fontWeight:"600",lineHeight:21},
+  flex:{flex:1,minWidth:0}, eyebrow:{...type.eyebrow,fontSize:14},
+  caption:{color:colors.muted,fontSize:14,lineHeight:17}, label:{color:colors.secondary,fontSize:14,lineHeight:19},
+  link:{color:colors.gold,fontSize:14,fontWeight:"600",lineHeight:19},
   quickActions:{flexDirection:"row",flexWrap:"wrap",gap:10},
   mainAction:{minHeight:52,flexGrow:1,flexDirection:"row",alignItems:"center",justifyContent:"center",gap:10,backgroundColor:colors.gold,borderRadius:14,padding:14},
   mainText:{color:colors.background,fontSize:16,fontWeight:"600"},
@@ -187,11 +187,11 @@ const styles = StyleSheet.create({
   legendDot:{width:8,height:8,borderRadius:4,backgroundColor:colors.gold},
   dayDetails:{marginTop:14,gap:8},
   dayHeader:{flexDirection:"row",alignItems:"center",marginTop:2,paddingBottom:10,borderBottomWidth:1,borderBottomColor:colors.border},
-  dayEyebrow:{color:colors.gold,fontSize:11,fontWeight:"600",letterSpacing:1.5,marginBottom:8},
+  dayEyebrow:{color:colors.gold,fontSize:13,fontWeight:"600",letterSpacing:1.5,marginBottom:8},
   dayTitle:{color:colors.text,fontSize:24,fontWeight:"600"},
   calendarReturn:{width:44,height:44,justifyContent:"center",alignItems:"center",borderWidth:1,borderColor:colors.border,borderRadius:12},
   recordIcon:{width:40,height:40,justifyContent:"center",alignItems:"center",borderRadius:12,backgroundColor:colors.surfaceRaised},
-  recordTitle:{color:colors.text,fontSize:15,fontWeight:"600",lineHeight:22},
+  recordTitle:{color:colors.text,fontSize:15,fontWeight:"600",lineHeight:20},
   emptyDay:{paddingVertical:24,alignItems:"center"},
   healthLink:{marginTop:22,minHeight:44,flexDirection:"row",alignItems:"center",gap:10},
   calendarActive:{backgroundColor:colors.gold,borderColor:colors.gold},
@@ -200,5 +200,5 @@ const styles = StyleSheet.create({
   calendarActiveText:{color:colors.background},
   historyEvent:{flexDirection:"row",alignItems:"center",gap:10,paddingVertical:12,borderBottomWidth:1,borderBottomColor:colors.border},
   detailNote:{backgroundColor:colors.surface,borderWidth:1,borderColor:colors.border,borderRadius:16,padding:18,gap:8,marginTop:12},
-  loading:{paddingVertical:40,alignItems:"center",gap:16},error:{color:colors.danger,fontSize:14,lineHeight:21},sync:{marginTop:24}
+  loading:{paddingVertical:40,alignItems:"center",gap:16},error:{color:colors.danger,fontSize:14,lineHeight:19},sync:{marginTop:24}
 });
