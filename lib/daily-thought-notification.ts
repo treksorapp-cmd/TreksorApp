@@ -20,16 +20,17 @@ export function scheduleTodaysPowerThought(thought: string, thoughtId: string): 
     if(!thought.trim() || !thoughtId || !inbox.owner || !inbox.ready || inbox.read[`thought:${thoughtId}`]) return;
     const owner=inbox.owner;
     const permission = await Notifications.getPermissionsAsync();
-    if(!permission.granted) return;
+    if(!permission.granted && permission.ios?.status !== Notifications.IosAuthorizationStatus.PROVISIONAL) return;
     const now = new Date();
     const day = [now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");
     const marker = `${owner}:${day}:${thoughtId}`;
-    const previous = await AsyncStorage.getItem(KEY);
-    if(previous === marker) return;
     const target = new Date(now.getFullYear(),now.getMonth(),now.getDate(),HOUR,0,0);
-    if(target.getTime() <= now.getTime()) return;
     const existing = await Notifications.getAllScheduledNotificationsAsync();
-    for(const item of existing) if(item.content.data?.treksorDailyThought === true) await Notifications.cancelScheduledNotificationAsync(item.identifier);
+    const matching = existing.find(item => item.content.data?.treksorDailyThought === true && item.content.data?.thoughtId === thoughtId && item.content.data?.owner === owner);
+    // A stored marker alone is not proof that iOS still has the reminder queued.
+    // Remove stale Treksor reminders, but never schedule yesterday’s text for tomorrow.
+    for(const item of existing) if(item.content.data?.treksorDailyThought === true && item.identifier !== matching?.identifier) await Notifications.cancelScheduledNotificationAsync(item.identifier);
+    if(target.getTime() <= now.getTime() || matching) return;
     const latest=useNotificationStore.getState();
     if(latest.owner !== owner || latest.read[`thought:${thoughtId}`]) return;
     await Notifications.scheduleNotificationAsync({
