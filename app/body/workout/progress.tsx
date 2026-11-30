@@ -33,37 +33,37 @@ export default function GymProgress(){
  return <ScrollView style={{flex:1,backgroundColor: colors.background}} contentContainerStyle={{padding:20,paddingTop:insets.top + layout.pageTop,paddingBottom:100}}>
  
  <BodyPageHeading trail="BODY / WORKOUT / GYM" title="GYM PROGRESS" style={{paddingLeft:0,paddingRight:0}} />
- <Text style={{color:"#C7C1B5",marginTop:9,lineHeight:21}}>Your strength journey, built one set at a time.</Text>
- <TouchableOpacity accessibilityRole="button" onPress={()=>router.push("/progress/connections")} style={{marginTop:12,minHeight:43,borderRadius:11,borderWidth:1,borderColor:colors.border,backgroundColor:colors.surface,paddingHorizontal:13,flexDirection:"row",alignItems:"center",gap:9}}><Ionicons name="watch-outline" size={17} color={GOLD}/><Text style={{color:"#D5CFC3",fontSize:12,fontWeight:"700",flex:1}}>Watch & connected workouts</Text><Ionicons name="chevron-forward" size={16} color={GOLD}/></TouchableOpacity>
+ <Text style={{color:"#C7C1B5",marginTop:9,lineHeight:19}}>Your strength journey, built one set at a time.</Text>
+ <TouchableOpacity accessibilityRole="button" onPress={()=>router.push("/progress/connections")} style={{marginTop:12,minHeight:43,borderRadius:11,borderWidth:1,borderColor:colors.border,backgroundColor:colors.surface,paddingHorizontal:13,flexDirection:"row",alignItems:"center",gap:9}}><Ionicons name="watch-outline" size={17} color={GOLD}/><Text style={{color:"#D5CFC3",fontSize:14,fontWeight:"700",flex:1}}>Watch & connected workouts</Text><Ionicons name="chevron-forward" size={16} color={GOLD}/></TouchableOpacity>
  <View style={{backgroundColor:navyOverlay(0.3),borderWidth:1,borderColor:"rgba(242,215,164,0.32)",borderRadius:14,padding:15,marginTop:13}}>
- <Text style={{color:GOLD,fontSize:11,fontWeight:"800",letterSpacing:1.5}}>TRAINING OVERVIEW</Text>
+ <Text style={{color:GOLD,fontSize:13,fontWeight:"800",letterSpacing:1.5}}>TRAINING OVERVIEW</Text>
  <View style={{flexDirection:"row",gap:12,marginTop:17}}>
- {[[String(sessions),"Sessions"],[String(stats.sets),"Sets logged"],[Math.round(stats.volume).toLocaleString()+" kg","Total volume"]].map(([v,l])=><View key={l} style={{flex:1}}><Text style={{color:"white",fontSize:18,fontWeight:"800"}}>{v}</Text><Text style={{color:"#BAB4A9",fontSize:11,marginTop:6}}>{l}</Text></View>)}
+ {[[String(sessions),"Sessions"],[String(stats.sets),"Sets logged"],[Math.round(stats.volume).toLocaleString()+" kg","Total volume"]].map(([v,l])=><View key={l} style={{flex:1}}><Text style={{color:"white",fontSize:18,fontWeight:"800"}}>{v}</Text><Text style={{color:"#BAB4A9",fontSize:13,marginTop:6}}>{l}</Text></View>)}
  </View>
- {plan&&<Text style={{color:"#BEB8AD",marginTop:18,fontSize:12}}>Weekly goal: {plan.days} gym sessions</Text>}
+ {plan&&<Text style={{color:"#BEB8AD",marginTop:18,fontSize:14}}>Weekly goal: {plan.days} gym sessions</Text>}
  </View>
  <View style={{backgroundColor:navyOverlay(0.3),borderWidth:1,borderColor:"rgba(242,215,164,0.25)",borderRadius:14,padding:15,marginTop:10}}>
- <Text style={{color:GOLD,fontSize:11,fontWeight:"800",letterSpacing:1.5}}>ESTIMATED STRENGTH TREND</Text>
+ <Text style={{color:GOLD,fontSize:13,fontWeight:"800",letterSpacing:1.5}}>ESTIMATED STRENGTH TREND</Text>
  <Text style={{color:stats.meanChange===null?"#BEB8AD":GOLD,fontSize:28,fontWeight:"800",marginTop:9}}>{stats.meanChange===null?"—":(stats.meanChange>=0?"+":"")+stats.meanChange.toFixed(1)+"%"}</Text>
- <Text style={{color:"#BEB8AD",lineHeight:19,fontSize:12,marginTop:8}}>Estimated change across exercises with multiple recorded sets.</Text>
+ <Text style={{color:"#BEB8AD",lineHeight:17,fontSize:14,marginTop:8}}>Estimated change across exercises with multiple recorded sets.</Text>
  </View>
  <Text style={{color:"white",fontSize:19,lineHeight:26,fontWeight:"700",marginTop:22,marginBottom:10}}>By exercise</Text>
- {!stats.exercises.length?<View style={{padding:19,backgroundColor:navyOverlay(0.3),borderRadius:14}}><Text style={{color:"#D1CABE",lineHeight:21}}>No gym sets recorded yet. Open My Plan, select a training day and log your first completed set.</Text></View>:stats.exercises.map(e=><View key={e.name} style={{backgroundColor:navyOverlay(0.3),padding:14,borderRadius:12,marginBottom:8,borderWidth:1,borderColor:"#3F3A30"}}>
+ {!stats.exercises.length?<View style={{padding:19,backgroundColor:navyOverlay(0.3),borderRadius:14}}><Text style={{color:"#D1CABE",lineHeight:19}}>No gym sets recorded yet. Open My Plan, select a training day and log your first completed set.</Text></View>:stats.exercises.map(e=><View key={e.name} style={{backgroundColor:navyOverlay(0.3),padding:14,borderRadius:12,marginBottom:8,borderWidth:1,borderColor:"#3F3A30"}}>
  <Text style={{color:"white",fontWeight:"700",fontSize:16}}>{e.name}</Text>
  <Text style={{color:GOLD,fontWeight:"800",fontSize:20,marginTop:8}}>{e.sets<2?"Baseline":(e.change>=0?"+":"")+e.change.toFixed(1)+"%"}</Text>
- <Text style={{color:"#C7C1B5",fontSize:12,marginTop:6}}>First estimated 1RM: {e.first.toFixed(1)} kg · Latest: {e.latest.toFixed(1)} kg</Text>
- <Text style={{color:"#AFA99F",fontSize:11,marginTop:5}}>Best: {e.best.toFixed(1)} kg · {e.sets} recorded sets</Text>
+ <Text style={{color:"#C7C1B5",fontSize:14,marginTop:6}}>First estimated 1RM: {e.first.toFixed(1)} kg · Latest: {e.latest.toFixed(1)} kg</Text>
+ <Text style={{color:"#AFA99F",fontSize:13,marginTop:5}}>Best: {e.best.toFixed(1)} kg · {e.sets} recorded sets</Text>
  </View>)}
  <View style={{marginTop:25,paddingTop:18,borderTopWidth:1,borderTopColor:colors.border}}>
- <Text style={{color:GOLD,fontSize:11,fontWeight:"800",letterSpacing:1.4}}>TREKSOR COMMUNITY</Text>
- <Text style={{color:"#C7C1B5",fontSize:13,lineHeight:19,marginTop:7}}>Celebrate your progress with the people who keep you moving. Sharing is always your choice.</Text>
+ <Text style={{color:GOLD,fontSize:13,fontWeight:"800",letterSpacing:1.4}}>TREKSOR COMMUNITY</Text>
+ <Text style={{color:"#C7C1B5",fontSize:13,lineHeight:17,marginTop:7}}>Celebrate your progress with the people who keep you moving. Sharing is always your choice.</Text>
  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Share my gym results" onPress={()=>{const message=`TREKSOR · GYM PROGRESS\n${sessions} sessions · ${stats.sets} sets logged · ${Math.round(stats.volume).toLocaleString()} kg total volume\nBuilt with purpose.`;void Share.share({message}).catch(()=>{});}} style={{marginTop:14,minHeight:47,borderRadius:11,backgroundColor:GOLD,flexDirection:"row",alignItems:"center",justifyContent:"center",gap:9}}>
- <Ionicons name="share-social-outline" size={19} color="#20190E"/><Text style={{color:"#20190E",fontSize:12,fontWeight:"800",letterSpacing:.6}}>SHARE MY RESULTS</Text>
+ <Ionicons name="share-social-outline" size={19} color="#20190E"/><Text style={{color:"#20190E",fontSize:14,fontWeight:"800",letterSpacing:.6}}>SHARE MY RESULTS</Text>
  </TouchableOpacity>
  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open Treksor community" onPress={()=>router.push("/(tabs)/community")} style={{marginTop:8,minHeight:42,flexDirection:"row",alignItems:"center",justifyContent:"center",gap:8}}>
- <Ionicons name="people-outline" size={18} color={GOLD}/><Text style={{color:GOLD,fontSize:12,fontWeight:"800"}}>CONNECT WITH COMMUNITY</Text><Ionicons name="arrow-forward" size={15} color={GOLD}/>
+ <Ionicons name="people-outline" size={18} color={GOLD}/><Text style={{color:GOLD,fontSize:14,fontWeight:"800"}}>CONNECT WITH COMMUNITY</Text><Ionicons name="arrow-forward" size={15} color={GOLD}/>
  </TouchableOpacity>
  </View>
- <Text style={{color:"#8F8B82",fontSize:10,lineHeight:16,marginTop:12}}>Strength estimates use the Epley formula (up to 12 reps). Volume = weight × repetitions.</Text>
+ <Text style={{color:"#8F8B82",fontSize:12,lineHeight:16,marginTop:12}}>Strength estimates use the Epley formula (up to 12 reps). Volume = weight × repetitions.</Text>
  </ScrollView>;
 }
