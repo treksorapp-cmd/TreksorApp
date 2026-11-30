@@ -45,11 +45,12 @@
     const link=window.TREKSOR_APP_STORE_URL;
     if(typeof link!=='string'||!/^https:\/\/apps\.apple\.com\/[a-z]{2}\//i.test(link))return;
     const card=$('treksor-ios-qr'),cta=$('treksor-ios-link'),status=$('treksor-ios-status');
-    if(!card||!cta||!status)return;
+    if(!card||!cta||!status||card.querySelector('img'))return;
     const img=document.createElement('img');
     img.src='https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=10&data='+encodeURIComponent(link);
     img.alt='Scan to open Treksor on the App Store';img.loading='lazy';img.width=160;img.height=160;
     card.replaceChildren(img);cta.href=link;cta.textContent='View on the App Store ↗';cta.target='_blank';cta.rel='noopener noreferrer';status.textContent='Scan with your iPhone camera or open the official listing.';
   }
+  document.addEventListener('click',event=>{const target=event.target.closest('[data-treksor-download]');if(target){event.preventDefault();document.getElementById('download')?.scrollIntoView({behavior:'smooth'})}});
   document.addEventListener('DOMContentLoaded',()=>{open();renderStoreLink();new MutationObserver(renderStoreLink).observe($('main'),{childList:true})});
 })();
