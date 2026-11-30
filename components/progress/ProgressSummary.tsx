@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ActivityIndicator, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icon from '@/components/ui/BrandIcon';
+import Svg, { Circle, Line, Path } from 'react-native-svg';
 import { dayDate, displayDay } from '@/lib/progress-metrics';
 import { buildProgressSummary, type RecentProgress } from '@/lib/progress-summary';
 import { colors, type } from '@/theme/architect';
@@ -13,6 +14,37 @@ type Props = {
   onConnections: () => void; onEvent: (event: RecentProgress) => void; onDetails: () => void;
   onPeriod: (period: 7 | 30) => void; onDay: (date: string) => void;
 };
+
+// Activity trend is based on recorded active days, not a fabricated fitness score.
+function ActivityTrend({ days, period }: { days: { date: string; active: boolean }[]; period: 7 | 30 }) {
+  const buckets = period === 7
+    ? days.map(day => day.active ? 1 : 0)
+    : Array.from({ length: 6 }, (_, i) => days.slice(i * 5, i * 5 + 5).filter(day => day.active).length);
+  const width = 320, height = 74, left = 9, right = 311, top = 10, bottom = 61;
+  const max = period === 7 ? 1 : 5;
+  const points = buckets.map((value, i) => ({
+    x: left + i * (right - left) / Math.max(1, buckets.length - 1),
+    y: bottom - (value / max) * (bottom - top),
+  }));
+  const curve = points.reduce((path, point, i) => {
+    if (i === 0) return `M ${point.x} ${point.y}`;
+    const previous = points[i - 1];
+    const middle = (previous.x + point.x) / 2;
+    return path + ` C ${middle} ${previous.y}, ${middle} ${point.y}, ${point.x} ${point.y}`;
+  }, '');
+  const filled = points.length ? curve + ` L ${right} ${bottom} L ${left} ${bottom} Z` : '';
+  return <View style={s.trend}>
+    <View style={s.trendHeader}><Text style={s.trendTitle}>ACTIVITY TREND</Text><Text style={s.trendSubtitle}>{period === 7 ? 'Daily activity' : 'Active days / 5 days'}</Text></View>
+    <Svg width="100%" height={74} viewBox="0 0 320 74" accessibilityLabel={period === 7 ? 'Daily activity trend for the last seven days' : 'Activity trend in six five-day periods'}>
+      <Line x1={left} y1={bottom} x2={right} y2={bottom} stroke={colors.border} strokeWidth={1}/>
+      <Line x1={left} y1={top} x2={right} y2={top} stroke={colors.border} strokeWidth={0.6} strokeDasharray="3 5"/>
+      {filled ? <Path d={filled} fill="rgba(215,184,119,0.10)"/> : null}
+      {curve ? <Path d={curve} fill="none" stroke={colors.gold} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round"/> : null}
+      {points.map((point, index) => <Circle key={index} cx={point.x} cy={point.y} r={period === 7 ? 3 : 3.5} fill={colors.gold} stroke={colors.surface} strokeWidth={1}/>)}
+    </Svg>
+    <View style={s.trendAxis}><Text style={s.trendAxisText}>{days.length ? dayDate(days[0].date)?.toLocaleDateString(undefined, {day:'numeric',month:'short'}) : ''}</Text><Text style={s.trendAxisText}>Today</Text></View>
+  </View>;
+}
 
 export default function ProgressSummary({ children, unavailable=false, summary, period, loading, error, onRetry, health, onConnections, onEvent, onDetails, onPeriod, onDay }: Props) {
   const [insightsOpen, setInsightsOpen] = useState(false);
@@ -41,6 +73,7 @@ export default function ProgressSummary({ children, unavailable=false, summary, 
       <View style={s.periodHeader}><Text style={s.eyebrow}>ACTIVITY</Text><View style={s.periodOptions}>{([7, 30] as const).map(value => <TouchableOpacity key={value} accessibilityRole="button" accessibilityLabel={`Show last ${value} days`} accessibilityState={{selected: period === value}} onPress={() => onPeriod(value)} style={[s.periodOption, period === value && s.periodSelected]}><Text style={[s.periodText, period === value && s.periodTextSelected]}>{value}D</Text></TouchableOpacity>)}</View></View>
       {unavailable ? <Text style={s.caption}>Progress unavailable</Text> : loading ? <View style={s.loading}><ActivityIndicator color={colors.gold}/><Text style={s.caption}>Loading…</Text></View> : <>
         <View accessible accessibilityLabel={summary.activeDays + ' of ' + period + ' days with recorded activity'} style={s.scoreRow}><Text style={s.score}>{summary.activeDays}<Text style={s.denominator}> / {period}</Text></Text><Text style={s.scoreLabel}>active days</Text></View>
+        <ActivityTrend days={summary.days} period={period}/>
         <View style={s.calendar}>
           <View style={s.calendarTop}><Text style={s.calendarTitle}>{period === 7 ? 'Last 7 days' : 'Last 30 days'}</Text><View style={s.legendCompact}><View style={s.legendDot}/><Text style={s.legendText}>Recorded</Text></View></View>
           {period === 30 && <View style={s.weekdays}>{['M','T','W','T','F','S','S'].map((name, index) => <Text key={index} style={s.weekday}>{name}</Text>)}</View>}
@@ -92,6 +125,13 @@ export default function ProgressSummary({ children, unavailable=false, summary, 
 }
 
 const s = StyleSheet.create({
+  trend: { borderRadius: 14, backgroundColor: colors.surfaceRaised, paddingHorizontal: 12, paddingTop: 11, paddingBottom: 8, gap: 2 },
+  trendHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  trendTitle: { color: colors.gold, fontSize: 11, lineHeight: 15, fontWeight: '700', letterSpacing: 0.8 },
+  trendSubtitle: { color: colors.muted, fontSize: 11, lineHeight: 15 },
+  trendAxis: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 1 },
+  trendAxisText: { color: colors.muted, fontSize: 11, lineHeight: 15 },
+
   insightCard: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 10, paddingBottom: 3, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 51 },
   insightHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   insightEyebrow: { ...type.eyebrow, color: colors.gold, fontSize: 11, lineHeight: 15, letterSpacing: 0.9 },
