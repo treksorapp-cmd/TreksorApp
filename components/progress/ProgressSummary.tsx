@@ -22,12 +22,12 @@ export default function ProgressSummary({ children, unavailable=false, summary, 
   const watchMinutes = summary.watch.minutes;
   const share = period ? active / period : 0;
   const wins = active === 0
-    ? 'Your next chapter starts with one action.'
-    : share >= 0.8 ? `${active} active days. Outstanding consistency.`
-    : share >= 0.45 ? `${active} active days. You're building momentum.`
-    : `${active} active ${active === 1 ? 'day' : 'days'}. Every step matters.`;
+    ? 'Start with one action today.'
+    : share >= 0.8 ? `${active} active days. Great consistency.`
+    : share >= 0.45 ? `${active} active days. Keep the momentum.`
+    : `${active} active ${active === 1 ? 'day' : 'days'}. Keep going.`;
   const nextStep = active === 0
-    ? 'Choose one achievable action to record today.'
+    ? 'Record one action today.'
     : active === period
       ? 'Protect your momentum with time to recover.'
       : 'Try adding one more active day to your next ' + period + '-day window.';
@@ -60,16 +60,16 @@ export default function ProgressSummary({ children, unavailable=false, summary, 
       <View style={s.insightBackdrop}><View style={s.insightSheet}>
         <View style={s.insightSheetTop}><Text style={s.insightEyebrow}>{periodName} · IN REVIEW</Text><TouchableOpacity accessibilityRole="button" accessibilityLabel="Close progress details" onPress={() => setInsightsOpen(false)} style={s.closeButton}><Icon name="close" color={colors.text} size={23}/></TouchableOpacity></View>
         <ScrollView contentContainerStyle={s.insightSheetContent}>
-          <Text style={s.insightTitle}>Progress worth noticing.</Text>
+          <Text style={s.insightTitle}>Your progress</Text>
           <Text style={s.insightWin}>{wins}</Text>
-          {dataCaution && <Text style={s.insightFootnote}>Some sources are still syncing or unavailable; totals may change.</Text>}
+          {dataCaution && <Text style={s.insightFootnote}>Some data is still syncing.</Text>}
           <View style={s.insightMetrics}>
             <View style={s.insightMetric}><Text style={s.insightValue}>{active} / {period}</Text><Text style={s.caption}>Active days</Text></View>
             <View style={s.insightMetric}><Text style={s.insightValue}>{recorded}</Text><Text style={s.caption}>Recorded activity entries</Text></View>
             {health.hasSnapshot && <><View style={s.insightMetric}><Text style={s.insightValue}>{watchSessions}</Text><Text style={s.caption}>Apple Health workouts</Text></View><View style={s.insightMetric}><Text style={s.insightValue}>{watchMinutes}</Text><Text style={s.caption}>Apple Health minutes</Text></View></>}
           </View>
           <Text style={s.insightSubheading}>YOUR NEXT STEP</Text><Text style={s.insightBody}>{nextStep}</Text>
-          <Text style={s.insightFootnote}>Based on saved Treksor actions and the latest imported Apple Health snapshot. Active days count each calendar day once; workout records from different sources are not automatically deduplicated. An unrecorded day is not a failed day.</Text>
+          <Text style={s.insightFootnote}>Based on Treksor and Apple Health records. Active days are counted once per day; workouts from different sources may overlap.</Text>
           <TouchableOpacity accessibilityRole="button" onPress={() => setInsightsOpen(false)} style={s.insightDone}><Text style={s.insightDoneText}>Keep going</Text></TouchableOpacity>
         </ScrollView>
       </View></View>
