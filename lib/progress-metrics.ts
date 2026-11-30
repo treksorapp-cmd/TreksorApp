@@ -69,7 +69,7 @@ export interface ProgressInput {
   articles: Record<string, { _id: string; isRead?: boolean }[]>;
   visionAnswers: unknown[] | null;
 }
-export function buildProgressOverview(input: ProgressInput, period: 7 | 30, now = new Date()) {
+export function buildProgressOverview(input: ProgressInput, period: number, now = new Date()) {
   const days = recentDays(period, now), today = days[days.length - 1];
   const events: ProgressEvent[] = [];
   const add = (event: Omit<ProgressEvent, "date">, raw: string) => {
