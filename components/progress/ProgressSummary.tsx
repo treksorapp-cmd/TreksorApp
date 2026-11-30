@@ -47,8 +47,10 @@ export default function ProgressSummary({ children, unavailable=false, summary, 
         <View style={s.flex}><Text style={s.insightEyebrow}>YOUR HIGHLIGHTS</Text><Text style={s.insightWin} numberOfLines={2}>{wins}</Text></View>
         <Icon name="chevron-forward" color={colors.gold} size={19}/>
       </TouchableOpacity>}
-      {health.hasSnapshot && !health.loading && <View style={s.watchSummary}><Icon name="watch-outline" size={18} color={colors.gold}/><View style={s.flex}><Text style={s.watchTitle}>{summary.watch.sessions} imported workouts · {summary.watch.minutes} min</Text></View></View>}
-      {(error || health.error) && <TouchableOpacity accessibilityRole="button" onPress={onRetry} style={s.retry}><Text accessibilityRole="alert" style={s.error}>Sync issue · Retry</Text></TouchableOpacity>}
+      {(health.hasSnapshot && !health.loading || error || health.error) && <View style={s.importStatus}>
+        {health.hasSnapshot && !health.loading && <View style={s.importInfo}><Icon name="watch-outline" size={18} color={colors.gold}/><Text style={s.watchTitle} numberOfLines={2}>{summary.watch.sessions} imported workouts · {summary.watch.minutes} min</Text></View>}
+        {(error || health.error) && <TouchableOpacity accessibilityRole="button" accessibilityLabel="Retry progress sync" onPress={onRetry} style={s.retry}><Icon name="refresh-outline" size={15} color={colors.gold}/><Text style={s.retryText}>Retry sync</Text></TouchableOpacity>}
+      </View>}}
     </View>
     <View style={s.actions}>{children}</View>
     <TouchableOpacity accessibilityRole="button" accessibilityLabel="Explore activity calendar and daily details" onPress={onDetails} style={s.detailsLink}><View style={s.flex}><Text style={s.detailsTitle}>Explore activity</Text></View><Icon name="chevron-forward" color={colors.gold} size={19}/></TouchableOpacity>
@@ -97,6 +99,9 @@ const s = StyleSheet.create({
   insightDoneText: { color: colors.background, fontSize: 14, fontWeight: '700' },
   summary: { backgroundColor: colors.surface, borderColor: 'rgba(215,184,119,0.18)', borderWidth: 1, borderRadius: 20, padding: 15, gap: 9 },
   eyebrow: { ...type.eyebrow, fontSize: 12 },
+  importStatus: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 10, flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 10, justifyContent: 'space-between' },
+  importInfo: { flexDirection: 'row', alignItems: 'center', flexShrink: 1, gap: 8 },
+  retryText: { color: colors.gold, fontSize: 13, fontWeight: '700' },
   watchSummary: { flexDirection: 'row', alignItems: 'center', gap: 9, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 10 },
   watchTitle: { color: colors.text, fontSize: 14, lineHeight: 18, fontWeight: '600' },
   periodHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
