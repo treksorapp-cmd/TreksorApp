@@ -8,7 +8,7 @@ export type RecentProgress = {
 
 // A calendar day is shared evidence. Workout counts stay source-specific: a
 // timestamp overlap cannot establish whether two recordings are one workout.
-export function buildProgressSummary(data: Overview, workouts: HealthWorkout[], sourceId: string, period: 7 | 30, now = new Date()) {
+export function buildProgressSummary(data: Overview, workouts: HealthWorkout[], sourceId: string, period: number, now = new Date()) {
   const watch = activityOverview(workouts, sourceId, period, now);
   const watchDates = new Set(watch.days.filter(day => day.minutes > 0).map(day => day.date));
   const days = data.days.map(day => ({ ...day, active: day.active || watchDates.has(day.date) }));
