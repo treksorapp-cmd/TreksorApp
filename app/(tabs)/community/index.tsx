@@ -26,7 +26,7 @@ export default function Community(){
  function open(url:string){void Linking.openURL(url).catch(()=>Alert.alert('Unable to open link','Please try again when your browser is available.'))}
  return <SafeAreaView edges={[]} style={s.screen}><ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.content}>
  <BodyPageHeading trail="CONNECT & EXPLORE" title="Community" goldTitle style={{marginHorizontal:-20,marginTop:0,marginBottom:2}}/>
- <Text style={[type.body,{marginTop:0,marginBottom:12,lineHeight:20}]}>Find a shared activity, meet one person or connect with a mentor. Start where you are. Go at your pace.</Text>
+ <View style={{marginTop:0,marginBottom:12,gap:3}}><Text style={[type.body,{lineHeight:22,flexShrink:1}]}>Find activities, meet people and connect with mentors.</Text><Text style={[type.body,{lineHeight:22,flexShrink:1}]}>Start where you are, at your own pace.</Text></View>
  <CommunityMentors/>
  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Explore Treksor events and registrations" onPress={()=>router.push("/community/events" as any)} style={{backgroundColor:colors.surface,borderColor:colors.border,borderWidth:1,borderRadius:16,padding:14,flexDirection:"row",alignItems:"center",gap:12,marginBottom:14}}><Ionicons name="calendar-outline" size={25} color={colors.gold}/><View style={{flex:1}}><Text style={{color:colors.text,fontSize:16,lineHeight:21,fontWeight:"600"}}>Treksor experiences</Text><Text style={{color:colors.muted,fontSize:14,lineHeight:18,marginTop:2}}>Events · registration · your feedback</Text></View><Ionicons name="chevron-forward" size={20} color={colors.gold}/></TouchableOpacity>
  <View style={s.searchCard}>
