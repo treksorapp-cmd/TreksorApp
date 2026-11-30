@@ -98,11 +98,11 @@ export default function TrackingScreen() {
 
   const ownExtras = extras.owner === userId;
   const ownReady=ownExtras&&extras.ready;
-  const data = buildProgressOverview({ walks: walks.rows, dailyActivities: dailyWork.entries, checkIns:ownReady?checkIns:{}, gymSets:ownReady?gymSets:[], completedGymSessions:ownReady?completedGymSessions:[], reflections:ownReady?reflections:[], meditations:ownReady?meditations:[], articles:ownReady?articles:{}, trackers:ownReady?trackingData:[], journalDates: ownExtras ? extras.journalDates : [], dailyCheckInDates:ownExtras?extras.journeyDates:[], momentDates:ownExtras?extras.momentDates:[], visionAnswers: ownExtras ? extras.visionAnswers : null }, period, now);
+  const data = buildProgressOverview({ walks: walks.rows, dailyActivities: dailyWork.entries, checkIns:ownReady?checkIns:{}, gymSets:ownReady?gymSets:[], completedGymSessions:ownReady?completedGymSessions:[], reflections:ownReady?reflections:[], meditations:ownReady?meditations:[], articles:ownReady?articles:{}, trackers:ownReady?trackingData:[], journalDates: ownExtras ? extras.journalDates : [], dailyCheckInDates:ownExtras?extras.journeyDates:[], momentDates:ownExtras?extras.momentDates:[], visionAnswers: ownExtras ? extras.visionAnswers : null }, period === 30 ? now.getDate() : period, now);
   const openLog = (date: string, trackerId?: string) => setLog({ date, trackerId });
   const today=dayKey(now);
   const statsLoading=(!ownReady && !extras.accountError)||dailyWork.loading||walks.loading||(ownReady&&extras.journalLoading);
-  const summary=buildProgressSummary(data,health.rows,health.sourceId,period,now);
+  const summary=buildProgressSummary(data,health.rows,health.sourceId,period === 30 ? now.getDate() : period,now);
   const refresh=()=>{setReload(v=>v+1);void health.refresh();void dailyWork.reload();void walks.reload()};
   const openDetails=(tab:typeof detailTab)=>{setSelectedDay(null);setDetailTab(tab);setShowAdvanced(true);scroll.current?.scrollTo({y:0,animated:false})};
   const openDay=(date:string)=>{setSelectedDay(date);setDetailTab("activity");setShowAdvanced(true);scroll.current?.scrollTo({y:0,animated:false})};
