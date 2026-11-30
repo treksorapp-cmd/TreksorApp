@@ -43,18 +43,15 @@ export default function ProgressSummary({ children, unavailable=false, summary, 
         <View accessible accessibilityLabel={summary.activeDays + ' of ' + period + ' days with recorded activity'} style={s.scoreRow}><Text style={s.score}>{summary.activeDays}<Text style={s.denominator}> / {period}</Text></Text><Text style={s.scoreLabel}>active days</Text></View>
         <View style={s.days}>{summary.days.map(day => <TouchableOpacity key={day.date} onPress={() => onDay(day.date)} accessibilityRole="button" style={s.day} accessibilityLabel={displayDay(day.date) + ': ' + (day.active ? 'activity recorded' : 'no record')}><View style={[s.dayCircle, day.active && s.dayActive]}><Text style={[s.dayNumber, day.active && s.dayNumberActive]}>{dayDate(day.date)?.getDate()}</Text></View>{period === 7 && <Text style={s.dayLabel}>{dayDate(day.date)?.toLocaleDateString(undefined, { weekday: 'narrow' })}</Text>}</TouchableOpacity>)}</View>
       </>}
-      {!loading && !unavailable && <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open your progress highlights and detailed activity" onPress={() => setInsightsOpen(true)} activeOpacity={0.84} style={s.insightCard}>
-        <View style={s.insightHeader}><Text style={s.insightEyebrow}>{periodName + ' · YOUR HIGHLIGHTS'}</Text><Icon name="chevron-forward" color={colors.gold} size={17}/></View>
-        <Text style={s.insightWin}>{wins}</Text>
-        <Text style={s.insightNext}>NEXT STEP  ·  {nextStep}</Text>
-        <Text style={s.insightLink}>View insights  →</Text>
+      {!loading && !unavailable && <TouchableOpacity accessibilityRole="button" accessibilityLabel="View progress insights" onPress={() => setInsightsOpen(true)} activeOpacity={0.84} style={s.insightCard}>
+        <View style={s.flex}><Text style={s.insightEyebrow}>YOUR HIGHLIGHTS</Text><Text style={s.insightWin} numberOfLines={2}>{wins}</Text></View>
+        <Icon name="chevron-forward" color={colors.gold} size={19}/>
       </TouchableOpacity>}
-      <View style={s.legend}><View style={s.legendDot}/><Text style={s.caption}>Recorded</Text><View style={[s.legendDot, s.legendEmpty]}/><Text style={s.caption}>Not recorded</Text></View>
       {health.hasSnapshot && !health.loading && <View style={s.watchSummary}><Icon name="watch-outline" size={18} color={colors.gold}/><View style={s.flex}><Text style={s.watchTitle}>{summary.watch.sessions} imported workouts · {summary.watch.minutes} min</Text></View></View>}
       {(error || health.error) && <TouchableOpacity accessibilityRole="button" onPress={onRetry} style={s.retry}><Text accessibilityRole="alert" style={s.error}>Sync issue · Retry</Text></TouchableOpacity>}
     </View>
     <View style={s.actions}>{children}</View>
-    <TouchableOpacity accessibilityRole="button" accessibilityLabel="Explore activity calendar and daily details" onPress={onDetails} style={s.detailsLink}><View style={s.flex}><Text style={s.detailsTitle}>Explore activity</Text><Text style={s.caption}>Daily details</Text></View><Icon name="chevron-forward" color={colors.gold} size={19}/></TouchableOpacity>
+    <TouchableOpacity accessibilityRole="button" accessibilityLabel="Explore activity calendar and daily details" onPress={onDetails} style={s.detailsLink}><View style={s.flex}><Text style={s.detailsTitle}>Explore activity</Text></View><Icon name="chevron-forward" color={colors.gold} size={19}/></TouchableOpacity>
     <TouchableOpacity accessibilityRole="button" accessibilityLabel="Review saved workouts and Apple Health import settings" onPress={onConnections} style={s.connection}><Icon name="watch-outline" color={colors.muted} size={20}/><Text accessibilityLiveRegion="polite" style={s.healthStatus}>{healthLabel}</Text><Icon name="chevron-forward" color={colors.muted} size={17}/></TouchableOpacity>
     <Modal visible={insightsOpen} transparent animationType="slide" onRequestClose={() => setInsightsOpen(false)}>
       <View style={s.insightBackdrop}><View style={s.insightSheet}>
@@ -78,10 +75,10 @@ export default function ProgressSummary({ children, unavailable=false, summary, 
 }
 
 const s = StyleSheet.create({
-  insightCard: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 14, paddingBottom: 3, gap: 6 },
+  insightCard: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 11, paddingBottom: 2, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 56 },
   insightHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   insightEyebrow: { ...type.eyebrow, color: colors.gold, fontSize: 13, lineHeight: 16, letterSpacing: 0.9 },
-  insightWin: { color: colors.text, fontSize: 15, lineHeight: 19, fontWeight: '600' },
+  insightWin: { color: colors.text, fontSize: 15, lineHeight: 19, fontWeight: '600', marginTop: 3 },
   insightNext: { color: colors.secondary, fontSize: 14, lineHeight: 18 },
   insightLink: { color: colors.gold, fontSize: 14, fontWeight: '600', marginTop: 4 },
   insightBackdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.75)' },
@@ -98,10 +95,10 @@ const s = StyleSheet.create({
   insightFootnote: { color: colors.muted, fontSize: 13, lineHeight: 17 },
   insightDone: { backgroundColor: colors.gold, padding: 15, borderRadius: 12, alignItems: 'center', marginTop: 6 },
   insightDoneText: { color: colors.background, fontSize: 14, fontWeight: '700' },
-  summary: { backgroundColor: colors.surface, borderColor: 'rgba(215,184,119,0.18)', borderWidth: 1, borderRadius: 22, padding: 18, gap: 12 },
+  summary: { backgroundColor: colors.surface, borderColor: 'rgba(215,184,119,0.18)', borderWidth: 1, borderRadius: 20, padding: 15, gap: 9 },
   eyebrow: { ...type.eyebrow, fontSize: 12 },
-  watchSummary: { flexDirection: 'row', alignItems: 'center', gap: 12, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 14 },
-  watchTitle: { color: colors.text, fontSize: 14, lineHeight: 21, fontWeight: '600' },
+  watchSummary: { flexDirection: 'row', alignItems: 'center', gap: 9, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 10 },
+  watchTitle: { color: colors.text, fontSize: 14, lineHeight: 18, fontWeight: '600' },
   periodHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   periodOptions: { flexDirection: 'row', gap: 6 },
   periodOption: { minWidth: 46, minHeight: 44, justifyContent: 'center', alignItems: 'center', borderRadius: 12, borderWidth: 1, borderColor: colors.border },
@@ -109,16 +106,16 @@ const s = StyleSheet.create({
   periodText: { color: colors.muted, fontSize: 13, fontWeight: '600' },
   periodTextSelected: { color: colors.gold },
   scoreRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', gap: 12 },
-  score: { color: colors.gold, fontSize: 54, lineHeight: 59, fontWeight: '600', fontVariant: ['tabular-nums'] },
+  score: { color: colors.gold, fontSize: 50, lineHeight: 55, fontWeight: '600', fontVariant: ['tabular-nums'] },
   denominator: { fontSize: 23, color: colors.muted, fontWeight: '400' }, scoreLabel: { color: colors.secondary, fontSize: 16, lineHeight: 20 },
-  days: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 }, day: { width: '12.4%', gap: 6, alignItems: 'center' }, dayCircle: { width: 34, height: 34, maxWidth: '100%', borderRadius: 17, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surfaceRaised, justifyContent: 'center', alignItems: 'center' }, dayActive: { backgroundColor: colors.gold, borderColor: colors.gold }, dayNumber: { color: colors.secondary, fontSize: 12, fontWeight: '600' }, dayNumberActive: { color: colors.background }, dayLabel: { color: colors.muted, fontSize: 13 }, legend: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8 }, legendDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.gold }, legendEmpty: { backgroundColor: colors.surfaceRaised, borderWidth: 1, borderColor: colors.border },
+  days: { flexDirection: 'row', flexWrap: 'wrap', gap: 5 }, day: { width: '12.4%', gap: 3, alignItems: 'center' }, dayCircle: { width: 34, height: 34, maxWidth: '100%', borderRadius: 17, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surfaceRaised, justifyContent: 'center', alignItems: 'center' }, dayActive: { backgroundColor: colors.gold, borderColor: colors.gold }, dayNumber: { color: colors.secondary, fontSize: 12, fontWeight: '600' }, dayNumberActive: { color: colors.background }, dayLabel: { color: colors.muted, fontSize: 13 }, legend: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8 }, legendDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.gold }, legendEmpty: { backgroundColor: colors.surfaceRaised, borderWidth: 1, borderColor: colors.border },
   caption: { color: colors.muted, fontSize: 13, lineHeight: 17, flexShrink: 1 },
-  actions: { marginTop: 16 },
-  healthStatus: { color: colors.muted, fontSize: 14, lineHeight: 21, flexShrink: 1 },
-  connection: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: 8, minHeight: 52, marginTop: 18 },
+  actions: { marginTop: 10 },
+  healthStatus: { color: colors.muted, fontSize: 14, lineHeight: 18, flexShrink: 1 },
+  connection: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: 8, minHeight: 44, marginTop: 8 },
   link: { color: colors.gold, fontSize: 14, fontWeight: '600', lineHeight: 21 }, flex: { flex: 1, minWidth: 0 },
   loading: { minHeight: 130, justifyContent: 'center', alignItems: 'center', gap: 10 }, retry: { minHeight: 44, justifyContent: 'center' }, error: { color: colors.danger, fontSize: 14, lineHeight: 21 },
-  detailsLink: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 16, paddingVertical: 16, paddingHorizontal: 18, borderWidth: 1, borderColor: colors.border, borderRadius: 16, backgroundColor: colors.surface }, detailsTitle: { color: colors.text, fontSize: 15, fontWeight: "600" },
+  detailsLink: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 9, paddingVertical: 12, paddingHorizontal: 15, borderWidth: 1, borderColor: colors.border, borderRadius: 16, backgroundColor: colors.surface }, detailsTitle: { color: colors.text, fontSize: 15, fontWeight: "600" },
   sectionHeading: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginTop: 20 }, title: { ...type.card, flexShrink: 1 }, textButton: { minHeight: 44, justifyContent: 'center' },
   event: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 15, borderBottomWidth: 1, borderBottomColor: colors.border }, eventTitle: { color: colors.text, fontSize: 15, lineHeight: 19, fontWeight: '600' },
   empty: { paddingVertical: 20, color: colors.muted, fontSize: 14, lineHeight: 22 },
