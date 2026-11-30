@@ -117,13 +117,13 @@ const styles = StyleSheet.create({
   imageIcon: { width: 23, height: 23, marginRight: 12 },
   buttonText: {
     color: "#FFFFFF",
-    fontSize: 17,
+    fontSize: 18,
     fontWeight: "600",
     letterSpacing: 0,
     flexShrink: 1,
     textAlign: "center",
     includeFontPadding: false,
-    lineHeight: 24,
+    lineHeight: 22,
   },
 });
 
