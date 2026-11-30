@@ -27,15 +27,19 @@ export default function WatchSharing() {
     catch{Alert.alert('Could not update watch workouts','Open your signed-in account and try again.')}
     finally{setGymBusy(false)}
   }
-  return <View style={{...surface.card,gap:12}}><Ionicons name="watch-outline" size={26} color={colors.gold}/><Text style={type.card}>Progress on Apple Watch</Text><Text style={type.body}>Show seven-day totals for gym sessions, saved sets and timed practices on your paired watch.</Text><Text style={type.caption}>Install Treksor from the Watch app on your iPhone, then open both apps. Turn sharing off here at any time.</Text><TouchableOpacity accessibilityRole="button" disabled={busy || (!failed && loaded?.owner!==owner)} onPress={failed?()=>setRetry(n=>n+1):toggle} style={{padding:12,minHeight:44,justifyContent:'center',backgroundColor:colors.goldSoft,borderRadius:12}}><Text style={{...type.body,color:colors.gold}}>{failed?'Retry connection settings':enabled?'Turn off watch progress':'Enable watch progress'}</Text></TouchableOpacity>
-  <View style={{height:1,backgroundColor:colors.border,marginVertical:2}}/>
-  <Text style={type.card}>Gym on Apple Watch</Text>
-  <Text style={type.body}>See your active exercise, play its demonstration and record kg and reps from the watch. Your iPhone saves the sets.</Text>
-  <Text style={type.caption}>Optional and separate from progress sharing. Start the session on iPhone and keep both apps connected. Video requires internet; stopwatch works locally.</Text>
-  <TouchableOpacity accessibilityRole="button" accessibilityLabel={gymEnabled?'Disable watch workouts':'Enable watch workouts'}
-    disabled={gymBusy||failed||gym?.owner!==owner} onPress={toggleGym}
-    style={{padding:12,minHeight:44,justifyContent:'center',backgroundColor:colors.goldSoft,borderRadius:12}}>
-    <Text style={{...type.body,color:colors.gold}}>{gymBusy?'Saving…':gymEnabled?'Turn off watch workouts':'Enable watch workouts'}</Text>
-  </TouchableOpacity>
+  return <View style={{...surface.card,gap:12}}>
+    <View style={{flexDirection:"row",alignItems:"center",gap:11}}>
+      <View style={{width:38,height:38,borderRadius:12,backgroundColor:colors.goldSoft,alignItems:"center",justifyContent:"center"}}><Ionicons name="watch-outline" size={22} color={colors.gold}/></View>
+      <View style={{flex:1}}><Text style={type.card}>Apple Watch</Text><Text style={type.caption}>Choose what to show on your watch</Text></View>
+    </View>
+    <View style={{flexDirection:"row",alignItems:"center",gap:10}}>
+      <View style={{flex:1}}><Text style={type.body}>Progress summary</Text><Text style={type.caption}>7-day activity and sets</Text></View>
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel={failed?"Retry watch connection":enabled?"Disable watch progress":"Enable watch progress"} disabled={busy || (!failed && loaded?.owner!==owner)} onPress={failed?()=>setRetry(n=>n+1):toggle} style={{paddingHorizontal:13,minHeight:42,justifyContent:"center",backgroundColor:colors.goldSoft,borderRadius:12}}><Text style={{color:colors.gold,fontWeight:"700",fontSize:13}}>{failed?"Retry":busy?"Saving…":enabled?"On":"Off"}</Text></TouchableOpacity>
+    </View>
+    <View style={{height:1,backgroundColor:colors.border}}/>
+    <View style={{flexDirection:"row",alignItems:"center",gap:10}}>
+      <View style={{flex:1}}><Text style={type.body}>Gym controls</Text><Text style={type.caption}>Exercises, kg and reps</Text></View>
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel={gymEnabled?"Disable watch workouts":"Enable watch workouts"} disabled={gymBusy||failed||gym?.owner!==owner} onPress={toggleGym} style={{paddingHorizontal:13,minHeight:42,justifyContent:"center",backgroundColor:colors.goldSoft,borderRadius:12}}><Text style={{color:colors.gold,fontWeight:"700",fontSize:13}}>{gymBusy?"Saving…":gymEnabled?"On":"Off"}</Text></TouchableOpacity>
+    </View>
   </View>;
 }
