@@ -169,9 +169,9 @@ export default function TrackingScreen() {
 }
 const styles = StyleSheet.create({
   screen:{flex:1,backgroundColor:colors.background},
-  guideShortcut:{alignSelf:"flex-end",flexDirection:"row",alignItems:"center",justifyContent:"center",gap:5,minHeight:28,marginTop:-9,marginBottom:1,paddingHorizontal:2},
+  guideShortcut:{alignSelf:"flex-end",flexDirection:"row",alignItems:"center",justifyContent:"center",gap:5,minHeight:28,marginTop:-13,marginBottom:-3,paddingHorizontal:2},
   guideText:{color:colors.gold,fontSize:14,fontWeight:"600"},
-  content:{paddingHorizontal:16,paddingTop:layout.compactTop,paddingBottom:140,flexGrow:1},
+  content:{paddingHorizontal:16,paddingTop:Math.max(0,layout.compactTop-5),paddingBottom:140,flexGrow:1},
   heading:{paddingHorizontal:0,paddingTop:0,paddingBottom:0,marginBottom:0},
   flex:{flex:1,minWidth:0}, eyebrow:{...type.eyebrow,fontSize:14},
   caption:{color:colors.muted,fontSize:14,lineHeight:17}, label:{color:colors.secondary,fontSize:14,lineHeight:19},
