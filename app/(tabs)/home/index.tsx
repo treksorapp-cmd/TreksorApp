@@ -302,7 +302,11 @@ const styles = StyleSheet.create({
   thoughtCard: { borderRadius: 19, backgroundColor: colors.surface, padding: 16 },
   quoteMark: { color: GOLD, fontSize: 42, fontWeight: "700", height: 38 },
   thoughtText: { color: "#F4EEE5", fontSize: 19, lineHeight: 23, fontWeight: "500", marginTop: 0 },
-  thoughtFooter: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10, marginTop: 14, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.border },\n  thoughtExplore:{flexDirection:"row",alignItems:"center",gap:6,minHeight:42},\n  thoughtRead:{flexDirection:"row",alignItems:"center",gap:7,backgroundColor:colors.goldSoft,paddingHorizontal:12,minHeight:42,borderRadius:12},\n  thoughtReadDone:{opacity:0.65},\n  thoughtReadText:{color:GOLD,fontSize:12,fontWeight:"800",letterSpacing:0.2},
+  thoughtFooter: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10, marginTop: 14, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.border },
+  thoughtExplore:{flexDirection:"row",alignItems:"center",gap:6,minHeight:42},
+  thoughtRead:{flexDirection:"row",alignItems:"center",gap:7,backgroundColor:colors.goldSoft,paddingHorizontal:12,minHeight:42,borderRadius:12},
+  thoughtReadDone:{opacity:0.65},
+  thoughtReadText:{color:GOLD,fontSize:12,fontWeight:"800",letterSpacing:0.2},
   thoughtLink: { color: GOLD, fontSize: 12, lineHeight:15, fontWeight: "800", letterSpacing: .7 },
   footer: { color: "#A99D88", textAlign: "center", marginTop: 24, fontSize: 12, lineHeight:16, fontWeight: "700", letterSpacing: 1.2 },
 });
