@@ -12,7 +12,7 @@ interface ChatState {
 let generation=0;
 const historyFetchedAt:Record<string,number>={};
 const historyInFlight=new Set<string>();
-const HISTORY_TTL_MS=60_000;
+const HISTORY_TTL_MS=10*60_000;
 export const useChatStore=create<ChatState>()((set,get)=>({
  chats:{},conversationIds:{},currentUserId:null,loading:false,error:null,
  setUserId:(id)=>{if(get().currentUserId!==id){generation++;set({currentUserId:id,error:null,loading:false})}},
@@ -24,12 +24,22 @@ export const useChatStore=create<ChatState>()((set,get)=>({
   if(historyFetchedAt[owner]&&Date.now()-historyFetchedAt[owner]<HISTORY_TTL_MS)return;
   historyInFlight.add(owner);
   try{
-   const list=await mentorRequest(owner,{action:'history'});if(!current())return;
-   const first=list.conversations?.[0];
-   if(!first){set(s=>({chats:{...s.chats,[owner]:[]},conversationIds:{...s.conversationIds,[owner]:''}}));historyFetchedAt[owner]=Date.now();return}
-   const result=await mentorRequest(owner,{action:'history',conversationId:first.id});if(!current())return;
+   // Reopen a known conversation in one request instead of fetching the list first.
+   const cachedId=get().conversationIds[owner];
+   let conversationId=cachedId||"";
+   let result:any;
+   if(cachedId){
+    result=await mentorRequest(owner,{action:'history',conversationId:cachedId});
+   }else{
+    const list=await mentorRequest(owner,{action:'history'});if(!current())return;
+    const first=list.conversations?.[0];
+    if(!first){set(state=>({chats:{...state.chats,[owner]:[]},conversationIds:{...state.conversationIds,[owner]:''}}));historyFetchedAt[owner]=Date.now();return}
+    conversationId=first.id;
+    result=await mentorRequest(owner,{action:'history',conversationId});
+   }
+   if(!current())return;
    const messages:Message[]=(result.messages||[]).map((m:any)=>({id:m.id,role:m.role,content:m.content,timestamp:new Date(m.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}));
-   set(s=>({error:null,chats:{...s.chats,[owner]:messages},conversationIds:{...s.conversationIds,[owner]:first.id}}));
+   set(s=>({error:null,chats:{...s.chats,[owner]:messages},conversationIds:{...s.conversationIds,[owner]:conversationId}}));
    historyFetchedAt[owner]=Date.now();
   }catch(e){if(current())set({error:e instanceof Error?e.message:'Unable to load Mentor.'})}
   finally{historyInFlight.delete(owner)}
