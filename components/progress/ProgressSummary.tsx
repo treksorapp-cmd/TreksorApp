@@ -15,35 +15,47 @@ type Props = {
   onPeriod: (period: 7 | 30) => void; onDay: (date: string) => void;
 };
 
-// Activity trend is based on recorded active days, not a fabricated fitness score.
+// Each plotted point is the cumulative number of active calendar days in the selected window.
+// Flat segments mean no recorded activity; rises correspond exactly to highlighted calendar dates.
 function ActivityTrend({ days, period }: { days: { date: string; active: boolean }[]; period: 7 | 30 }) {
-  const buckets = period === 7
-    ? days.map(day => day.active ? 1 : 0)
-    : Array.from({ length: 6 }, (_, i) => days.slice(i * 5, i * 5 + 5).filter(day => day.active).length);
-  const width = 320, height = 74, left = 9, right = 311, top = 10, bottom = 61;
-  const max = period === 7 ? 1 : 5;
-  const points = buckets.map((value, i) => ({
-    x: left + i * (right - left) / Math.max(1, buckets.length - 1),
-    y: bottom - (value / max) * (bottom - top),
-  }));
-  const curve = points.reduce((path, point, i) => {
-    if (i === 0) return `M ${point.x} ${point.y}`;
-    const previous = points[i - 1];
-    const middle = (previous.x + point.x) / 2;
-    return path + ` C ${middle} ${previous.y}, ${middle} ${point.y}, ${point.x} ${point.y}`;
-  }, '');
-  const filled = points.length ? curve + ` L ${right} ${bottom} L ${left} ${bottom} Z` : '';
+  const left = 9, right = 311, top = 11, bottom = 65;
+  const total = days.filter(day => day.active).length;
+  let running = 0;
+  const values = days.map(day => { if (day.active) running += 1; return running; });
+  const max = Math.max(1, total);
+  const points = [{ x: left, y: bottom }, ...values.map((value, i) => ({
+    x: left + (i + 1) * (right - left) / Math.max(1, days.length),
+    y: bottom - value / max * (bottom - top),
+  }))];
+  const path = points.map((point, i) => (i ? 'L' : 'M') + ' ' + point.x.toFixed(2) + ' ' + point.y.toFixed(2)).join(' ');
+  const filled = path + ' L ' + right + ' ' + bottom + ' Z';
+  const first = days[0] ? dayDate(days[0].date) : null;
+  const last = days[days.length - 1] ? dayDate(days[days.length - 1].date) : null;
+  const dateLabel = (date: Date | null) => date?.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) ?? '';
   return <View style={s.trend}>
-    <View style={s.trendHeader}><Text style={s.trendTitle}>ACTIVITY TREND</Text><Text style={s.trendSubtitle}>{period === 7 ? 'Daily activity' : 'Active days / 5 days'}</Text></View>
-    <Svg width="100%" height={74} viewBox="0 0 320 74" accessibilityLabel={period === 7 ? 'Daily activity trend for the last seven days' : 'Activity trend in six five-day periods'}>
+    <View style={s.trendHeader}><Text style={s.trendTitle}>ACTIVE DAYS OVER TIME</Text><Text style={s.trendSubtitle}>{total} total</Text></View>
+    <Svg width="100%" height={74} viewBox="0 0 320 74" accessibilityLabel={total + ' cumulative active days from ' + dateLabel(first) + ' to ' + dateLabel(last)}>
       <Line x1={left} y1={bottom} x2={right} y2={bottom} stroke={colors.border} strokeWidth={1}/>
       <Line x1={left} y1={top} x2={right} y2={top} stroke={colors.border} strokeWidth={0.6} strokeDasharray="3 5"/>
-      {filled ? <Path d={filled} fill="rgba(215,184,119,0.10)"/> : null}
-      {curve ? <Path d={curve} fill="none" stroke={colors.gold} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round"/> : null}
-      {points.map((point, index) => <Circle key={index} cx={point.x} cy={point.y} r={period === 7 ? 3 : 3.5} fill={colors.gold} stroke={colors.surface} strokeWidth={1}/>)}
+      <Path d={filled} fill="rgba(215,184,119,0.10)"/>
+      <Path d={path} fill="none" stroke={colors.gold} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round"/>
+      {points.slice(1).map((point, index) => days[index]?.active ? <Circle key={days[index].date} cx={point.x} cy={point.y} r={period === 7 ? 3.3 : 2.5} fill={colors.gold} stroke={colors.surfaceRaised} strokeWidth={1}/> : null)}
     </Svg>
-    <View style={s.trendAxis}><Text style={s.trendAxisText}>{days.length ? dayDate(days[0].date)?.toLocaleDateString(undefined, {day:'numeric',month:'short'}) : ''}</Text><Text style={s.trendAxisText}>Today</Text></View>
+    <View style={s.trendAxis}><Text style={s.trendAxisText}>{dateLabel(first)}</Text><Text style={s.trendAxisText}>{dateLabel(last)}</Text></View>
+    <Text style={s.trendFootnote}>Each rise = one recorded active day</Text>
   </View>;
+}
+
+function CalendarDay({ day, period, isToday, onDay }: {
+  day: { date: string; active: boolean }; period: 7 | 30; isToday: boolean; onDay: (date: string) => void;
+}) {
+  const date = dayDate(day.date);
+  return <TouchableOpacity onPress={() => onDay(day.date)} accessibilityRole="button" style={s.day}
+    accessibilityLabel={displayDay(day.date) + ': ' + (day.active ? 'activity recorded' : 'no record')}>
+    {period === 7 && <Text style={s.dayLabel}>{date?.toLocaleDateString(undefined, {weekday: 'short'})?.slice(0, 2)}</Text>}
+    <View style={[s.dayCircle, day.active && s.dayActive, isToday && s.dayToday]}><Text style={[s.dayNumber, day.active && s.dayNumberActive]}>{date?.getDate()}</Text></View>
+    {period === 7 && <View style={[s.dayMarker, day.active && s.dayMarkerActive]}/>}
+  </TouchableOpacity>;
 }
 
 export default function ProgressSummary({ children, unavailable=false, summary, period, loading, error, onRetry, health, onConnections, onEvent, onDetails, onPeriod, onDay }: Props) {
@@ -76,19 +88,28 @@ export default function ProgressSummary({ children, unavailable=false, summary, 
         <ActivityTrend days={summary.days} period={period}/>
         <View style={s.calendar}>
           <View style={s.calendarTop}><Text style={s.calendarTitle}>{period === 7 ? 'Last 7 days' : 'Last 30 days'}</Text><View style={s.legendCompact}><View style={s.legendDot}/><Text style={s.legendText}>Recorded</Text></View></View>
-          {period === 30 && <View style={s.weekdays}>{['M','T','W','T','F','S','S'].map((name, index) => <Text key={index} style={s.weekday}>{name}</Text>)}</View>}
-          <View style={s.days}>
-            {period === 30 && summary.days.length > 0 && Array.from({length: ((dayDate(summary.days[0].date)?.getDay() ?? 1) + 6) % 7}, (_, index) => <View key={'blank-' + index} style={s.day}/>)}
-            {summary.days.map(day => {
+          {period === 30 ? (() => {
+            const groups: { key: string; label: string; days: typeof summary.days }[] = [];
+            summary.days.forEach(day => {
               const date = dayDate(day.date);
-              const isToday = day.date === summary.days[summary.days.length - 1]?.date;
-              return <TouchableOpacity key={day.date} onPress={() => onDay(day.date)} accessibilityRole="button" style={s.day} accessibilityLabel={displayDay(day.date) + ': ' + (day.active ? 'activity recorded' : 'no record')}>
-                {period === 7 && <Text style={s.dayLabel}>{date?.toLocaleDateString(undefined, {weekday: 'short'})?.slice(0, 2)}</Text>}
-                <View style={[s.dayCircle, day.active && s.dayActive, isToday && s.dayToday]}><Text style={[s.dayNumber, day.active && s.dayNumberActive]}>{date?.getDate()}</Text></View>
-                {period === 7 && <View style={[s.dayMarker, day.active && s.dayMarkerActive]}/>}
-              </TouchableOpacity>;
-            })}
-          </View>
+              if (!date) return;
+              const key = day.date.slice(0, 7);
+              if (groups[groups.length - 1]?.key !== key) groups.push({ key, label: date.toLocaleDateString(undefined, { month: 'long', year: 'numeric' }), days: [] });
+              groups[groups.length - 1].days.push(day);
+            });
+            return groups.map(group => {
+              const firstDate = dayDate(group.days[0].date);
+              const offset = firstDate ? (firstDate.getDay() + 6) % 7 : 0;
+              return <View key={group.key} style={s.monthSection}>
+                <Text style={s.monthTitle}>{group.label}</Text>
+                <View style={s.weekdays}>{['M','T','W','T','F','S','S'].map((name, index) => <Text key={index} style={s.weekday}>{name}</Text>)}</View>
+                <View style={s.days}>
+                  {Array.from({ length: offset }, (_, index) => <View key={'blank-' + index} style={s.day}/>)}
+                  {group.days.map(day => <CalendarDay key={day.date} day={day} period={period} isToday={day.date === summary.days[summary.days.length - 1]?.date} onDay={onDay}/>)}
+                </View>
+              </View>;
+            });
+          })() : <View style={s.days}>{summary.days.map(day => <CalendarDay key={day.date} day={day} period={period} isToday={day.date === summary.days[summary.days.length - 1]?.date} onDay={onDay}/>)}</View>}
         </View>
       </>}
       {!loading && !unavailable && <TouchableOpacity accessibilityRole="button" accessibilityLabel="View progress insights" onPress={() => setInsightsOpen(true)} activeOpacity={0.84} style={s.insightCard}>
@@ -131,6 +152,9 @@ const s = StyleSheet.create({
   trendSubtitle: { color: colors.muted, fontSize: 11, lineHeight: 15 },
   trendAxis: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 1 },
   trendAxisText: { color: colors.muted, fontSize: 11, lineHeight: 15 },
+  trendFootnote: { color: colors.muted, fontSize: 10, lineHeight: 14, marginTop: 2 },
+  monthSection: { gap: 7 },
+  monthTitle: { color: colors.text, fontSize: 12, lineHeight: 17, fontWeight: '600', marginTop: 3 },
 
   insightCard: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 7, paddingBottom: 3, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 51 },
   insightHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
