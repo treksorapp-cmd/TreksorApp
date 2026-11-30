@@ -90,21 +90,37 @@ export default function WorkoutSession(){
   }
   return <View style={{flex:1,backgroundColor:colors.background}}>
     <WorkoutClock active={active} now={now} completed={logged.length} planned={plannedCount} topInset={insets.top} onSkip={()=>{setRestEnd(null);setNow(Date.now())}} onExtend={()=>{useWorkoutStore.getState().extendGymRest(15);setNow(Date.now())}} onToggleWorkout={toggleWorkoutPause} onResetWorkout={()=>Alert.alert("Reset workout timer?","The stopwatch will start from zero. Your saved sets will remain untouched.",[{text:"Cancel",style:"cancel"},{text:"Reset",onPress:resetWorkoutClock}])} onToggleRest={toggleRestPause} onResetRest={()=>{setRestEnd(null);setNow(Date.now())}}/>
-    <Modal visible={swapOpen} animationType="slide" transparent onRequestClose={()=>setSwapOpen(false)}>
-      <View style={{flex:1,justifyContent:"flex-end",backgroundColor:"rgba(0,0,0,.72)"}}>
-        <View style={{backgroundColor:colors.surface,borderTopLeftRadius:22,borderTopRightRadius:22,padding:18,paddingBottom:insets.bottom+18,maxHeight:"82%",borderTopWidth:1,borderColor:colors.border}}>
-          <View style={{flexDirection:"row",justifyContent:"space-between",alignItems:"center",marginBottom:8}}><Text style={{color:GOLD,fontSize:17,fontWeight:"800"}}>{swapTarget?"2 / 2 · CHOOSE ALTERNATIVE":"1 / 2 · SELECT EXERCISE"}</Text><TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={()=>setSwapOpen(false)}><Ionicons name="close" size={25} color={colors.text}/></TouchableOpacity></View>
-          <Text style={{color:"#AAA59A",fontSize:12,marginBottom:12}}>{swapTarget?`Replacing: ${exercises.find(item=>item.id===swapTarget)?.name||"Exercise"}. Choose an alternative below.`:"Choose which exercise to replace. Changes apply only to today’s workout."}</Text>
-          {swapTarget&&<TextInput value={swapQuery} onChangeText={setSwapQuery} placeholder="Search the library" placeholderTextColor="#85817A" style={{height:42,color:colors.text,borderWidth:1,borderColor:colors.border,borderRadius:10,paddingHorizontal:12,marginBottom:9}}/>}
-          <ScrollView keyboardShouldPersistTaps="handled">
+    <Modal visible={swapOpen} animationType="slide" transparent onRequestClose={()=>{setSwapOpen(false);setSwapTarget(null);setSwapQuery("")}}>
+      <View style={{flex:1,justifyContent:"flex-end",backgroundColor:"rgba(0,0,0,.76)"}}>
+        <View style={{backgroundColor:"#111820",borderTopLeftRadius:24,borderTopRightRadius:24,paddingHorizontal:18,paddingTop:18,paddingBottom:insets.bottom+16,maxHeight:"84%",borderTopWidth:1,borderColor:"rgba(215,184,119,.25)"}}>
+          <View style={{width:34,height:3,borderRadius:3,backgroundColor:"#555B60",alignSelf:"center",marginBottom:17}}/>
+          <View style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between",marginBottom:5}}>
+            <View style={{flex:1}}>
+              <Text style={{color:GOLD,fontSize:10,fontWeight:"800",letterSpacing:1.8}}>{active.dayName.toUpperCase()} · SWAP EXERCISE</Text>
+              <Text style={{color:"#F5F1E9",fontSize:20,fontWeight:"800",marginTop:5}}>{swapTarget?"Choose a replacement":"Select an exercise"}</Text>
+            </View>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close swap exercise" onPress={()=>{setSwapOpen(false);setSwapTarget(null);setSwapQuery("")}} style={{width:34,height:34,borderRadius:17,backgroundColor:"#222B33",alignItems:"center",justifyContent:"center"}}><Ionicons name="close" size={21} color="#F5F1E9"/></TouchableOpacity>
+          </View>
+          <Text style={{color:"#AEB4B8",fontSize:12,lineHeight:18,marginBottom:15}}>{swapTarget?"Choose an alternative for the numbered exercise below. Your routine order stays the same.":"Numbers match the exercise order in your workout. Choose the one you want to replace."}</Text>
+          {swapTarget&&<View style={{flexDirection:"row",alignItems:"center",gap:11,backgroundColor:"#202B32",borderWidth:1,borderColor:"rgba(215,184,119,.35)",borderRadius:12,padding:12,marginBottom:12}}>
+            <View style={{width:32,height:32,borderRadius:9,backgroundColor:GOLD,alignItems:"center",justifyContent:"center"}}><Text style={{color:"#12171B",fontSize:14,fontWeight:"900"}}>{String(exercises.findIndex(item=>item.id===swapTarget)+1).padStart(2,"0")}</Text></View>
+            <View style={{flex:1}}><Text style={{color:GOLD,fontSize:10,fontWeight:"800",letterSpacing:1}}>REPLACING</Text><Text style={{color:"#F5F1E9",fontSize:14,fontWeight:"700",marginTop:3}}>{exercises.find(item=>item.id===swapTarget)?.name||"Exercise"}</Text></View>
+          </View>}
+          {swapTarget&&<TextInput value={swapQuery} onChangeText={setSwapQuery} placeholder="Search exercises or muscle groups" placeholderTextColor="#879199" style={{height:46,color:"#F5F1E9",backgroundColor:"#202B32",borderWidth:1,borderColor:"#35414A",borderRadius:12,paddingHorizontal:14,marginBottom:10}}/>}
+          <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
             {(swapTarget?library.filter(item=>item.id!==swapTarget&&!active.exerciseIds.includes(item.id)&&(!swapQuery||item.name.toLowerCase().includes(swapQuery.toLowerCase())||item.muscle_group.toLowerCase().includes(swapQuery.toLowerCase()))).sort((a,b)=>{const group=library.find(item=>item.id===swapTarget)?.muscle_group;return Number(b.muscle_group===group)-Number(a.muscle_group===group)||muscleRank(a.muscle_group)-muscleRank(b.muscle_group)||a.name.localeCompare(b.name)}):exercises).map((item,index,items)=>{
               const locked=!swapTarget&&logged.some(set=>set.exerciseId===item.id);
-              return <React.Fragment key={item.id}>{(index===0||item.muscle_group!==items[index-1].muscle_group)&&<View style={{paddingTop:index===0?5:16,paddingBottom:5}}><Text style={{color:GOLD,fontSize:11,fontWeight:"800",letterSpacing:1}}>{item.muscle_group.toUpperCase()}</Text></View>}<TouchableOpacity disabled={locked} accessibilityRole="button" accessibilityLabel={item.name} onPress={()=>{if(!swapTarget){setSwapTarget(item.id);return}replaceSessionExercise(swapTarget,item.id);setCollapsedExercises(old=>({...old,[swapTarget]:true,[item.id]:false}));setSwapOpen(false);setSwapTarget(null);setSwapQuery("");}} style={{paddingVertical:13,borderBottomWidth:1,borderBottomColor:colors.border,opacity:locked?.4:1,flexDirection:"row",alignItems:"center",gap:10}}>
-                <View style={{flex:1}}><Text style={{color:colors.text,fontSize:14,fontWeight:"700"}}>{item.name}</Text><Text style={{color:"#9B978F",fontSize:11,marginTop:3}}>{item.muscle_group}{locked?" · Sets already recorded":item.equipment?" · "+item.equipment:""}</Text></View><Ionicons name={swapTarget?"add-circle-outline":locked?"lock-closed-outline":"chevron-forward"} color={GOLD} size={19}/>
-              </TouchableOpacity></React.Fragment>;
+              return <React.Fragment key={item.id}>
+                {(index===0||item.muscle_group!==items[index-1].muscle_group)&&<Text style={{color:GOLD,fontSize:10,fontWeight:"800",letterSpacing:1.3,marginTop:index===0?5:17,marginBottom:8}}>{item.muscle_group.toUpperCase()}</Text>}
+                <TouchableOpacity disabled={locked} accessibilityRole="button" accessibilityLabel={swapTarget?`Replace exercise ${String(exercises.findIndex(ex=>ex.id===swapTarget)+1)} with ${item.name}`:`Exercise ${index+1}: ${item.name}`} onPress={()=>{if(!swapTarget){setSwapTarget(item.id);return}replaceSessionExercise(swapTarget,item.id);setCollapsedExercises(old=>({...old,[swapTarget]:true,[item.id]:false}));setSwapOpen(false);setSwapTarget(null);setSwapQuery("")}} style={{minHeight:64,paddingHorizontal:12,paddingVertical:10,marginBottom:7,borderRadius:12,backgroundColor:"#1A242C",borderWidth:1,borderColor:"#2D3942",opacity:locked?.42:1,flexDirection:"row",alignItems:"center",gap:11}}>
+                  {!swapTarget&&<View style={{width:34,height:34,borderRadius:9,backgroundColor:"#303B42",alignItems:"center",justifyContent:"center"}}><Text style={{color:GOLD,fontSize:14,fontWeight:"800"}}>{String(index+1).padStart(2,"0")}</Text></View>}
+                  <View style={{flex:1}}><Text style={{color:"#F5F1E9",fontSize:14,fontWeight:"700"}}>{item.name}</Text><Text style={{color:"#9DA7AE",fontSize:11,marginTop:4}}>{item.muscle_group}{locked?" · Sets already recorded":item.equipment?" · "+item.equipment:""}</Text></View>
+                  <Ionicons name={swapTarget?"add-circle-outline":locked?"lock-closed-outline":"chevron-forward"} color={GOLD} size={19}/>
+                </TouchableOpacity>
+              </React.Fragment>
             })}
           </ScrollView>
-          {swapTarget&&<TouchableOpacity onPress={()=>{setSwapTarget(null);setSwapQuery("")}} style={{padding:12,alignItems:"center"}}><Text style={{color:GOLD,fontWeight:"700"}}>BACK TO EXERCISES</Text></TouchableOpacity>}
+          {swapTarget&&<TouchableOpacity accessibilityRole="button" accessibilityLabel="Back to exercise selection" onPress={()=>{setSwapTarget(null);setSwapQuery("")}} style={{paddingVertical:13,alignItems:"center"}}><Text style={{color:GOLD,fontWeight:"800",fontSize:12,letterSpacing:.8}}>BACK TO YOUR EXERCISES</Text></TouchableOpacity>}
         </View>
       </View>
     </Modal>
