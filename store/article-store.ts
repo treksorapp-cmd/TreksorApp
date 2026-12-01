@@ -57,12 +57,30 @@ export const useArticleStore = create<ArticleState>()(
             api.get<ArticleResponse>(`article?${query}&date=${new Date().toISOString().split("T")[0]}`, { timeout: 12000 }),
             axios.get<ArticleResponse>(`${CONTENT_FEED}?type=articles`, { timeout: 12000 }),
           ]);
-          const legacy = results[0].status === "fulfilled" ? results[0].value.data.data : [];
-          const editorial = results[1].status === "fulfilled" ? results[1].value.data.data : [];
-          if (results.every(result => result.status === "rejected")) throw new Error("Unable to load articles");
-          if (results[1].status === "rejected") throw new Error("Dashboard content unavailable");
-          if (!Array.isArray(editorial) || !Array.isArray(legacy)) throw new Error("Invalid article feed");
-          const unique = Array.from(new Map([...legacy, ...editorial].map(article => [article._id, article])).values());
+          const firstLegacy = results[0].status === "fulfilled" ? results[0].value.data : null;
+          const editorialPayload = results[1].status === "fulfilled" ? results[1].value.data : null;
+          if (!firstLegacy && !editorialPayload) throw new Error("Unable to load articles");
+          const editorial = Array.isArray(editorialPayload?.data) ? editorialPayload.data : [];
+          const legacy: Article[] = Array.isArray(firstLegacy?.data) ? [...firstLegacy.data] : [];
+          if (category === "all" && firstLegacy) {
+            // The legacy endpoint is paginated. All Articles must not stop at page one.
+            const firstPage = Number(params.get("page") || 1);
+            const totalPages = Number(firstLegacy.totalPages || 1);
+            if (firstPage === 1 && Number.isFinite(totalPages) && totalPages > 1) {
+              for (let page = 2; page <= totalPages; page++) {
+                if (version !== epoch) return;
+                try {
+                  const response = await api.get<ArticleResponse>(`article?category=all&page=${page}&date=${new Date().toISOString().split("T")[0]}`, { timeout: 12000 });
+                  if (!Array.isArray(response.data.data)) break;
+                  legacy.push(...response.data.data);
+                } catch (pageError) {
+                  console.warn("Could not load article page", page, pageError);
+                  break;
+                }
+              }
+            }
+          }
+          const unique = Array.from(new Map([...legacy, ...editorial].filter(article => article && typeof article._id === "string").map(article => [article._id, article])).values());
           if(version !== epoch) return;
           set(state => {
             const records = unique.map(article => ({ ...article, isRead: Object.values(state.articles).flat().some(old => old._id === article._id && old.isRead) }));
