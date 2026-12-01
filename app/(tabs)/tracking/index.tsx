@@ -129,7 +129,7 @@ export default function TrackingScreen() {
   };
 
   return <SafeAreaView edges={[]} style={styles.screen}>
-    <ImageBackground source={require("@/assets/images/purpose-background.png")} style={StyleSheet.absoluteFill} contentFit="cover"/>
+    <ImageBackground source={{uri:"https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1200&q=80&fit=crop"}} style={StyleSheet.absoluteFill} contentFit="cover" transition={250}/>
     <LinearGradient colors={["rgba(2,5,12,0.76)","rgba(2,5,12,0.92)",colors.background]} locations={[0,0.35,0.86]} style={StyleSheet.absoluteFill} pointerEvents="none"/>
     <StatusBar style="light"/>
     <ScrollView ref={scroll} onLayout={event=>setViewportHeight(event.nativeEvent.layout.height)} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" contentContainerStyle={[styles.content,{paddingBottom: Math.max(180,tabBarHeight + insets.bottom + 90,viewportHeight * 0.48)}]} showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={statsLoading} onRefresh={refresh} tintColor={colors.gold}/>}>
