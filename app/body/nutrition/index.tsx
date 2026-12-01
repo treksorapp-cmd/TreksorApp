@@ -9,7 +9,7 @@ import {colors,type, layout } from "@/theme/architect";
 export default function NutritionHome(){
  const insets=useSafeAreaInsets();
  return <ScrollView style={s.screen} contentContainerStyle={{padding:20,paddingTop:insets.top + layout.pageTop,paddingBottom:insets.bottom+40}}><BodyPageHeading title="Nutrition" trail="BODY / FUEL & RESTORE" subtitle="Small rituals. A stronger foundation." style={{paddingHorizontal:0}}/><View style={{marginTop:15,gap:11}}>{(["beverages","supplements"] as const).map(key=>{const category=Nutritions[key];return <TouchableOpacity key={key} accessibilityRole="button" onPress={()=>router.push(`/body/nutrition/${key}`)} activeOpacity={.86} style={s.heroCard}>
-  <NutritionArtwork source={category.backgroundImage} label={category.headerTitle} height={126} cover position={key==="beverages"?"center top":"center 5%"} brighten={key==="beverages"}/>
+  <NutritionArtwork source={category.backgroundImage} label={category.headerTitle} height={126} cover position="top" brighten={key==="beverages"}/>
   <View style={s.heroCopy}>
     <View style={{flex:1}}><Text style={s.heroEyebrow}>{category.data.length} OPTIONS</Text><Text style={s.heroTitle}>{category.headerTitle}</Text><Text style={s.heroNote}>{key==="beverages"?"Explore your daily rituals.":"Support your training with intention."}</Text></View>
     <View style={s.heroArrow}><Ionicons name="arrow-forward" color={colors.gold} size={22}/></View>
