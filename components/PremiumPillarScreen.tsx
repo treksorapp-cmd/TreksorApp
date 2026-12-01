@@ -16,10 +16,12 @@ type Props = {
     subtitle: string;
     image: number;
     actions: Action[];
+    children?: React.ReactNode;
 };
-export default function PremiumPillarScreen({ title, subtitle, image, actions }: Props) {
+export default function PremiumPillarScreen({ title, subtitle, image, actions, children }: Props) {
     const trail = title === "Body" ? "YOUR FOUNDATION" : title === "Mind" ? "CLARITY & GROWTH" : title === "Balance" ? "STILLNESS & PRESENCE" : "DIRECTION & INTENTION";
     return <PillarMenuScreen title={title} trail={trail} image={image} subtitle={subtitle} compactHeader>
+    {children}
     {title === "Purpose" ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="Find a mentor or become a mentor in Treksor Community" onPress={() => router.push("/(tabs)/community")} style={styles.membership}>
       <Text style={styles.membershipEyebrow}>TREKSOR MEMBERSHIP · PEOPLE HELPING PEOPLE</Text>
       <Text style={styles.membershipTitle}>Find a mentor. Become a mentor.</Text>
