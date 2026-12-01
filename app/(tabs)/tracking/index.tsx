@@ -16,6 +16,8 @@ import {getLifeMoments} from "@/lib/life-moments";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, AppState, Platform, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { ImageBackground } from "expo-image";
+import { LinearGradient } from "expo-linear-gradient";
 import { router, useFocusEffect } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -123,6 +125,8 @@ export default function TrackingScreen() {
   };
 
   return <SafeAreaView edges={[]} style={styles.screen}>
+    <ImageBackground source={require("@/assets/images/purpose-background.png")} style={StyleSheet.absoluteFill} contentFit="cover"/>
+    <LinearGradient colors={["rgba(2,5,12,0.76)","rgba(2,5,12,0.92)",colors.background]} locations={[0,0.35,0.86]} style={StyleSheet.absoluteFill} pointerEvents="none"/>
     <StatusBar style="light"/>
     <ScrollView ref={scroll} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={statsLoading} onRefresh={refresh} tintColor={colors.gold}/>}>
       <BodyPageHeading trail="YOUR JOURNEY" title="Progress" goldTitle style={styles.heading}/>
