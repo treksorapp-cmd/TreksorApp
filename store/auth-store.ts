@@ -149,7 +149,7 @@ export const useAuthStore = create<AuthState>()(
             refreshToken: response.refresh_token ?? null,
             isAuthenticated: true,
             isVerified: !!u?.email_confirmed_at,
-            user: { id: u?.id ?? "", email: u?.email ?? email, name: u?.user_metadata?.name ?? "", avatar: u?.user_metadata?.avatar_url ?? "", role: "user", createdAt: "", daysLeft: "1", plan: "" },
+            user: { id: u?.id ?? "", email: u?.email ?? email, name: u?.user_metadata?.name ?? "", avatar: u?.user_metadata?.avatar_url ?? "", role: "user", createdAt: u?.created_at ?? "", daysLeft: "1", plan: "" },
           });
         } catch (error) {
           set({ error: (error instanceof Error ? error.message : "No se pudo conectar al servidor de autenticación."), isAuthenticated: false });
@@ -167,7 +167,7 @@ export const useAuthStore = create<AuthState>()(
               refreshToken: response.refresh_token ?? null,
               isAuthenticated: true,
               isVerified: !!response.user?.email_confirmed_at,
-              user: { id: response.user?.id ?? "", name, email, role: "user", createdAt: "", daysLeft: "1", plan: "" },
+              user: { id: response.user?.id ?? "", name, email, role: "user", createdAt: response.user?.created_at ?? "", daysLeft: "1", plan: "" },
             });
           }
         } catch (error) { set({ error: (error instanceof Error ? error.message : "No se pudo conectar al servidor de autenticación.") }); }
@@ -268,7 +268,7 @@ export const useAuthStore = create<AuthState>()(
           const verified = !!u?.email_confirmed_at;
           set({
             isAuthenticated: true, isVerified: verified,
-            user: { ...get().user, id: u.id, email: u.email ?? "", name: u.user_metadata?.name ?? get().user.name, avatar: u.user_metadata?.avatar_url ?? get().user.avatar, role: "user", daysLeft: "1" },
+            user: { ...get().user, id: u.id, email: u.email ?? "", name: u.user_metadata?.name ?? get().user.name, avatar: u.user_metadata?.avatar_url ?? get().user.avatar, role: "user", createdAt:u.created_at??get().user.createdAt, daysLeft: "1" },
           });
           return verified;
         } catch (error) {

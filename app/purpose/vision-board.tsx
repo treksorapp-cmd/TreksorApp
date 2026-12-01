@@ -3,10 +3,8 @@ import BodyPageHeading from "@/components/BodyPageHeading";
 import Button from "@/components/ui/Button";
 import {useSafeAreaInsets} from "react-native-safe-area-context";
 import React,{useEffect,useState} from "react";
-import {Alert,ScrollView,Text,TextInput,TouchableOpacity,View} from "react-native";
+import {Alert,ScrollView,Text,TextInput,View} from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import Ionicons from '@/components/ui/BrandIcon';
-import {router} from "expo-router";
 const GOLD="#D7B877";
 const questions=[
 "What does your ideal life look like three years from now?",
@@ -27,8 +25,7 @@ export default function VisionBoard(){
  const [loaded,setLoaded]=useState(false);
  useEffect(()=>{AsyncStorage.getItem(KEY).then(v=>{if(v){const data=JSON.parse(v);if(Array.isArray(data))setAnswers(questions.map((_,i)=>String(data[i]||"")))}}).catch(()=>{}).finally(()=>setLoaded(true))},[]);
  const save=async()=>{try{await AsyncStorage.setItem(KEY,JSON.stringify(answers));Alert.alert("Your vision is saved","Your answers are stored on this device. Keep revisiting them as your vision evolves.")}catch{Alert.alert("Unable to save","Please try again.")}};
- return <ScrollView style={{flex:1,backgroundColor: colors.background}} keyboardShouldPersistTaps="handled" contentContainerStyle={{padding:22,paddingTop:insets.top + layout.pageTop,paddingBottom:insets.bottom+40}}>
- <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" onPress={()=>router.back()} style={{width:44,height:44,justifyContent:"center",marginBottom:12}}><Ionicons name="arrow-back" size={24} color="#F5F4F1"/></TouchableOpacity>
+ return <ScrollView style={{flex:1,backgroundColor: colors.background}} keyboardShouldPersistTaps="handled" contentContainerStyle={{padding:22,paddingTop:insets.top + layout.pageTop,paddingBottom:insets.bottom+layout.pageBottom}}>
  <BodyPageHeading trail="PURPOSE" title="Vision board" style={{marginHorizontal:-22,paddingRight:22}} />
  <Text style={{color:"#D8D3CA",lineHeight:23,fontSize:15,marginTop:13,marginBottom:26}}>Clarity comes before direction. Put your future into words. Visualise it, make it tangible and begin creating it through small, deliberate actions.</Text>
  <View style={{backgroundColor: colors.surface,borderRadius:14,padding:17,borderWidth:1,borderColor:"#695432",marginBottom:25}}><Text style={{color:GOLD,fontWeight:"700"}}>YOUR VISION BOARD</Text><Text style={{color:"#E4DED4",marginTop:8,lineHeight:21}}>Describe what you want to see, feel and experience. You can add visual references to a future board; start here with your words.</Text></View>

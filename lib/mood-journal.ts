@@ -4,8 +4,8 @@ export type Mood = 1 | 2 | 3 | 4 | 5
 export type JournalEntry = { date: string; mood: Mood; note: string; updatedAt: string }
 // Local-only journal: never send records to API, analytics, or cloud services.
 const prefix = "treksor-journal-v1"
-const key = (userId: string, date: string) => `${prefix}:${userId}:${date}`
-const indexKey = (userId: string) => `${prefix}:${userId}:dates`
+const key = (userId: string, date: string) => `${prefix}.${userId}.${date}`
+const indexKey = (userId: string) => `${prefix}.${userId}.dates`
 export const localDate = (date = new Date()) => `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`
 
 export async function getEntries(userId: string): Promise<JournalEntry[]> {

@@ -21,7 +21,7 @@ export function normalizeWorkouts(rows:unknown[], now=new Date()):HealthWorkout[
 export function sourceLabel(row:HealthWorkout){return /^com\.garmin\./i.test(row.sourceId)?`Garmin${row.device?` · ${row.device}`:""} via Apple Health`:`${row.sourceName}${row.device?` · ${row.device}`:""} via Apple Health`}
 export function localDate(value:string|Date){const d=new Date(value);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
 // One source at a time: overlapping Watch/Garmin records never inflate a combined total.
-export function activityOverview(rows:HealthWorkout[],sourceId:string,period:7|30,now=new Date()){
+export function activityOverview(rows:HealthWorkout[],sourceId:string,period:number,now=new Date()){
  const days=Array.from({length:period},(_,i)=>({date:localDate(new Date(now.getFullYear(),now.getMonth(),now.getDate()-period+i+1,12)),minutes:0}));
  const chosen=[...new Map(rows.filter(r=>r.sourceId===sourceId).map(r=>[r.id,r])).values()].filter(r=>r.start<=now.toISOString());
  const current=chosen.filter(r=>localDate(r.start)>=days[0].date&&localDate(r.start)<=days[days.length-1].date);

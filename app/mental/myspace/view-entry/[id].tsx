@@ -1,4 +1,4 @@
-import { colors } from "@/theme/architect";
+import { colors, layout } from "@/theme/architect";
 import Button from "@/components/ui/Button";
 import BodyPageHeading from "@/components/BodyPageHeading";
 import {useReflectionContext} from "@/hooks/useReflectionContext";
@@ -94,7 +94,7 @@ export default function ViewEntryScreen() {
 
   if (!entry) {
     return (
-      <View style={[styles.container, { paddingTop: insets.top }]}>
+      <View style={[styles.container, { paddingTop: insets.top + layout.pageTop }]}>
         <StatusBar style="light" />
         <View style={styles.errorContainer}>
           <Text style={styles.errorText}>Entry not found</Text>
@@ -107,7 +107,7 @@ export default function ViewEntryScreen() {
   }
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top }]}>
+    <View style={[styles.container, { paddingTop: insets.top + layout.pageTop }]}>
       <StatusBar style="light" />
 
       <BodyPageHeading trail={trail} title="Your reflection" onBack={handleBack} style={{paddingTop:12,paddingBottom:16}} />
@@ -192,7 +192,7 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     padding: 20,
-    paddingBottom: 100,
+    paddingBottom: layout.pageBottom,
   },
   entryContainer: {
     marginBottom: 30,

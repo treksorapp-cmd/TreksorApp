@@ -1,0 +1,999 @@
+=== APP FRAME ===
+import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import { AppState, Keyboard, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import * as Notifications from 'expo-notifications';
+import { Image } from 'expo-image';
+import { SafeAreaView, SafeAreaInsetsContext, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { router, useGlobalSearchParams, usePathname, type Href } from 'expo-router';
+import BrandIcon from '@/components/ui/BrandIcon';
+import { BackActionContext, FixedRouteContext, type BackAction } from '@/lib/navigation-frame-context';
+import { isPrimaryRoute, normalizeRoutePath, routeTrail } from '@/lib/route-trail';
+import { pillars, type PillarKey } from '@/lib/pillar-navigation';
+import { colors, surface, type } from '@/theme/architect';
+import { useAuthStore } from '@/store/auth-store';
+import { countPendingByPillar, usePillarUpdates } from '@/store/pillar-updates-store';
+import GlobalBottomNavigation from '@/components/GlobalBottomNavigation';
+import { hideGlobalNavigation } from '@/lib/global-navigation';
+import { useWorkoutStore } from '@/store/workout-store';
+export default function AppFrame({children,enabled}:{children:ReactNode;enabled:boolean}) {
+  const pathname=usePathname(),params=useGlobalSearchParams<{pillar?:string}>(),insets=useSafeAreaInsets();
+  const trail=routeTrail(pathname,typeof params.pillar==='string'?params.pillar:undefined);
+  const [picker,setPicker]=useState(false);
+  const [keyboardVisible,setKeyboardVisible]=useState(false);
+  const activeGymWorkout=useWorkoutStore(state=>state.activeGymWorkout);
+  // Measure the full fixed header, including the device safe area, so the menu
+  // always opens immediately BELOW it (never over the route or iPhone status bar).
+  const [headerHeight,setHeaderHeight]=useState(0);
+  const backAction=useRef<BackAction>(undefined);
+  const registerBackAction=useCallback((action:BackAction)=>{backAction.current=action},[]);
+  const user=useAuthStore(state=>state.user);
+  const updateOwner=usePillarUpdates(state=>state.owner);
+  const loadedUpdatesOwner=usePillarUpdates(state=>state.loadedOwner);
+  const updates=usePillarUpdates(state=>state.items);
+  const seenUpdates=usePillarUpdates(state=>state.seen);
+  const refreshUpdates=usePillarUpdates(state=>state.refresh);
+  const pendingByPillar=updateOwner===user?.id?countPendingByPillar(updates,seenUpdates):{Body:0,Mind:0,Balance:0,Purpose:0};
+  const pendingCount=Object.values(pendingByPillar).reduce((total,count)=>total+count,0);
+  useEffect(()=>setPicker(false),[pathname]);
+  const visible=enabled&&trail.visible;
+  useEffect(()=>{
+    const show=Keyboard.addListener(Platform.OS==='ios'?'keyboardWillShow':'keyboardDidShow',()=>setKeyboardVisible(true));
+    const hide=Keyboard.addListener(Platform.OS==='ios'?'keyboardWillHide':'keyboardDidHide',()=>setKeyboardVisible(false));
+    return()=>{show.remove();hide.remove()};
+  },[]);
+  const showBottomNavigation=visible&&!hideGlobalNavigation(pathname,keyboardVisible,!!activeGymWorkout);
+  // Main destinations share the brand identity and never show a back control.
+  const primaryScreen=isPrimaryRoute(pathname);
+  const isHome=normalizeRoutePath(pathname)==='/home';
+  const firstName=user?.name?.trim().split(' ')[0]||'Explorer';
+  const avatar=user?.avatar?(user.avatar.startsWith('http')?user.avatar:`https://app.treksor.com/${user.avatar.replace(/^\//,'')}`):undefined;
+  const navigate=(route:string)=>{setPicker(false);router.dismissTo(route as Href)};
+  const goHome=()=>{if(isHome)return;setPicker(false);router.replace(trail.home as Href)};
+  useEffect(()=>{
+    if(!enabled||!user?.id){void refreshUpdates();return}
+    const refresh=()=>{if(AppState.currentState==='active')void refreshUpdates()};
+    refresh();
+    const subscription=AppState.addEventListener('change',state=>{if(state==='active')refresh()});
+    const timer=setInterval(refresh,60_000);
+    return()=>{clearInterval(timer);subscription.remove()};
+  },[enabled,user?.id,refreshUpdates]);
+  useEffect(()=>{
+    if(Platform.OS!=='ios'||loadedUpdatesOwner!==user?.id)return;
+    let active=true;
+    void Notifications.getPermissionsAsync().then(permission=>{
+      if(active&&permission.ios?.allowsBadge)void Notifications.setBadgeCountAsync(pendingCount).catch(()=>{});
+    }).catch(()=>{});
+    return()=>{active=false};
+  },[loadedUpdatesOwner,pendingCount,user?.id]);
+  return <BackActionContext.Provider value={registerBackAction}><FixedRouteContext.Provider value={visible}>
+    <View style={s.root}>
+      {visible&&<SafeAreaView edges={['top','left','right']} style={s.chrome} onLayout={event=>{
+        const height=event.nativeEvent.layout.height;
+        setHeaderHeight(previous=>previous===height?previous:height);
+      }}>
+        <View style={s.bar}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go to Home" accessibilityHint="Opens the main Home screen" activeOpacity={0.82} style={[s.identity,primaryScreen&&s.mainIdentity]} onPress={goHome}>
+            <Image source={require('@/assets/images/appicon-treksor.png')} style={s.logo} contentFit="contain" />
+            <View style={s.brandText}><Text numberOfLines={1} style={s.brandName}>TREKSOR</Text><Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.92} style={s.brandCaption}>BUILT WITH PURPOSE</Text></View>
+          </TouchableOpacity>
+          {!primaryScreen&&<TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" style={s.back} onPress={()=>{if(picker){setPicker(false);return}if(backAction.current){backAction.current();return}if(router.canGoBack())router.back();else navigate(trail.parent)}}><BrandIcon name="arrow-back" size={20} color={colors.text}/></TouchableOpacity>}
+          <View style={s.actions}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel={pendingCount?`Choose a pillar, ${pendingCount} new updates`:'Choose a pillar'} accessibilityState={{expanded:picker}} style={s.icon} onPress={()=>setPicker(value=>!value)}><BrandIcon name="grid-outline" size={22} color={colors.gold}/>{pendingCount>0&&<View style={s.newsBadge}><Text style={s.newsBadgeText}>{pendingCount>99?'99+':pendingCount}</Text></View>}</TouchableOpacity>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open profile" style={s.avatarButton} onPress={()=>navigate('/profile')}>{avatar?<Image source={{uri:avatar}} style={s.avatar} contentFit="cover" cachePolicy="memory-disk"/>:<Text style={s.avatarLetter}>{firstName.charAt(0).toUpperCase()}</Text>}</TouchableOpacity>
+          </View>
+        </View>
+      </SafeAreaView>}
+      {visible && picker && headerHeight > 0 && <View pointerEvents="box-none" style={[s.pickerOverlay,{top:headerHeight}]}>
+        <View style={s.picker}>{(Object.keys(pillars) as PillarKey[]).map(key=>{const name=pillars[key].name as keyof typeof pendingByPillar;const count=pendingByPillar[name]||0;return <TouchableOpacity key={key} accessibilityRole="button" accessibilityLabel={`Open ${pillars[key].name}${count?`, ${count} new updates`:''}`} onPress={()=>navigate(pillars[key].route)} style={s.choice}><BrandIcon name={pillars[key].icon} size={22} color={colors.gold}/><View style={s.choiceTitleRow}><Text numberOfLines={1} style={type.caption}>{pillars[key].name}</Text>{count>0&&<View style={s.pillarBadge}><Text style={s.pillarBadgeText}>{count>99?'99+':count}</Text></View>}</View></TouchableOpacity>})}</View>
+      </View>}
+      <SafeAreaInsetsContext.Provider value={visible?{...insets,top:0,...(showBottomNavigation?{bottom:0}:{})}:insets}>
+        <View style={s.content}>{children}</View>
+      </SafeAreaInsetsContext.Provider>
+      {showBottomNavigation&&<GlobalBottomNavigation/>}
+    </View>
+  </FixedRouteContext.Provider></BackActionContext.Provider>;
+}
+const s=StyleSheet.create({
+  root:{flex:1,backgroundColor:colors.background},content:{flex:1,minHeight:0},
+  chrome:{backgroundColor:colors.background,borderBottomWidth:1,borderBottomColor:colors.border,zIndex:40,elevation:40},
+  bar:{paddingHorizontal:12,paddingVertical:3,flexDirection:'row',alignItems:'center',gap:5,minHeight:50},
+  identity:{flex:1,flexDirection:'row',alignItems:'center',gap:8,minHeight:44,minWidth:168,paddingVertical:5,flexShrink:1},mainIdentity:{},logo:{width:34,height:34,borderRadius:9},
+  brandText:{flex:1,minWidth:122,flexShrink:0},brandName:{...type.caption,fontSize:14.5,lineHeight:16,color:colors.text,fontWeight:'800',letterSpacing:1.3},brandCaption:{fontSize:10.5,lineHeight:12,color:colors.secondary,letterSpacing:0.5,fontWeight:'600'},
+  back:{width:38,height:42,alignItems:'center',justifyContent:'center'},
+  actions:{flexDirection:'row',gap:3,marginLeft:'auto'},icon:{...surface.icon,width:38,height:40,position:'relative'},newsBadge:{position:'absolute',top:-3,right:-3,minWidth:17,height:17,borderRadius:9,paddingHorizontal:3,alignItems:'center',justifyContent:'center',backgroundColor:colors.notification,borderWidth:1,borderColor:colors.background},newsBadgeText:{color:'#FFFFFF',fontSize:9,lineHeight:12,fontWeight:'800',textAlign:'center'},avatarButton:{width:38,height:40,alignItems:'center',justifyContent:'center'},avatar:{width:32,height:32,borderRadius:16},avatarLetter:{width:32,height:32,borderRadius:16,overflow:'hidden',textAlign:'center',textAlignVertical:'center',backgroundColor:colors.surface,color:colors.gold,fontWeight:'700',paddingTop:7},
+  pickerOverlay:{position:'absolute',left:0,right:0,zIndex:30,elevation:30,paddingHorizontal:12},
+  picker:{flexDirection:'row',padding:10,gap:8,backgroundColor:colors.background,borderWidth:1,borderColor:colors.border,borderRadius:14},
+  choice:{flex:1,minHeight:66,alignItems:'center',justifyContent:'center',gap:7,backgroundColor:colors.surface,borderWidth:1,borderColor:colors.border,borderRadius:13},choiceTitleRow:{flexDirection:'row',alignItems:'center',justifyContent:'center',gap:4,maxWidth:'100%'},pillarBadge:{minWidth:16,height:16,borderRadius:8,paddingHorizontal:3,alignItems:'center',justifyContent:'center',backgroundColor:colors.notification},pillarBadgeText:{color:'#FFFFFF',fontSize:8,lineHeight:11,fontWeight:'800'},
+});
+=== ROOT LAYOUT ===
+import AppFrame from "@/components/AppFrame";
+import WatchRuntime from "@/components/watch/WatchRuntime";
+import WakeRuntime from "@/components/wake/WakeRuntime";
+import DiscoveryProvider from "@/components/discovery/DiscoveryProvider";
+import { useProgressSync } from "@/hooks/useProgressSync";
+import { colors } from "@/theme/architect";
+import SubscriptionScreen from "@/components/SubscriptionScreen";
+import { useNotifications } from "@/hooks/useNotifications";
+import { useAuthStore } from "@/store/auth-store";
+import { useUserStore } from "@/store/user-store";
+import * as Linking from "expo-linking";
+import { router, SplashScreen, Stack } from "expo-router";
+import { useEffect, useRef, useState } from "react";
+import Purchases from "react-native-purchases";
+import Toast from "react-native-toast-message";
+import { initRC } from "./services/revenuecat";
+
+export default function RootLayout() {
+  useProgressSync();
+  const { error, clearError, isAuthenticated, getCurrentUser } = useAuthStore();
+  const [initialURL, setInitialURL] = useState<string | null>(null);
+  const [isNavigationReady, setIsNavigationReady] = useState(false);
+  const { showPackages, setShowPackages, savePushToken, purchasePlan } = useUserStore();
+  const { pushToken } = useNotifications();
+  const [hasSyncedSubscription, setHasSyncedSubscription] = useState(false);
+  const subscriptionSyncInFlight = useRef(false);
+
+  useEffect(() => {
+    initRC();
+  }, []);
+
+  // ✅ Reset sync flag when authentication state changes
+  useEffect(() => {
+    if (!isAuthenticated) {
+      setHasSyncedSubscription(false);
+    }
+  }, [isAuthenticated]);
+
+  // ✅ Sync subscription status on app start
+  useEffect(() => {
+    async function syncSubscriptionStatus() {
+      if (!isAuthenticated || hasSyncedSubscription || subscriptionSyncInFlight.current) {
+        return;
+      }
+
+      subscriptionSyncInFlight.current = true;
+      try {
+        // Wait for RevenueCat to be configured
+        if (await Purchases.isConfigured()) {
+          const customerInfo = await Purchases.getCustomerInfo();
+          const activeEntitlements = customerInfo.entitlements.active;
+          
+          // Check if user has an active subscription (including trial)
+          const hasActiveSubscription = Object.keys(activeEntitlements).length > 0;
+          
+          if (hasActiveSubscription) {
+            // Determine subscription type from RevenueCat
+            let planType: "monthly" | "yearly" | null = null;
+            const entitlementKeys = Object.keys(activeEntitlements);
+            
+            if (entitlementKeys.length > 0) {
+              const entitlement = activeEntitlements[entitlementKeys[0]];
+              const productIdentifier = entitlement.productIdentifier || "";
+              
+              // Check if it's monthly or yearly based on product identifier
+              if (productIdentifier.includes("monthly") || productIdentifier === "$rc_monthly") {
+                planType = "monthly";
+              } else if (productIdentifier.includes("annual") || productIdentifier === "$rc_annual" || productIdentifier.includes("yearly")) {
+                planType = "yearly";
+              }
+            }
+
+            // If we found a plan type, sync with backend
+            if (planType) {
+              try {
+                await purchasePlan({ planType });
+                console.log(`Synced subscription: ${planType}`);
+              } catch (error) {
+                console.error("Error syncing subscription:", error);
+              }
+            }
+          }
+          
+          // Always fetch user data after checking subscription
+          await getCurrentUser();
+          setHasSyncedSubscription(true);
+        } else {
+          // RevenueCat not configured yet, just fetch user data
+          await getCurrentUser();
+          setHasSyncedSubscription(true);
+        }
+      } catch (error) {
+        console.error("Error checking subscription status:", error);
+        // Still fetch user data even if subscription check fails
+        try {
+          await getCurrentUser();
+        } catch (userError) {
+          console.error("Error fetching user data:", userError);
+        }
+        setHasSyncedSubscription(true);
+      } finally {
+        subscriptionSyncInFlight.current = false;
+      }
+    }
+
+    // Small delay to ensure RevenueCat is fully initialized
+    const timer = setTimeout(() => {
+      syncSubscriptionStatus();
+    }, 1000);
+
+    return () => clearTimeout(timer);
+  }, [isAuthenticated, hasSyncedSubscription, purchasePlan, getCurrentUser]);
+
+  // ✅ Linking logic (unchanged)
+  useEffect(() => {
+    const timer = setTimeout(() => setIsNavigationReady(true), 300);
+    const subscription = Linking.addEventListener("url", ({ url }) => handleDeepLink(url));
+
+    Linking.getInitialURL().then((url) => url && setInitialURL(url));
+
+    return () => {
+      subscription.remove();
+      clearTimeout(timer);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (isNavigationReady && initialURL) {
+      handleDeepLink(initialURL);
+      setInitialURL(null);
+    }
+  }, [isNavigationReady, initialURL]);
+
+  const handleDeepLink = (url: string) => {
+    try {
+      const parsedUrl = Linking.parse(url);
+      if (parsedUrl.path) {
+        const path = parsedUrl.path.startsWith("/") ? parsedUrl.path : `/${parsedUrl.path}`;
+        router.replace(path as any);
+      }
+    } catch (error) {
+      console.error("Error handling deep link:", error);
+    } finally {
+      SplashScreen.hideAsync();
+    }
+  };
+
+  // ✅ Toast for auth errors
+  useEffect(() => {
+    if (error) {
+      Toast.show({
+        type: "error",
+        text1: "Error",
+        text2: error,
+        onHide: clearError,
+      });
+    }
+  }, [error, clearError]);
+
+  // During early validation, core features stay available without an automatic paywall.
+  // Subscription management remains an explicit user action.
+
+  // ✅ Save push token on app start when authenticated
+  useEffect(() => {
+    if (pushToken && pushToken?.data && isAuthenticated) {
+      savePushToken({ pushToken: pushToken.data });
+    }
+  }, [pushToken, isAuthenticated, savePushToken]);
+
+  // ✅ UI
+  return (
+    <DiscoveryProvider>
+      {showPackages && (
+        <SubscriptionScreen onClose={()=> setShowPackages(false)}/>
+      )}
+
+      <AppFrame enabled={isAuthenticated}><Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: colors.background },
+          animation: "slide_from_right",
+        }}
+      /></AppFrame>
+
+      <WakeRuntime />
+      <WatchRuntime />
+    </DiscoveryProvider>
+  );
+}
+
+=== TABS LAYOUT ===
+import { colors, navyOverlay } from "@/theme/architect";
+"use client";
+
+import { useAuthStore } from "@/store/auth-store";
+import Ionicons, { GUIDE_ICON, HOME_ICON } from '@/components/ui/BrandIcon';
+import { Redirect, Tabs } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import React from "react";
+import {
+  Platform,
+  StyleSheet,
+  View,
+} from "react-native";
+
+export default function TabLayout() {
+  const { isAuthenticated, isVerified } = useAuthStore();
+
+  if (!isAuthenticated || !isVerified) return <Redirect href="/(auth)" />;
+
+  return (
+    <View style={styles.container}>
+      <StatusBar style="light" />
+
+      {/* pricing popup/modal */}
+  
+
+      {/* tabs */}
+      <Tabs
+        initialRouteName="home"
+        screenOptions={{
+          animation: "shift",
+          tabBarHideOnKeyboard: true,
+          sceneStyle: {
+            backgroundColor: colors.background,
+          },
+          tabBarBackground: () => <View pointerEvents="none" style={StyleSheet.absoluteFill}><View style={styles.goldDivider}/></View>,
+          tabBarStyle: Platform.select({
+            ios: {
+              display: "none",
+              height: 0,
+              position: "relative",
+              backgroundColor: colors.background,
+              borderTopWidth: 0,
+              elevation: 0,
+            },
+            default: {
+              display: "none",
+              height: 0,
+              backgroundColor: colors.background,
+            },
+          }),
+          tabBarActiveTintColor: "#D7B877",
+          tabBarInactiveTintColor: "#BABABA",
+          tabBarLabelStyle: { fontSize: 11, fontWeight: "600", marginTop: 2 },
+          tabBarItemStyle: { paddingVertical: 3 },
+          headerShown: false,
+        }}
+      >
+        <Tabs.Screen
+          name="home"
+          options={{
+            title: "Home",
+            tabBarIcon: ({ color }) => (
+              <View style={styles.iconContainer}><Ionicons name={HOME_ICON} size={23} color={color} /></View>
+            ),
+          }}
+        />
+
+        <Tabs.Screen
+          name="chat"
+          options={{
+            title: "Guide",
+        headerTitleStyle: { color: "#D7B877", fontWeight: "600" },
+            tabBarIcon: ({ color }) => (
+              <View style={styles.iconContainer}><Ionicons name={GUIDE_ICON} size={23} color={color} /></View>
+            ),
+          }}
+        />
+
+        <Tabs.Screen
+          name="tracking"
+          options={{
+            title: "Progress",
+            tabBarIcon: ({ color }) => (
+              <View style={styles.iconContainer}><Ionicons name="analytics-outline" size={23} color={color} /></View>
+            ),
+          }}
+        />
+
+        <Tabs.Screen name="articles" options={{href:null}} />
+
+        <Tabs.Screen name="community" options={{title:"Community",tabBarIcon:({color})=><View style={styles.iconContainer}><Ionicons name="people-outline" size={23} color={color} /></View>}} />
+        <Tabs.Screen name="index" options={{ href: null }} />
+      </Tabs>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+  goldDivider: { position: "absolute", top: 0, left: 0, right: 0, height: 1, backgroundColor: "rgba(215,184,119,0.14)" },
+  iconContainer: { width: 42, height: 42, alignItems: "center", justifyContent: "center" },
+  modalOverlay: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    justifyContent: "center",
+    alignItems: "center",
+    zIndex: 99999999,
+    flexGrow: 1,
+    height: "100%",
+  },
+  modalContainer: {
+    width: "85%",
+    backgroundColor: navyOverlay(0.6),
+    borderRadius: 20,
+    padding: 25,
+    alignItems: "center",
+  },
+  modalTitle: {
+    fontSize: 22,
+    fontWeight: "600",
+    color: "#F5F4F1",
+    marginBottom: 8,
+    textAlign: "center", lineHeight: 29, letterSpacing: -0.2, includeFontPadding: false, },
+  modalSubtitle: {
+    fontSize: 14,
+    color: "#ddd",
+    textAlign: "center",
+    marginBottom: 20,
+  },
+  packagesContainer: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    width: "100%",
+    marginBottom: 20,
+  },
+  packageCard: {
+    flex: 1,
+    backgroundColor: "rgba(255,255,255,0.1)",
+    paddingVertical: 20,
+    marginHorizontal: 8,
+    borderRadius: 14,
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: "#D7B877",
+  },
+  proPackageCard: {
+    backgroundColor: "#D7B877",
+  },
+  packageTitle: {
+    fontSize: 18,
+    fontWeight: "600",
+    color: "#F5F4F1",
+    marginBottom: 5, lineHeight: 23, letterSpacing: -0.2, includeFontPadding: false, },
+  packagePrice: {
+    fontSize: 16,
+    color: "#fff",
+  },
+  subscribeButton: {
+    backgroundColor: "#D7B877",
+    paddingVertical: 14,
+    paddingHorizontal: 50,
+    borderRadius: 25,
+  },
+  subscribeText: {
+    color: "#000",
+    fontWeight: "700",
+    fontSize: 16,
+  },
+});
+=== GLOBAL BOTTOM NAVIGATION ===
+import BrandIcon, { GUIDE_ICON, HOME_ICON } from "@/components/ui/BrandIcon";
+import { selectedGlobalTab } from "@/lib/global-navigation";
+import { colors } from "@/theme/architect";
+import { router, usePathname, type Href } from "expo-router";
+import React from "react";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+
+const items = [
+  { key: "home", label: "Home", href: "/(tabs)/home", icon: HOME_ICON },
+  { key: "guide", label: "Guide", href: "/(tabs)/chat", icon: GUIDE_ICON },
+  { key: "progress", label: "Progress", href: "/(tabs)/tracking", icon: "analytics-outline" },
+  { key: "community", label: "Community", href: "/(tabs)/community", icon: "people-outline" },
+] as const;
+
+export default function GlobalBottomNavigation() {
+  const pathname = usePathname();
+  const selected = selectedGlobalTab(pathname);
+  return <SafeAreaView edges={["bottom"]} style={styles.safe}>
+    <View style={styles.rule}/>
+    <View accessibilityRole="tablist" style={styles.bar}>
+      {items.map(item => {
+        const active = selected === item.key;
+        return <TouchableOpacity key={item.key} accessibilityRole="tab" accessibilityLabel={item.label} accessibilityState={{ selected: active }} onPress={() => {
+          if (active && selectedGlobalTab(pathname) === item.key && pathname.replace(/^\/\(tabs\)/, "") === item.href.replace(/^\/\(tabs\)/, "")) return;
+          router.navigate(item.href as Href);
+        }} style={styles.item}>
+          <View style={styles.icon}><BrandIcon name={item.icon as React.ComponentProps<typeof BrandIcon>["name"]} size={23} color={active ? colors.gold : "#BABABA"}/></View>
+          <Text numberOfLines={1} style={[styles.label, active && styles.activeLabel]}>{item.label}</Text>
+        </TouchableOpacity>;
+      })}
+    </View>
+  </SafeAreaView>;
+}
+
+const styles = StyleSheet.create({
+  safe: { backgroundColor: colors.background },
+  rule: { height: 1, backgroundColor: "rgba(215,184,119,0.14)" },
+  bar: { minHeight: 58, flexDirection: "row", alignItems: "center", justifyContent: "space-around", paddingHorizontal: 4 },
+  item: { flex: 1, minWidth: 0, minHeight: 56, alignItems: "center", justifyContent: "center", paddingVertical: 3 },
+  icon: { width: 42, height: 31, alignItems: "center", justifyContent: "center" },
+  label: { color: "#BABABA", fontSize: 11, lineHeight: 14, fontWeight: "600", marginTop: 2 },
+  activeLabel: { color: colors.gold },
+});
+=== NAVIGATION REFERENCES ===
+app/(auth)/login.tsx:189:              {paddingTop:insets.top+12,paddingBottom:insets.bottom+24},
+app/(auth)/register.tsx:262:              {paddingTop:insets.top+12,paddingBottom:insets.bottom+24},
+app/(auth)/request-reset-password.tsx:85:              {paddingTop:insets.top+12,paddingBottom:insets.bottom+24},
+app/(auth)/reset-password.tsx:108:              {paddingTop:insets.top+12,paddingBottom:insets.bottom+24},
+app/(auth)/verify-otp.tsx:146:              {paddingTop:insets.top+12,paddingBottom:insets.bottom+24},
+app/article/[id].tsx:194:      <View style={[styles.bottomSection, {paddingBottom:insets.bottom+layout.pageBottom}]}>
+app/body/nutrition/beverage-details.tsx:37:    <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:insets.bottom+layout.pageBottom}}>
+app/body/nutrition/groceries.tsx:19: return <ScrollView keyboardShouldPersistTaps="handled" style={{flex:1,backgroundColor:colors.background}} contentContainerStyle={{paddingHorizontal:20,paddingTop:insets.top+layout.pageTop,paddingBottom:insets.bottom+layout.pageBottom,gap:14}}>
+app/body/nutrition/index.tsx:11: return <ScrollView style={s.screen} contentContainerStyle={{paddingHorizontal:layout.pageGutter,paddingTop:insets.top + layout.pageTop,paddingBottom:insets.bottom+layout.pageBottom}}><BodyPageHeading title="Nutrition" trail="BODY / FUEL & RESTORE" subtitle="Small rituals. A stronger foundation." style={{paddingHorizontal:0}}/><View style={{marginTop:layout.headingGap,gap:layout.cardGap}}>{(["beverages","supplements"] as const).map(key=>{const category=Nutritions[key];return <TouchableOpacity key={key} accessibilityRole="button" onPress={()=>router.push(`/body/nutrition/${key}`)} activeOpacity={.86} style={s.card}><NutritionArtwork source={category.backgroundImage} label={category.headerTitle} height={195} cover supplementFocus={key==="supplements"} beverageFocus={key==="beverages"}/><View style={s.copy}><View style={{flex:1}}><Text style={s.eyebrow}>{category.data.length} EVERYDAY RITUALS</Text><Text style={s.title}>{category.headerTitle}</Text><Text style={s.note}>{key==="beverages"?"Prepare something that brings you back to yourself.":"Understand what you choose to add to your routine."}</Text></View><View style={s.arrow}><Ionicons name="arrow-forward" color={colors.gold} size={21}/></View></View></TouchableOpacity>})}<TouchableOpacity accessibilityRole="button" onPress={()=>router.push("/body/nutrition/groceries" as any)} style={[s.card,{padding:20,flexDirection:"row",alignItems:"center",gap:15}]}><View style={s.arrow}><Ionicons name="basket-outline" color={colors.gold} size={23}/></View><View style={{flex:1}}><Text style={type.card}>Shopping list</Text><Text style={[type.caption,{marginTop:5}]}>One list, shared with your Treksor web account.</Text></View><Ionicons name="chevron-forward" size={20} color={colors.gold}/></TouchableOpacity><TouchableOpacity accessibilityRole="button" onPress={()=>router.push({pathname:"/(tabs)/chat",params:{intent:"meal"}})} style={[s.card,{padding:22,backgroundColor:colors.goldSoft}]}><View style={{flexDirection:"row",alignItems:"center",gap:12}}><Ionicons name="sparkles-outline" color={colors.gold} size={25}/><Text style={type.card}>One simple change to your meal</Text></View><Text style={[type.body,{marginTop:12}]}>Tell Guide what is on your plate, your preferences and any allergies. Explore a practical idea together.</Text><Text style={[type.eyebrow,{marginTop:18}]}>ASK GUIDE</Text></TouchableOpacity></View></ScrollView>;
+app/body/nutrition/supplement-details.tsx:44:      <ScrollView contentContainerStyle={{paddingTop:insets.top + layout.pageTop,paddingBottom:insets.bottom+layout.pageBottom}} showsVerticalScrollIndicator={false}>
+app/body/nutrition/[type].tsx:11: return <ScrollView style={s.screen} contentContainerStyle={{padding:22,paddingTop:insets.top + layout.pageTop,paddingBottom:insets.bottom+layout.pageBottom}}><BodyPageHeading title={category.headerTitle} trail="BODY / NUTRITION" subtitle={type==="supplements"?"Learn about your options, one at a time.":"A moment to prepare. A ritual to return to."} style={{paddingHorizontal:0}}/><View style={s.list}>{category.data.map((item,index)=><TouchableOpacity key={item.id} accessibilityRole="button" accessibilityLabel={`Open ${item.name}`} onPress={()=>router.push(`${category.route}?id=${encodeURIComponent(String(item.id))}` as Href)} activeOpacity={.85} style={s.card}><View style={{width:93}}><NutritionArtwork source={item.backgroundImage} label={item.name} height={115}/></View><View style={{flex:1}}><Text style={s.eyebrow}>RITUAL {String(index+1).padStart(2,"0")}</Text><Text style={s.title}>{item.name.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase())}</Text><Text style={s.note}>{"quantity" in item?item.quantity.replace(/[()]/g,""):"Overview & references"}</Text></View><Ionicons name="chevron-forward" size={19} color={colors.gold}/></TouchableOpacity>)}</View></ScrollView>;
+app/body/workout/details.tsx:15: return <ScrollView style={{flex:1,backgroundColor:colors.background}} contentContainerStyle={{padding:22,paddingTop:insets.top + layout.pageTop,paddingBottom:insets.bottom+layout.pageBottom}}><BodyPageHeading trail="BODY / GYM / EXERCISE" title={exercise?.name||"Exercise unavailable"} style={{paddingHorizontal:0}}/>{exercise?<><Text style={{color:"#D7B877",marginTop:18}}>{exercise.muscle_group}{exercise.equipment?` · ${exercise.equipment}`:""}</Text><ExerciseVideo key={exercise.id} exerciseId={exercise.serverId||exercise.id} videoUrl={exercise.videoUrl} videoPath={exercise.video_path}/><View style={{padding:18,borderRadius:16,backgroundColor:"rgba(183,221,240,.07)",marginTop:22}}><Text style={{color:"white",fontSize:18,fontWeight:"600"}}>Training guide</Text><Text style={{color:"#D7B877",marginTop:12}}>{exercise.sets} sets · {exercise.reps} {exercise.metric} · {exercise.rest_seconds}s rest</Text><Text style={{color:"#D5CFC3",lineHeight:24,marginTop:15}}>{exercise.instructions}</Text></View><TouchableOpacity onPress={()=>router.push("/body/workout/my-plan")} style={{padding:17,backgroundColor:"#D7B877",borderRadius:13,alignItems:"center",marginTop:20}}><Text style={{color:"#17130A",fontWeight:"800"}}>OPEN MY ROUTINES</Text></TouchableOpacity></>:<Text style={{color:"#CCC",marginTop:20}}>Return to the library and select an exercise.</Text>}</ScrollView>;
+app/body/workout/guide.tsx:21: return <KeyboardAvoidingView style={{flex:1,backgroundColor: colors.background}} behavior={Platform.OS==="ios"?"padding":undefined}><ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{padding:22,paddingTop:insets.top + layout.pageTop,paddingBottom:insets.bottom+layout.pageBottom}}>
+app/body/workout/index.tsx:46:      <ScrollView contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 18) + 44 }} showsVerticalScrollIndicator={false}>
+app/body/workout/library.tsx:15: return <ScrollView style={{flex:1,backgroundColor:colors.background}} contentContainerStyle={{padding:22,paddingTop:insets.top + layout.pageTop,paddingBottom:insets.bottom+layout.pageBottom}} refreshControl={<RefreshControl refreshing={loading} onRefresh={refresh} tintColor="#D7B877"/>} keyboardShouldPersistTaps="handled"><BodyPageHeading trail="BODY / GYM" title="Exercise library" subtitle="Your exercises, technique cues and demonstrations." style={{paddingHorizontal:0}}/><TextInput accessibilityLabel="Search exercises" value={query} onChangeText={setQuery} placeholder="Search exercises…" placeholderTextColor="#999" style={{marginTop:20,padding:15,borderRadius:13,backgroundColor:colors.surface,color:"white"}}/><ScrollView horizontal showsHorizontalScrollIndicator={false} style={{marginVertical:16}}>{["All","Chest","Back","Shoulders","Arms","Legs","Glutes","Core"].map(value=><TouchableOpacity key={value} onPress={()=>setGroup(value)} style={{padding:11,marginRight:8,borderRadius:12,backgroundColor:group===value?"#D7B877":colors.surfaceRaised}}><Text style={{color:group===value?"#15110A":"#DDD"}}>{value}</Text></TouchableOpacity>)}</ScrollView>{!!error&&<Text style={{color:"#D7B877",marginBottom:13}}>{error}</Text>}<Text style={{color:"#A9A398",marginBottom:12}}>{visible.length} exercises</Text>{visible.map(item=><TouchableOpacity key={item.id} onPress={()=>router.push({pathname:"/body/workout/details",params:{id:item.id}})} style={{padding:17,marginBottom:11,borderRadius:16,backgroundColor:colors.surfaceRaised,flexDirection:"row",alignItems:"center",gap:12}}><Ionicons name="barbell-outline" size={25} color="#D7B877"/><View style={{flex:1}}><Text style={{color:"white",fontSize:16,fontWeight:"700"}}>{item.name}</Text><Text style={{color:"#BDB5A6",marginTop:6,fontSize:12}}>{item.muscle_group} · {item.sets} × {item.reps}</Text></View><Ionicons name="play-circle-outline" color="#D7B877" size={25}/></TouchableOpacity>)}{!visible.length&&<Text style={{color:"#C3BCAF"}}>No exercises match this search.</Text>}</ScrollView>;
+app/body/workout/my-plan.tsx:40:  return <ScrollView style={{flex:1,backgroundColor:colors.background}} contentContainerStyle={{padding:22,paddingTop:insets.top + layout.pageTop,paddingBottom:insets.bottom+layout.pageBottom}}>
+app/body/workout/progress.tsx:33: return <ScrollView style={{flex:1,backgroundColor: colors.background}} contentContainerStyle={{padding:22,paddingTop:insets.top + layout.pageTop,paddingBottom:insets.bottom+layout.pageBottom}}>
+app/body/workout/session.tsx:79:    <ScrollView scrollEventThrottle={120} onScroll={event=>{const target=event.nativeEvent.contentOffset.y+Math.min(180,windowHeight*.2);const candidate=demos.filter(item=>(positions.current[item.id]??Infinity)<=target).slice(-1)[0]||demos[0];if(candidate&&candidate.id!==visibleExercise)setVisibleExercise(candidate.id)}} contentContainerStyle={{padding:20,paddingTop:12,paddingBottom:insets.bottom+32}} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+app/mental/myspace/index.tsx:154:      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:insets.bottom+32}}>
+app/mental/myspace/new-entry-success.tsx:9:export default function EntrySaved(){const insets=useSafeAreaInsets();const {home,trail}=useReflectionContext();return <ScrollView style={{flex:1,backgroundColor:colors.background}} contentContainerStyle={{paddingTop:insets.top + layout.pageTop,paddingBottom:insets.bottom+layout.pageBottom}}><BodyPageHeading title="Reflection saved" trail={trail}/><View style={{padding:22,gap:24,alignItems:"center",marginTop:40}}><Ionicons name="checkmark-circle-outline" size={72} color={colors.gold}/><Text style={type.body}>A moment of reflection is a step forward.</Text><Button onPress={()=>router.replace(home as Href)}>Return to my space</Button></View></ScrollView>;}
+app/mind/journal.tsx:28: return <ScrollView style={styles.screen} contentContainerStyle={[styles.content,{paddingTop:insets.top + layout.pageTop,paddingBottom:insets.bottom+layout.pageBottom}]} keyboardShouldPersistTaps="handled">
+app/mind/moments.tsx:26: return <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" style={{flex:1,backgroundColor:colors.background}} contentContainerStyle={{padding:22,paddingTop:insets.top + layout.pageTop,paddingBottom:insets.bottom+layout.pageBottom}}><BodyPageHeading trail="MIND / MY SPACE" title="Life moments" subtitle="Keep the days that matter. At home, away, or somewhere new." style={{paddingHorizontal:0}}/><View style={{marginTop:22,padding:16,borderRadius:18,backgroundColor:CARD}}><View style={{flexDirection:"row",justifyContent:"space-between",alignItems:"center"}}><TouchableOpacity accessibilityLabel="Previous month" onPress={()=>setMonth(new Date(month.getFullYear(),month.getMonth()-1,1))} style={{padding:10}}><Ionicons name="chevron-back" color={GOLD} size={22}/></TouchableOpacity><Text style={{color:"white",fontWeight:"700",fontSize:17}}>{month.toLocaleDateString("en",{month:"long",year:"numeric"})}</Text><TouchableOpacity accessibilityLabel="Next month" onPress={()=>setMonth(new Date(month.getFullYear(),month.getMonth()+1,1))} style={{padding:10}}><Ionicons name="chevron-forward" color={GOLD} size={22}/></TouchableOpacity></View><View style={{flexDirection:"row"}}>{["M","T","W","T","F","S","S"].map((v,i)=><Text key={i} style={{width:"14.28%",textAlign:"center",color:"#A49E93",paddingVertical:9,fontSize:11}}>{v}</Text>)}</View><View style={{flexDirection:"row",flexWrap:"wrap"}}>{cells.map((n,i)=>{const value=dayKey(new Date(month.getFullYear(),month.getMonth(),n)),valid=n>0&&n<=count,selected=value===date;return <TouchableOpacity key={i} disabled={!valid||value>dayKey()} accessibilityLabel={valid?`${value}${visibleItems.some(item=>item.date===value)?", has moments":""}`:""} onPress={()=>setDate(value)} style={{width:"14.28%",height:43,alignItems:"center",justifyContent:"center",borderRadius:10,backgroundColor:selected?GOLD:"transparent",opacity:value>dayKey()?0.35:1}}><Text style={{color:selected?"#17120A":"#E4DFD5",fontWeight:selected?"800":"400"}}>{valid?n:""}</Text>{valid&&visibleItems.some(item=>item.date===value)&&<View style={{width:4,height:4,borderRadius:3,backgroundColor:selected?colors.surface:GOLD,marginTop:3}}/>}</TouchableOpacity>})}</View></View><Text style={{color:GOLD,marginTop:22,fontWeight:"700"}}>{date} · {visibleItems.filter(item=>item.date===date).length} moments</Text><TouchableOpacity disabled={busy} onPress={pick} style={{marginTop:15,padding:16,borderRadius:14,borderWidth:1,borderColor:"rgba(215,184,119,.4)",flexDirection:"row",gap:9,alignItems:"center",justifyContent:"center"}}><Ionicons name="camera-outline" size={22} color={GOLD}/><Text style={{color:GOLD,fontWeight:"700"}}>ADD A PHOTO FOR THIS DAY</Text></TouchableOpacity>{photo&&<View style={{marginTop:15,padding:15,borderRadius:16,backgroundColor:CARD}}><Image source={{uri:photo.uri}} style={{height:220,width:"100%",borderRadius:12}} contentFit="cover"/><TextInput multiline maxLength={400} value={caption} onChangeText={setCaption} placeholder="What made this moment matter?" placeholderTextColor="#999" style={{minHeight:90,color:"white",padding:12,marginTop:10}}/><Text style={{color:"#AFA89C",fontSize:11}}>Private on this phone until you choose to share it.</Text><TouchableOpacity disabled={busy} onPress={save} style={{padding:14,borderRadius:12,alignItems:"center",backgroundColor:GOLD,marginTop:13}}><Text style={{fontWeight:"800",color:"#17120A"}}>{busy?"SAVING…":"SAVE PRIVATE MOMENT"}</Text></TouchableOpacity></View>}{!!error&&<TouchableOpacity onPress={load}><Text style={{color:"#E0B891",marginTop:15}}>{error} Tap to retry.</Text></TouchableOpacity>}{visibleItems.filter(item=>item.date===date).map(item=><View key={item.id} style={{marginTop:17,borderRadius:18,overflow:"hidden",backgroundColor:CARD}}><Image source={{uri:item.photoUri}} style={{height:250,width:"100%"}} contentFit="cover"/><View style={{padding:16,gap:12}}><Text style={{color:GOLD,fontSize:10,fontWeight:"800",letterSpacing:1}}>{item.shared?"POSTED TO YOUR PROFILE":"PRIVATE MOMENT"}</Text>{!!item.caption&&<Text style={{color:"#F1EDE4",fontSize:15,lineHeight:23}}>{item.caption}</Text>}<View style={{flexDirection:"row",flexWrap:"wrap",gap:12}}><TouchableOpacity disabled={busy} onPress={()=>item.shared?void remove(item,true):void share(item)} style={{paddingVertical:10}}><Text style={{color:GOLD,fontWeight:"700"}}>{item.shared?"Unpublish":"Share this moment"}</Text></TouchableOpacity><TouchableOpacity disabled={busy} onPress={()=>Alert.alert("Delete this moment?",item.shared?"It will also be removed from your public profile.":"This removes the photo from your Treksor calendar.",[{text:"Cancel",style:"cancel"},{text:"Delete",style:"destructive",onPress:()=>void remove(item)}])} style={{paddingVertical:10}}><Text style={{color:"#C79999"}}>Delete</Text></TouchableOpacity></View></View></View>)}{!visibleItems.some(item=>item.date===date)&&!photo&&<Text style={{color:"#AFA89C",lineHeight:22,marginTop:20}}>A quiet day, a holiday, a new place, or a small win. Your calendar is yours to shape.</Text>}<TouchableOpacity onPress={()=>router.push({pathname:"/profile/moments",params:{user:owner}})} style={{padding:18,alignItems:"center",marginTop:15}}><Text style={{color:GOLD,fontWeight:"700"}}>VIEW MY SHARED MOMENTS</Text></TouchableOpacity></ScrollView>;
+app/notes/index.tsx:34: <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{paddingTop:insets.top+layout.pageTop,paddingBottom:insets.bottom+layout.pageBottom,paddingHorizontal:20,gap:15}}>
+app/profile/moments.tsx:19: return <ScrollView style={{flex:1,backgroundColor:colors.background}} contentContainerStyle={{padding:22,paddingTop:insets.top + layout.pageTop,paddingBottom:insets.bottom+layout.pageBottom}} refreshControl={<RefreshControl refreshing={loading} onRefresh={refresh} tintColor="#D7B877"/>}><BodyPageHeading trail="COMMUNITY / PROFILES" title={filter===account?"My shared moments":filter&&visible[0]?`${visible[0].displayName}'s moments`:"Shared moments"} subtitle="Experiences chosen to be shared. A community growing together." style={{paddingHorizontal:0}}/>{filter===account&&publicProfile!==null&&<View style={{marginTop:20,padding:17,borderRadius:15,backgroundColor:"rgba(215,184,119,.08)"}}><Text style={{color:"#D7B877",fontWeight:"700"}}>PROFILE: {publicProfile?"PUBLIC":"PRIVATE"}</Text><Text style={{color:"#BDB5A8",fontSize:12,lineHeight:20,marginTop:8}}>{publicProfile?"Your selected shared moments can be seen by other Treksor members.":"Your profile is private. Shared moments are visible here only to you."}</Text>{<TouchableOpacity onPress={()=>Alert.alert(publicProfile?"Make your profile private?":"Make your profile public?",publicProfile?"Your profile and shared moments will be hidden from community discovery.":"Your name, city, interests and moments you chose to share will be discoverable by other Treksor members.",[{text:"Cancel",style:"cancel"},{text:publicProfile?"Make private":"Make public",onPress:async()=>{try{await setProfileDiscoverable(account,!publicProfile);await refresh()}catch{Alert.alert("Unable to update privacy","Please try again.")}}}])} style={{paddingVertical:13}}><Text style={{color:"#D7B877",fontWeight:"700"}}>{publicProfile?"MAKE MY PROFILE PRIVATE":"MAKE MY PROFILE PUBLIC"}</Text></TouchableOpacity>}</View>}{loading&&!visible.length&&<ActivityIndicator color="#D7B877" style={{marginTop:28}}/>}{!!error&&<Text style={{color:"#D7B877",marginTop:22}}>{error}</Text>}{visible.map(item=><View key={item.id} style={{marginTop:20,borderRadius:18,overflow:"hidden",backgroundColor:colors.surface}}><TouchableOpacity onPress={()=>router.push({pathname:"/profile/moments",params:{user:item.user_id}})} style={{padding:16}}><Text style={{color:"white",fontWeight:"700",fontSize:16}}>{item.displayName}</Text><Text style={{color:"#AFA99E",fontSize:11,marginTop:5}}>{item.taken_on} · Shared moment</Text></TouchableOpacity><Image source={{uri:item.photoUrl}} style={{height:300,width:"100%"}} contentFit="cover"/>{item.user_id!==account&&<TouchableOpacity accessibilityLabel="Report moment or block member" onPress={()=>safety(item)} style={{paddingHorizontal:17,paddingVertical:13}}><Text style={{color:"#D7B877",fontSize:11}}>REPORT / BLOCK</Text></TouchableOpacity>}{!!item.caption&&<Text style={{color:"#EEE8DD",padding:17,fontSize:15,lineHeight:23}}>{item.caption}</Text>}</View>)}{!loading&&!error&&!visible.length&&<Text style={{color:"#BDB5A8",lineHeight:23,marginTop:25}}>No shared moments are available here. Private profiles and blocked accounts stay out of this view.</Text>}<TouchableOpacity onPress={()=>router.push("/mind/moments")} style={{padding:18,alignItems:"center",marginTop:20}}><Text style={{color:"#D7B877",fontWeight:"700"}}>OPEN MY PRIVATE CALENDAR</Text></TouchableOpacity></ScrollView>;
+app/profile/premium-research.tsx:10: return <ScrollView style={{flex:1,backgroundColor:colors.background}} contentContainerStyle={{paddingHorizontal:20,paddingTop:insets.top+layout.pageTop,paddingBottom:insets.bottom+42}}>
+app/progress/connections.tsx:26: return <ScrollView style={{flex:1,backgroundColor:colors.background}} contentContainerStyle={{paddingTop:insets.top + layout.pageTop,paddingBottom:insets.bottom+32}}>
+app/progress/daily-check-in.tsx:37:  <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{padding:22,paddingTop:insets.top + layout.pageTop,paddingBottom:insets.bottom+layout.pageBottom}}>
+app/progress/journey.tsx:12:  return <ScrollView style={{flex:1,backgroundColor:colors.background}} contentContainerStyle={{paddingHorizontal:20,paddingTop:insets.top+layout.pageTop,paddingBottom:insets.bottom+50}}>
+app/purpose/vision-board.tsx:28: return <ScrollView style={{flex:1,backgroundColor: colors.background}} keyboardShouldPersistTaps="handled" contentContainerStyle={{padding:22,paddingTop:insets.top + layout.pageTop,paddingBottom:insets.bottom+layout.pageBottom}}>
+app/spiritual/index.tsx:56:  <Modal visible={settings} transparent animationType="slide" onRequestClose={()=>setSettings(false)}><View style={{flex:1,justifyContent:"flex-end",backgroundColor:navyOverlay(0.6),paddingTop:70}}><ScrollView style={{maxHeight:"90%",backgroundColor:colors.surface,borderTopLeftRadius:24,borderTopRightRadius:24}} contentContainerStyle={{padding:24,paddingBottom:insets.bottom+25,gap:17}}><View style={s.between}><Text style={type.section}>Make it your routine.</Text><TouchableOpacity onPress={()=>setSettings(false)} style={{padding:12}}><Ionicons name="close" color={colors.text} size={24}/></TouchableOpacity></View><Text style={type.body}>What would you like to make room for?</Text><View style={s.wrap}>{(["Begin","Unwind","Focus","Sleep"] as const).map(goal=><TouchableOpacity key={goal} onPress={()=>void change({goal})} style={[s.tab,own?.goal===goal&&s.selected]}><Text style={s.link}>{goal}</Text></TouchableOpacity>)}</View><Text style={type.body}>Practice days in a rolling week</Text><View style={s.wrap}>{[2,3,5,7].map(weeklyDays=><TouchableOpacity key={weeklyDays} onPress={()=>void change({weeklyDays})} style={[s.tab,own?.weeklyDays===weeklyDays&&s.selected]}><Text style={s.link}>{weeklyDays} days</Text></TouchableOpacity>)}</View><Text style={type.body}>Your preferred moment</Text><View style={s.wrap}>{["Morning","Afternoon","Evening"].map(preferredTime=><TouchableOpacity key={preferredTime} onPress={()=>void change({preferredTime})} style={[s.tab,own?.preferredTime===preferredTime&&s.selected]}><Text style={s.link}>{preferredTime}</Text></TouchableOpacity>)}</View><Text style={type.caption}>Saved on this device. No notifications are scheduled. Session totals sync with your private Progress page; morning ratings stay private on your phone.</Text><TouchableOpacity onPress={()=>setSettings(false)} style={s.button}><Text style={s.buttonText}>DONE</Text></TouchableOpacity></ScrollView></View></Modal>
+app/spiritual/mediation/[id].tsx:150:    return <ScrollView style={styles.screen} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: insets.top + layout.pageTop, paddingBottom: insets.bottom + 32 }}>
+app/spiritual/practice.tsx:19: return <ScrollView style={{flex:1,backgroundColor:colors.background}} contentContainerStyle={{paddingTop:insets.top + layout.pageTop,paddingBottom:insets.bottom+layout.pageBottom}}><BodyPageHeading title={p.title} trail={`BALANCE / ${p.kind}`} subtitle="Text-guided · quiet by design"/><View style={{padding:22,gap:20}}><View style={{...surface.card,alignItems:"center",gap:20,paddingVertical:30}}><Text style={type.eyebrow}>{seconds>=duration?"A MOMENT FOR YOURSELF":running?"PRACTICE IN PROGRESS":"AT YOUR OWN PACE"}</Text><View style={{height:225,justifyContent:"center",alignItems:"center"}}><View style={{width:p.kind==="Breathe"?circle:210,height:p.kind==="Breathe"?circle:210,borderRadius:130,backgroundColor:colors.goldSoft,borderColor:colors.gold,borderWidth:1,justifyContent:"center",alignItems:"center"}}><Text style={{...type.page,fontSize:44,fontVariant:["tabular-nums"]}}>{Math.floor(remaining/60)}:{String(remaining%60).padStart(2,"0")}</Text><Text style={type.caption}>{p.kind==="Breathe"&&running?phase:seconds>=duration?"Complete":running?"Make room for stillness":"Ready when you are"}</Text></View></View><Text style={[type.body,{textAlign:"center",minHeight:100}]}>{p.steps[step]}</Text><Text style={[type.caption,{textAlign:"center"}]}>Breathe comfortably. There is no need to hold or force your breath. You may pause or stop at any time.</Text></View>
+app/spiritual/sleep.tsx:21: return <ScrollView style={{flex:1,backgroundColor:colors.background}} contentContainerStyle={{paddingTop:insets.top + layout.pageTop,paddingBottom:insets.bottom+layout.pageBottom}}><BodyPageHeading title="Your sleep journal" trail="BALANCE / SLEEP" subtitle="Notice your rest. Understand your rhythm."/><View style={{padding:22,gap:17}}>
+app/spiritual/wake.tsx:120:          paddingBottom: insets.bottom + 36,
+components/ActivityLogModal.tsx:40:    <View style={[styles.overlay, { paddingTop: insets.top + 20 }]}><View style={[styles.sheet, { paddingBottom: insets.bottom + 20 }]}>
+components/AddTrackerModal.tsx:23:    <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={styles.keyboard}><View style={[styles.overlay, { paddingTop: insets.top + 20 }]}><View style={[styles.sheet, { paddingBottom: insets.bottom + 20 }]}>
+components/AppFrame.tsx:14:import GlobalBottomNavigation from '@/components/GlobalBottomNavigation';
+components/AppFrame.tsx:91:      {showBottomNavigation&&<GlobalBottomNavigation/>}
+components/ChatModal.tsx:138:                paddingBottom: insets.bottom,
+components/discovery/DiscoveryProvider.tsx:277:              paddingBottom: insets.bottom + 24,
+components/GlobalBottomNavigation.tsx:16:export default function GlobalBottomNavigation() {
+components/mentor/MentorCompanion.tsx:44:  <Modal visible={!!panel} transparent animationType="slide" onRequestClose={()=>{if(!saving)setPanel(null)}}><KeyboardAvoidingView behavior={Platform.OS==='ios'?'padding':undefined} style={s.backdrop}><View style={s.sheet}><ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{padding:22,paddingBottom:insets.bottom+26,gap:16}}><View style={s.row}><Text style={type.section}>{panel==='week'?'Your recorded week':'What Guide knows'}</Text><TouchableOpacity accessibilityLabel="Close" accessibilityRole="button" disabled={saving} onPress={()=>setPanel(null)} style={s.close}><Ionicons name="close" color={colors.text} size={24}/></TouchableOpacity></View>
+components/progress/JourneyDashboard.tsx:43:  <Modal visible={modal} transparent animationType="slide" onRequestClose={()=>setModal(false)}><View style={s.backdrop}><ScrollView keyboardShouldPersistTaps="handled" style={[s.sheet,{paddingBottom:insets.bottom+25}]} contentContainerStyle={{padding:22,gap:14}}><View style={s.between}><Text style={s.title}>Your daily check-in</Text><TouchableOpacity onPress={()=>setModal(false)} style={{padding:10}}><Ionicons name="close" color={colors.text} size={24}/></TouchableOpacity></View><Text style={s.copy}>How are you today? Pick what feels true right now.</Text>{fields.map(item=><View key={item.key} style={{marginTop:13}}><Text style={s.title}>{item.title}</Text><View style={{flexDirection:"row",gap:9,marginTop:12}}>{[1,2,3,4,5].map(value=><TouchableOpacity key={value} accessibilityRole="radio" accessibilityState={{checked:values[item.key]===value}} accessibilityLabel={`${item.title} ${value} of 5`} onPress={()=>setValues(previous=>({...previous,[item.key]:value}))} style={{flex:1,paddingVertical:16,alignItems:"center",borderRadius:12,backgroundColor:values[item.key]===value?colors.gold:colors.surfaceRaised}}><Text style={{fontSize:17,fontWeight:"700",color:values[item.key]===value?"#17120B":"white"}}>{value}</Text></TouchableOpacity>)}</View><View style={s.between}><Text style={s.small}>{item.low}</Text><Text style={s.small}>{item.high}</Text></View></View>)}<Text style={s.small}>Stored privately on this phone. Your check-in ratings are never included in shared moments.</Text><TouchableOpacity disabled={saving||Object.values(values).some(value=>value===null)} onPress={save} style={[s.button,{opacity:saving||Object.values(values).some(value=>value===null)?0.45:1}]}><Text style={s.buttonText}>{saving?"SAVING…":"SAVE TODAY'S CHECK-IN"}</Text></TouchableOpacity></ScrollView></View></Modal>
+components/progress/ProgressDashboard.tsx:108:    <Modal visible={!!info} transparent animationType="slide" onRequestClose={() => setDetail(null)}><View style={[styles.modalBackdrop, { paddingTop: insets.top + 24 }]}><View style={[styles.sheet, { paddingBottom: insets.bottom + 20 }]}>
+components/SubscriptionScreen.tsx:334:            <ScrollView style={{width:"100%"}} contentContainerStyle={[styles.overlay,{paddingTop:insets.top+76,paddingBottom:insets.bottom+24}]} showsVerticalScrollIndicator={false}>
+components/ui/CalendarModal.tsx:106:      <BlurView intensity={20} style={[styles.overlay,{paddingTop:insets.top+12,paddingBottom:insets.bottom+12}]}>
+components/ui/PDFViewer.tsx:44:      <View style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
+components/ui/PDFViewer.tsx:68:    <View style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
+components/wake/WakePlayer.tsx:95:        paddingBottom: insets.bottom + 30,
+=== HOME ===
+import { useContentRefresh } from "@/hooks/useContentRefresh";
+import { colors, layout, navyOverlay, type } from "@/theme/architect";
+import { pillars as pillarIdentity } from "@/lib/pillar-navigation";
+import {useReducedMotion} from "@/hooks/useReducedMotion";
+import { scheduleTodaysPowerThought } from "@/lib/daily-thought-notification";
+import { playCompletionFeedback } from "@/lib/completion-feedback";
+import { usePowerThoughtStore } from "@/store/thought-store";
+import Ionicons from '@/components/ui/BrandIcon';
+import { ImageBackground } from "expo-image";
+import { LinearGradient } from "expo-linear-gradient";
+import { router, useFocusEffect, type Href } from "expo-router";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Animated, AppState, Easing, FlatList, ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useFixedRouteHeader } from "@/lib/navigation-frame-context";
+import { countPendingByPillar, usePillarUpdates } from "@/store/pillar-updates-store";
+import { useAuthStore } from "@/store/auth-store";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import DailyWorkoutAccess from "@/components/DailyWorkoutAccess";
+
+const PILLAR_INSET = 20;
+const PILLAR_GAP = 12;
+const PILLAR_PEEK = 32;
+const GOLD = "#D7B877";
+const ATMOSPHERE_ENDPOINT = "https://niakfwerfqmrmhuypkpd.supabase.co/rest/v1/atmosphere_images?select=*&published_at=lte.&order=published_at.desc&limit=1";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_WxFupUF8wM6SuEcTXYuqHw_dRoSpLs8";
+const DAILY_MESSAGES = [
+["Move with","intention.","Strength. Clarity. Balance. Purpose."],
+["Become who","you envision.","Your future begins with today's choices."],
+["Build a life","worth living.","Choose direction over distraction."],
+["Find strength","in stillness.","A clear mind changes everything."],
+["Progress is","a practice.","Show up every day with purpose."],
+["Own your","direction.","Every step shapes who you become."],
+["Live with","purpose.","Small actions. Extraordinary change."]
+] as const;
+const DAILY_HERO_IMAGES = [
+  require("@/assets/images/purpose-background.png"),
+  require("@/assets/images/Body_2.png"),
+  require("@/assets/images/purpose-background.png"),
+  require("@/assets/images/mental-home-bg.jpeg"),
+  require("@/assets/images/Body_2.png"),
+  require("@/assets/images/spiritual-ritual.png"),
+  require("@/assets/images/purpose-background.png"),
+];
+const pillars: { name: string; subtitle: string; route: Href; image: number; icon: string; index: string }[] = [
+  { name: "Body", subtitle: "Strength & movement", route: "/body", image: require("@/assets/images/Body_2.png"), icon: pillarIdentity.body.icon, index: "01" },
+  { name: "Mind", subtitle: "Clarity & focus", route: "/mental", image: require("@/assets/images/mental-home-bg.jpeg"), icon: pillarIdentity.mind.icon, index: "02" },
+  { name: "Balance", subtitle: "Recovery & presence", route: "/spiritual", image: require("@/assets/images/spiritual-ritual.png"), icon: pillarIdentity.balance.icon, index: "03" },
+  { name: "Purpose", subtitle: "Direction & intention", route: "/purpose", image: require("@/assets/images/purpose-background.png"), icon: pillarIdentity.purpose.icon, index: "04" },
+];
+
+export default function HomeScreen() {
+  // AppFrame already owns the top safe area when the fixed route is visible.
+  // Counting it again here produced the large empty band above the brand.
+  const hasFixedHeader=useFixedRouteHeader();
+  const {width,fontScale}=useWindowDimensions();
+  const [pillarViewportWidth,setPillarViewportWidth]=useState(width);
+  // Measure the rail itself: Home padding must not hide the next card.
+  const pillarCardWidth=Math.max(1,Math.min(pillarViewportWidth-PILLAR_INSET-PILLAR_GAP-PILLAR_PEEK,360));
+  // Panoramic editorial cards: keep the entire pillar identity visible without
+  // making visitors scroll through a tall portrait card.
+  // Additional height preserves readability at larger accessibility text sizes.
+  const pillarCardHeight=Math.max(194,Math.round(pillarCardWidth*0.58))+Math.max(0,Math.ceil((fontScale-1)*88));
+  const pillarStep=pillarCardWidth+PILLAR_GAP;
+  const pillarList=useRef<FlatList<(typeof pillars)[number]>>(null);
+  const pillarScroll=useRef(new Animated.Value(0)).current;
+  const activePillarRef=useRef(0);
+  const [activePillar,setActivePillar]=useState(0);
+  const updateActivePillar=useCallback((event:NativeSyntheticEvent<NativeScrollEvent>)=>{
+    const next=Math.max(0,Math.min(pillars.length-1,Math.round(event.nativeEvent.contentOffset.x/pillarStep)));
+    if(next!==activePillarRef.current){activePillarRef.current=next;setActivePillar(next);}
+  },[pillarStep]);
+  useEffect(()=>{
+    // Keep the selected pillar aligned after a window/container resize.
+    const frame=requestAnimationFrame(()=>{
+      const offset=activePillarRef.current*pillarStep;
+      pillarList.current?.scrollToOffset({offset,animated:false});
+      pillarScroll.setValue(offset);
+    });
+    return()=>cancelAnimationFrame(frame);
+  },[pillarStep,pillarViewportWidth,pillarScroll]);
+  const powerThoughts = usePowerThoughtStore(state => state.powerThoughts);
+  const fetchPowerThoughts = usePowerThoughtStore(state => state.fetchPowerThoughts);
+  const markRead = usePowerThoughtStore(state => state.markPowerThoughtAsRead);
+  const account=useAuthStore(state=>state.user?.id);
+  const [pendingNotes,setPendingNotes]=useState(0);
+  useFocusEffect(useCallback(()=>{let active=true;if(!account){setPendingNotes(0);return()=>{active=false}}AsyncStorage.getItem(`treksor.quick-notes.v1.${account}`).then(raw=>{if(!active)return;const notes=JSON.parse(raw||"[]");setPendingNotes(Array.isArray(notes)?notes.filter((note:any)=>note?.kind==="task"&&!note.done).length:0)}).catch(()=>{if(active)setPendingNotes(0)});return()=>{active=false}},[account]));
+  const updateOwner = usePillarUpdates(state => state.owner);
+  const updateItems = usePillarUpdates(state => state.items);
+  const seenUpdates = usePillarUpdates(state => state.seen);
+  const pendingByPillar = countPendingByPillar(updateItems, seenUpdates);
+  const refreshThoughts=useCallback(()=>fetchPowerThoughts(account),[fetchPowerThoughts,account]);
+  useContentRefresh(refreshThoughts);
+
+  const [now,setNow]=useState(()=>new Date());
+  const [atmosphereUrl,setAtmosphereUrl]=useState<string | null>(null);
+  const [atmosphereMessage,setAtmosphereMessage]=useState<readonly [string,string,string] | null>(null);
+  const refreshAtmosphere=useCallback(async()=>{
+    const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),8000);
+    try{const response=await fetch(ATMOSPHERE_ENDPOINT.replace("published_at=lte.","published_at=lte."+encodeURIComponent(new Date().toISOString())),{headers:{apikey:SUPABASE_PUBLISHABLE_KEY},signal:controller.signal});if(!response.ok)return;const rows=await response.json();const url=rows?.[0]?.public_url;if(typeof url==="string"&&url.startsWith("https://")){setAtmosphereUrl(url);const row=rows[0];const heading=typeof row.headline==="string"?row.headline.trim():typeof row.title==="string"?row.title.trim():"";const subtitle=typeof row.subtitle==="string"?row.subtitle.trim():typeof row.caption==="string"?row.caption.trim():"";const lines=heading.split(/\n|\|/).map((part:string)=>part.trim()).filter(Boolean);setAtmosphereMessage(lines.length>=2?[lines[0],lines.slice(1).join(" "),subtitle]:null)}}catch{}finally{clearTimeout(timeout)}
+  },[]);
+  useContentRefresh(refreshAtmosphere);
+  const reveal=useRef(new Animated.Value(0)).current;
+  const reducedMotion=useReducedMotion();
+  const showPillar=(index:number)=>{
+    pillarList.current?.scrollToOffset({offset:index*pillarStep,animated:!reducedMotion});
+  };
+
+  const pulse = useRef(new Animated.Value(0)).current;
+  const halo = useRef(new Animated.Value(0)).current;
+
+  useFocusEffect(useCallback(() => {
+    let animation: Animated.CompositeAnimation | undefined;
+
+    const stop = () => {
+      animation?.stop();
+      pulse.setValue(0);
+      halo.setValue(0);
+    };
+
+    const startPulse = () => {
+      stop();
+      if (reducedMotion) return;
+
+      animation = Animated.loop(
+        Animated.parallel([
+          Animated.sequence([
+            Animated.timing(pulse, {
+              toValue: 1,
+              duration: 1200,
+              easing: Easing.inOut(Easing.sin),
+              useNativeDriver: true,
+              isInteraction: false
+            }),
+            Animated.timing(pulse, {
+              toValue: 0,
+              duration: 1200,
+              easing: Easing.inOut(Easing.sin),
+              useNativeDriver: true,
+              isInteraction: false
+            })
+          ]),
+          Animated.timing(halo, {
+            toValue: 1,
+            duration: 2400,
+            easing: Easing.out(Easing.cubic),
+            useNativeDriver: true,
+            isInteraction: false
+          })
+        ])
+      );
+
+      animation.start();
+    };
+
+    if (AppState.currentState === "active") startPulse();
+
+    const subscription = AppState.addEventListener(
+      "change", state => {
+        if (state === "active") startPulse();
+        else stop();
+      }
+    );
+
+    return () => {
+      subscription.remove();
+      stop();
+    };
+  }, [pulse, halo, reducedMotion]));
+
+  useEffect(()=>{Animated.timing(reveal,{toValue:1,duration:reducedMotion?0:480,easing:Easing.out(Easing.cubic),useNativeDriver:true}).start()},[reveal,reducedMotion]);
+  useEffect(()=>{const refresh=()=>setNow(new Date());const timer=setInterval(refresh,15000);const sub=AppState.addEventListener("change",v=>{if(v==="active")refresh()});return()=>{clearInterval(timer);sub.remove()}},[]);
+  const hour = now.getHours();
+  const dailyIndex=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000)%DAILY_MESSAGES.length;
+  const dailyMessage=atmosphereUrl&&atmosphereMessage?atmosphereMessage:DAILY_MESSAGES[dailyIndex];
+  const greeting = hour >= 5 && hour < 12 ? "Good morning" : hour >= 12 && hour < 17 ? "Good afternoon" : hour >= 17 && hour < 21 ? "Good evening" : "Good night";
+  const todayThought = powerThoughts?.find(item => item.isToday) || powerThoughts?.[0];
+  const isCurrentThought = !!todayThought?.isToday;
+  useEffect(() => { if (todayThought?.isToday && todayThought.thought) void scheduleTodaysPowerThought(todayThought.thought, todayThought._id).catch(console.warn); }, [todayThought?._id, todayThought?.isToday, todayThought?.thought]);
+  const completeThought = async () => { if (!todayThought || todayThought.isRead) return; const saved=await markRead(todayThought._id,account);if(saved){await usePillarUpdates.getState().markContentSeen("thought",todayThought._id).catch(()=>{});void playCompletionFeedback()} };
+  const thought = todayThought?.thought || "Your daily perspective will appear here when published.";
+
+  return (
+    <SafeAreaView style={styles.screen} edges={hasFixedHeader ? [] : ["top"]}>
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <Animated.View style={[styles.hero,{opacity:reveal,transform:[{translateY:reveal.interpolate({inputRange:[0,1],outputRange:[12,0]})}]}]}>
+          <ImageBackground source={atmosphereUrl ? {uri:atmosphereUrl} : DAILY_HERO_IMAGES[dailyIndex]} onError={() => { if (atmosphereUrl) {setAtmosphereUrl(null);setAtmosphereMessage(null)} }} contentFit="cover" contentPosition={{left:"50%",top:"58%"}} cachePolicy="memory-disk" transition={350} style={StyleSheet.absoluteFill} />
+          <LinearGradient colors={[navyOverlay(0.96), navyOverlay(0.70), navyOverlay(0.50), colors.background]} locations={[0, 0.22, 0.57, 1]} style={StyleSheet.absoluteFill} />
+          <View pointerEvents="none" style={styles.greetingWrap}>
+            <View style={styles.greetingIndicator}>
+              <Animated.View style={[styles.greetingHalo,!reducedMotion&&{opacity:halo.interpolate({inputRange:[0,0.65,1],outputRange:[0.65,0.18,0]}),transform:[{scale:halo.interpolate({inputRange:[0,1],outputRange:[1,2.5]})}]}]} />
+              <Animated.View style={[styles.greetingPulse,!reducedMotion&&{opacity:pulse.interpolate({inputRange:[0,1],outputRange:[0.9,1]}),transform:[{scale:pulse.interpolate({inputRange:[0,1],outputRange:[1,1.3]})}]}]} />
+            </View>
+            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} style={styles.heroGreeting}>{greeting}</Text>
+          </View>
+          <View style={styles.heroContent}>
+            <Text style={styles.eyebrow}>YOUR DAILY DIRECTION</Text>
+            <Text style={styles.heroTitle}>{dailyMessage[0]}{"\n"}<Text style={styles.name}>{dailyMessage[1]}</Text></Text>
+            <Text style={styles.heroSub}>{dailyMessage[2]}</Text>
+          </View>
+        </Animated.View>
+        <View style={{marginBottom:10}}><DailyWorkoutAccess variant="compact" /></View>
+        <View style={styles.sectionHeader}>
+          <View>
+            <Text style={styles.sectionEyebrow}>THE TREKSOR METHOD</Text>
+            <Text style={styles.sectionTitle}>Four pillars. One direction.</Text>
+            <Text style={styles.sectionHint}>Choose a pillar to explore <Ionicons name="arrow-forward" size={12} color="#C6AE84"/></Text>
+          </View>
+        </View>
+
+        <Animated.View style={{opacity:reveal,transform:[{translateY:reveal.interpolate({inputRange:[0,1],outputRange:[18,0]})}]}}>
+          <Animated.FlatList
+            ref={pillarList}
+            horizontal
+            data={pillars}
+            keyExtractor={pillar=>pillar.name}
+            showsHorizontalScrollIndicator={false}
+            style={[styles.pillarViewport,{height:pillarCardHeight}]}
+            onLayout={event=>setPillarViewportWidth(event.nativeEvent.layout.width)}
+            snapToInterval={pillarStep}
+            snapToAlignment="start"
+            decelerationRate="fast"
+            disableIntervalMomentum
+            directionalLockEnabled
+            bounces={false}
+            overScrollMode="never"
+            initialNumToRender={pillars.length}
+            removeClippedSubviews={false}
+            scrollEventThrottle={16}
+            contentContainerStyle={[styles.pillarRail,{paddingRight:Math.max(PILLAR_INSET,pillarViewportWidth-PILLAR_INSET-pillarCardWidth)}]}
+            ItemSeparatorComponent={()=><View style={{width:PILLAR_GAP}}/>}
+            onScroll={Animated.event([{nativeEvent:{contentOffset:{x:pillarScroll}}}],{useNativeDriver:true,listener:updateActivePillar})}
+            onMomentumScrollEnd={updateActivePillar}
+            renderItem={({item:pillar,index})=>(
+              <Animated.View style={{width:pillarCardWidth,...(!reducedMotion&&{
+                opacity:pillarScroll.interpolate({inputRange:[(index-1)*pillarStep,index*pillarStep,(index+1)*pillarStep],outputRange:[0.84,1,0.84],extrapolate:"clamp"}),
+                transform:[{scale:pillarScroll.interpolate({inputRange:[(index-1)*pillarStep,index*pillarStep,(index+1)*pillarStep],outputRange:[0.97,1,0.97],extrapolate:"clamp"})}],
+              })}}>
+              <TouchableOpacity activeOpacity={0.88} style={[styles.pillarSlide,{minHeight:pillarCardHeight}]} onPress={()=>router.push(pillar.route)} onFocus={()=>showPillar(index)} accessibilityRole="button" accessibilityLabel={`${pillar.name}, ${index+1} of ${pillars.length}: ${pillar.subtitle}`} accessibilityHint={`Open ${pillar.name}`}>
+                <ImageBackground source={pillar.image} contentFit="cover" contentPosition={pillar.name==="Mind"?{left:"50%",top:"18%"}:"center"} style={StyleSheet.absoluteFill} transition={reducedMotion?0:180} cachePolicy="memory-disk"/>
+                <LinearGradient colors={[navyOverlay(0.04),navyOverlay(0.32),navyOverlay(0.98)]} locations={[0,0.32,1]} style={StyleSheet.absoluteFill}/>
+                <View style={styles.slideTop}>
+                  <View style={styles.slideMeta}><Text style={styles.slideNumber}>{pillar.index} / 04</Text>{updateOwner===account&&pendingByPillar[pillar.name as keyof typeof pendingByPillar]>0&&<View style={styles.newTag}><Text style={styles.newTagText}>NEW</Text></View>}</View>
+                  <View style={styles.pillarIcon}>{pillar.name==="Mind"?<Ionicons name="brain" color={colors.text} size={20}/>:<Ionicons name={pillar.icon as keyof typeof Ionicons.glyphMap} color={colors.text} size={20}/>}</View>
+                </View>
+                <View style={styles.slideBottom}>
+                  <Text style={styles.slideTitle}>{pillar.name}</Text>
+                  <Text style={styles.slideCaption}>{pillar.subtitle}</Text>
+                  <View style={styles.slideAction}><Text style={styles.slideActionText}>ENTER {pillar.name.toUpperCase()}</Text><Ionicons name="arrow-forward" size={15} color={GOLD}/></View>
+                </View>
+              </TouchableOpacity>
+              </Animated.View>
+            )}
+          />
+          <View style={styles.pillarDots}>{pillars.map((pillar,index)=>
+            <TouchableOpacity key={pillar.name} style={styles.pillarDotButton} activeOpacity={0.8} onPress={()=>showPillar(index)} accessibilityRole="button" accessibilityLabel={`Show ${pillar.name}, pillar ${index+1} of ${pillars.length}`} accessibilityState={{selected:index===activePillar}}>
+              <Animated.View style={[styles.pillarDot,reducedMotion?{opacity:index===activePillar?1:0.3,transform:[{scaleX:index===activePillar?1.3:0.35}]}:{
+                opacity:pillarScroll.interpolate({inputRange:[(index-1)*pillarStep,index*pillarStep,(index+1)*pillarStep],outputRange:[0.3,1,0.3],extrapolate:"clamp"}),
+                transform:[{scaleX:pillarScroll.interpolate({inputRange:[(index-1)*pillarStep,index*pillarStep,(index+1)*pillarStep],outputRange:[0.35,1.3,0.35],extrapolate:"clamp"})}],
+              }]}/>
+            </TouchableOpacity>
+          )}</View>
+          <Text style={styles.swipeHint}>Swipe to explore · Tap a card to enter</Text>
+        </Animated.View>
+
+        <View style={styles.quickActionRow}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open Quick Notes" onPress={()=>router.push("/notes" as Href)} activeOpacity={0.82} style={styles.quickAction}>
+            <View style={styles.quickActionIcon}><Ionicons name="create-outline" size={21} color={colors.gold}/></View><View style={{flex:1}}><Text style={styles.quickActionTitle}>Quick Notes</Text><Text style={styles.quickActionHint}>{pendingNotes?`${pendingNotes} open ${pendingNotes===1?"task":"tasks"}`:"Capture a task or idea"}</Text></View><Ionicons name="arrow-forward" size={16} color={colors.gold}/>
+          </TouchableOpacity>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open Guide" onPress={()=>router.push("/(tabs)/chat" as Href)} activeOpacity={0.82} style={styles.quickAction}>
+            <View style={styles.quickActionIcon}><Ionicons name="sparkles-outline" size={21} color={colors.gold}/></View><View style={{flex:1}}><Text style={styles.quickActionTitle}>Guide</Text><Text style={styles.quickActionHint}>Continue your journey</Text></View><Ionicons name="arrow-forward" size={16} color={colors.gold}/>
+          </TouchableOpacity>
+        </View>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open daily practice in Progress" activeOpacity={0.82} onPress={()=>router.push("/(tabs)/tracking" as Href)} style={[styles.todayShortcut,styles.dailyShortcut]}>
+          <View style={styles.todayShortcutIcon}><Ionicons name="today-outline" size={22} color={colors.gold}/></View>
+          <View style={{flex:1}}><Text style={styles.todayShortcutTitle}>Today</Text><Text style={styles.todayShortcutHint}>Your activities and habits in Progress</Text></View>
+          <Ionicons name="arrow-forward" size={18} color={colors.gold}/>
+        </TouchableOpacity>
+        <View style={styles.thoughtSection}>
+          <View style={styles.thoughtHeading}><Ionicons name="sunny-outline" color={GOLD} size={19} /><Text style={styles.thoughtLabel}>TODAY ON TREKSOR</Text></View>
+          <View style={styles.thoughtCard}>
+            <Text style={{color:GOLD,fontSize:10,fontWeight:"800",letterSpacing:1.8,marginBottom:15}}>{isCurrentThought?"POWER THOUGHT · TODAY":"POWER THOUGHT · LATEST"}</Text>
+            <Text style={styles.thoughtText}>{thought}</Text>
+            <View style={styles.thoughtFooter}><TouchableOpacity onPress={() => router.push("/mental/thoughts")}><Text style={styles.thoughtLink}>EXPLORE THOUGHTS</Text></TouchableOpacity><TouchableOpacity disabled={!todayThought || !!todayThought.isRead} accessibilityRole="checkbox" accessibilityState={{checked:!!todayThought?.isRead}} onPress={completeThought} style={{flexDirection:"row",alignItems:"center",gap:8,backgroundColor:todayThought?.isRead?colors.goldSoft:colors.goldSoft,paddingHorizontal:13,paddingVertical:11,borderRadius:12}}><Ionicons name={todayThought?.isRead?"checkmark-circle":"checkmark-circle-outline"} size={19} color={todayThought?.isRead?colors.gold:GOLD}/><Text style={{color:todayThought?.isRead?"#BFE7F4":GOLD,fontWeight:"800",fontSize:12}}>{todayThought?.isRead?(isCurrentThought?"READ TODAY":"READ"):"MARK AS READ"}</Text></TouchableOpacity></View>
+          </View>
+        </View>
+        <Text style={styles.footer}>TREKSOR · BUILT WITH PURPOSE</Text>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.background },
+  content: { paddingHorizontal: 20, paddingTop: 0, paddingBottom: layout.pageBottom },
+  hero: { minHeight: 218, marginHorizontal: -20, marginTop: 0, marginBottom: 8, overflow: "hidden", backgroundColor: colors.surface },
+  heroContent: { flex: 1, paddingTop: 44, justifyContent: "flex-end", paddingHorizontal: 24, paddingBottom: 14 },
+  heroTitle: { ...type.page, color: colors.text, lineHeight: 36, includeFontPadding: false },
+  heroSub: { color: "#D0C8B9", fontSize: 12, lineHeight: 17, letterSpacing: 0.7, marginTop: 6 },
+  sectionCount: { color: GOLD, fontSize: 10, fontWeight: "700", letterSpacing: 1.5 },
+  greetingWrap:{position:"absolute",top:17,right:24,zIndex:2,maxWidth:"58%",alignSelf:"flex-end",flexDirection:"row",alignItems:"center",justifyContent:"flex-end",gap:7},
+  greetingIndicator:{width:22,height:22,alignItems:"center",justifyContent:"center",overflow:"visible"},
+  greetingHalo:{position:"absolute",width:9,height:9,borderRadius:5,backgroundColor:GOLD,opacity:0},
+  greetingPulse:{width:8,height:8,borderRadius:4,backgroundColor:GOLD},
+  heroGreeting:{...type.caption,color:GOLD,fontSize:15,fontWeight:"600",letterSpacing:0.35,textShadowColor:"rgba(0,0,0,0.35)",textShadowOffset:{width:0,height:1},textShadowRadius:3},
+  intro: { marginBottom: 34 },
+  eyebrow: { color: GOLD, fontSize: 10, fontWeight: "600", letterSpacing: 2.1, marginBottom: 4 },
+  greeting: { ...type.page, color: colors.text },
+  name: { color: GOLD },
+  subtitle: { color: "#A9A7A4", fontSize: 14, lineHeight: 21, marginTop: 12 },
+  sectionHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end", marginBottom: 8 },
+  sectionEyebrow: { color: "#C6AE84", fontSize: 10, letterSpacing: 2.1, fontWeight: "600", marginBottom: 5 },
+  sectionTitle: { ...type.section },
+  sectionHint:{color:"#AFA89C",fontSize:11,marginTop:5,letterSpacing:0.2},
+  fourBadge: { width: 37, height: 37, borderRadius: 19, borderWidth: 1, borderColor: "#514332", alignItems: "center", justifyContent: "center" },
+  fourBadgeText: { color: GOLD, fontSize: 12, fontWeight: "800" },
+  grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 13 },
+  pillarViewport:{marginHorizontal:-PILLAR_INSET},
+  pillarRail:{paddingLeft:PILLAR_INSET},
+  pillarSlide:{flex:1,borderRadius:18,overflow:"hidden",backgroundColor:colors.surface,borderWidth:1,borderColor:colors.border},
+  slideTop:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",paddingHorizontal:16,paddingTop:14},
+  slideNumber:{color:"rgba(245,244,241,0.70)",fontSize:10,fontWeight:"700",letterSpacing:1.5},
+  slideMeta:{flexDirection:"row",alignItems:"center",gap:8},newTag:{borderRadius:8,paddingHorizontal:7,paddingVertical:4,backgroundColor:colors.notification},newTagText:{color:"#FFFFFF",fontSize:8,fontWeight:"800",letterSpacing:.8},
+  pillarIcon:{width:36,height:36,borderRadius:12,alignItems:"center",justifyContent:"center",backgroundColor:navyOverlay(0.58),borderWidth:1,borderColor:colors.border},
+  slideBottom:{flex:1,justifyContent:"flex-end",paddingHorizontal:18,paddingBottom:14,paddingTop:12},
+  slideTitle:{color:colors.text,fontSize:26,lineHeight:32,fontWeight:"600",letterSpacing:-0.5},
+  slideCaption:{color:"#E5DED2",fontSize:12,lineHeight:17,marginTop:3},
+  slideAction:{marginTop:9,paddingTop:9,borderTopWidth:1,borderTopColor:colors.border,flexDirection:"row",alignItems:"center",justifyContent:"space-between"},
+  slideActionText:{color:GOLD,fontSize:10,fontWeight:"800",letterSpacing:1.7},
+  pillarDots:{height:44,flexDirection:"row",alignItems:"center",justifyContent:"center",marginTop:0,marginBottom:4},
+  pillarDotButton:{width:44,height:44,alignItems:"center",justifyContent:"center"},
+  pillarDot:{width:18,height:4,borderRadius:2,backgroundColor:GOLD},
+  swipeHint:{color:colors.muted,fontSize:11,textAlign:"center",marginTop:0},
+  tile: { width: "48.3%", minHeight: 230, borderRadius: 13, overflow: "hidden", backgroundColor: colors.surface },
+  tileTop: { flexDirection: "row", justifyContent: "flex-end", alignItems: "center", padding: 13 },
+  tileIcon: { height: 34, width: 34, borderRadius: 11, backgroundColor: colors.goldSoft, alignItems: "center", justifyContent: "center" },
+  tileIndex: { color: "#FFFFFF", fontSize: 10, fontWeight: "700", opacity: 0.85 },
+  tileBottom: { flex: 1, justifyContent: "flex-end", padding: 13 },
+  tileTitle: { color: "#F5F4F1", fontSize: 22, fontWeight: "600", letterSpacing: -0.2, lineHeight: 29, includeFontPadding: false, },
+  tileCaption: { color: "#E4DBCA", fontSize: 12, lineHeight: 17, marginTop: 6 },
+  tileFooter: { marginTop: 14, paddingTop: 10, borderTopWidth: 1, borderTopColor: colors.border, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  explore: { color: GOLD, fontSize: 9, fontWeight: "800", letterSpacing: 1.6 },
+  todayShortcut:{flexDirection:"row",alignItems:"center",gap:15,padding:18,marginTop:22,borderRadius:18,borderWidth:1,borderColor:colors.border,backgroundColor:colors.surface},
+  quickActionRow:{flexDirection:"row",gap:10,marginTop:12},quickAction:{flex:1,minWidth:0,minHeight:78,flexDirection:"row",alignItems:"center",gap:9,paddingHorizontal:11,paddingVertical:12,borderRadius:15,borderWidth:1,borderColor:colors.border,backgroundColor:colors.surface},quickActionIcon:{width:36,height:36,borderRadius:11,alignItems:"center",justifyContent:"center",backgroundColor:colors.goldSoft},quickActionTitle:{color:colors.text,fontSize:14,fontWeight:"700"},quickActionHint:{color:colors.muted,fontSize:10,lineHeight:14,marginTop:3},dailyShortcut:{marginTop:10,padding:13,minHeight:68},
+  todayShortcutIcon:{height:46,width:46,borderRadius:14,alignItems:"center",justifyContent:"center",backgroundColor:colors.goldSoft},
+  todayShortcutEyebrow:{color:colors.gold,fontSize:10,fontWeight:"700",letterSpacing:1.4},
+  todayShortcutTitle:{color:colors.text,fontSize:21,fontWeight:"600",marginTop:4},
+  todayShortcutHint:{color:colors.muted,fontSize:12,marginTop:3},
+  thoughtSection: { marginTop: 25 },
+  thoughtHeading: { flexDirection: "row", alignItems: "center", gap: 9, marginBottom: 14 },
+  thoughtLabel: { color: GOLD, fontSize: 10, fontWeight: "800", letterSpacing: 1.8 },
+  thoughtCard: { borderRadius: 19, backgroundColor: colors.surface, padding: 20 },
+  quoteMark: { color: GOLD, fontSize: 42, fontWeight: "700", height: 38 },
+  thoughtText: { color: "#F4EEE5", fontSize: 19, lineHeight: 29, fontWeight: "500", marginTop: 0 },
+  thoughtFooter: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 15, marginTop: 22, paddingTop: 16, borderTopWidth: 1, borderTopColor: colors.border },
+  thoughtLink: { color: GOLD, fontSize: 9, fontWeight: "800", letterSpacing: 1.6 },
+  footer: { color: "#A99D88", textAlign: "center", marginTop: 18, fontSize: 9, fontWeight: "700", letterSpacing: 2.2 },
+});
+=== HOME TEST ===
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),cp=require('node:child_process');
+const home='app/(tabs)/home/index.tsx',frame='components/AppFrame.tsx';
+const script=path.resolve('patches/integrate-home-hero-windows.cjs');
+const currentHome=fs.readFileSync(home,'utf8'),currentFrame=fs.readFileSync(frame,'utf8');
+const hero=currentHome.indexOf('        <Animated.View style={[styles.hero,');
+const brand=currentHome.indexOf('        <View style={styles.top}>');
+const greeting=currentHome.indexOf('          <View style={styles.heroGreetingWrap}>');
+const heroContent=currentHome.indexOf('          <View style={styles.heroContent}>');
+assert(hero>0&&brand>hero&&greeting>heroContent,'Brand and greeting must live INSIDE one hero, not in detached strips');
+assert(currentHome.includes('navyOverlay(0.96), navyOverlay(0.70), navyOverlay(0.50)'),'Hero background must be darkened');
+assert(currentHome.includes('height: 74, flexDirection: "row"'),'Brand row has stable height');
+assert(currentHome.includes('paddingTop: 15, paddingBottom: 15'),'Brand row padding is symmetrical');
+assert(currentHome.includes('width:44,height:44,borderRadius:22')&&currentHome.includes('height: 44, width: 44'),'Profile avatar and touch target aligned');
+assert(currentHome.includes('paddingTop: 0, paddingBottom: 28'),'No redundant Home top safe-area offset');
+assert(currentHome.includes('marginBottom:17'),'Greeting is in content, not floating over photography');
+assert(currentHome.includes('contentPosition={pillar.name==="Mind"?{left:"50%",top:"18%"}:"center"}'),'Do not break Mind image/crop behavior');
+assert(currentFrame.includes('!isHome && <TouchableOpacity'),'Do not show Home button on Home');
+function beforeVersion(){
+ let s=currentHome;
+ const start=s.indexOf('        <View style={styles.top}>',s.indexOf('        <Animated.View style={[styles.hero,'));
+ const end=s.indexOf('          <View style={styles.heroContent}>',start);
+ const block=s.slice(start,end).trimEnd();
+ assert(block.includes('style={styles.profile}'));
+ s=s.replace(block+'\n','');
+ s=s.replace('        <Animated.View style={[styles.hero,',block+'\n\n        <Animated.View style={[styles.hero,');
+ const greetingLine=s.split('\n').find(line=>line.includes('<View style={styles.heroGreetingWrap}>'));
+ s=s.replace(greetingLine+'\n','');
+ s=s.replace('          <View style={styles.heroContent}>',
+    greetingLine+'\n          <View style={styles.heroContent}>');
+ const reversals=[
+  ['navyOverlay(0.96), navyOverlay(0.70), navyOverlay(0.50), colors.background','navyOverlay(0.08), navyOverlay(0.45), colors.background'],
+  ['locations={[0, 0.22, 0.57, 1]}','locations={[0, 0.4, 1]}'],
+  ['content: { paddingHorizontal: 20, paddingTop: 0, paddingBottom: 28 }','content: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28 }'],
+  ['hero: { minHeight: 328, marginHorizontal: -20, marginTop: 0, marginBottom: 18, overflow: "hidden", backgroundColor: colors.surface }','hero: { minHeight: 276, marginHorizontal: -20, marginTop: 0, marginBottom: 26, overflow: "hidden", backgroundColor: colors.surface }'],
+  ['heroContent: { flex: 1, paddingTop: 16, justifyContent: "flex-end", paddingHorizontal: 24, paddingBottom: 30 }','heroContent: { flex: 1, paddingTop: 88, justifyContent: "flex-end", paddingHorizontal: 24, paddingBottom: 28 }'],
+  ['top: { height: 74, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 24, paddingTop: 15, paddingBottom: 15 }','top: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }'],
+  ['topRight:{alignItems:"center",justifyContent:"center"}','topRight:{flexDirection:"column",alignItems:"flex-end",gap:5}'],
+  ['heroGreetingWrap:{flexDirection:"row",alignItems:"center",alignSelf:"flex-start",gap:8,marginBottom:17}','heroGreetingWrap:{position:"absolute",top:14,right:20,zIndex:2,flexDirection:"row",alignItems:"center",gap:7,paddingHorizontal:12,paddingVertical:8,borderRadius:20,backgroundColor:colors.glass}'],
+  ['profileImage:{width:44,height:44,borderRadius:22}','profileImage:{width:40,height:40,borderRadius:20}'],
+  ['logo: { width: 40, height: 40, borderRadius: 11 }','logo: { width: 38, height: 38, borderRadius: 11 }'],
+  ['profile: { height: 44, width: 44, borderRadius: 22, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surfaceRaised, alignItems: "center", justifyContent: "center" }','profile: { height: 42, width: 42, borderRadius: 21, backgroundColor: colors.glass, alignItems: "center", justifyContent: "center" }']
+ ];
+ for(const [from,to] of reversals){assert(s.includes(from),'Fixture missing '+from);s=s.replace(from,to);}
+ return s;
+}
+const parent=fs.mkdtempSync(path.join(os.tmpdir(),'treksor-home-integration-')),root=path.join(parent,'TreksorApp');
+try{
+ fs.mkdirSync(root);cp.execFileSync('git',['init',root],{stdio:'ignore'});
+ fs.symlinkSync(path.resolve('node_modules'),path.join(root,'node_modules'),'dir');
+ for(const f of [home,frame]){const out=path.join(root,f);fs.mkdirSync(path.dirname(out),{recursive:true});fs.writeFileSync(out,fs.readFileSync(f));}
+ const olderHome=beforeVersion();
+ const olderFrame=currentFrame
+   .replace("  // The Home destination is redundant when the current screen is already Home.\n  const isHome=pathname==='/home'||pathname==='/(tabs)/home'||pathname==='/';\n",'')
+   .replace('            {!isHome && <TouchableOpacity','            <TouchableOpacity')
+   .replace('</TouchableOpacity>}\n            <TouchableOpacity accessibilityRole="button" accessibilityLabel={destination?', '</TouchableOpacity>\n            <TouchableOpacity accessibilityRole="button" accessibilityLabel={destination?');
+ assert(olderFrame!==currentFrame);
+ fs.writeFileSync(path.join(root,home),olderHome);
+ fs.writeFileSync(path.join(root,frame),olderFrame);
+ const run=(...args)=>cp.spawnSync(process.execPath,[script,...args],{cwd:root,encoding:'utf8'});
+ const pre=run('--check');assert.equal(pre.status,0,pre.stderr);assert.match(pre.stdout,/COMPATIBLE/);
+ assert.equal(fs.readFileSync(path.join(root,home),'utf8'),olderHome);
+ const applied=run();assert.equal(applied.status,0,applied.stderr);assert.match(applied.stdout,/HOME INTEGRADO APLICADO/);
+ assert.equal(fs.readFileSync(path.join(root,home),'utf8'),currentHome,'Home update must reconstruct the reviewed layout');
+ assert.equal(fs.readFileSync(path.join(root,frame),'utf8'),currentFrame,'Hide redundant Home button without changing other frame behavior');
+ const retry=run();assert.equal(retry.status,0,retry.stderr);assert.match(retry.stdout,/HOME INTEGRADO YA APLICADO/);
+ assert.equal(fs.readdirSync(parent).filter(f=>f.startsWith('Treksor-home-integrated-backup-')).length,1);
+ console.log('PASS: integrated Home brand/avatar, dark hero, anchored greeting, symmetric padding, safe local patch and rerun');
+}finally{fs.rmSync(parent,{recursive:true,force:true})}

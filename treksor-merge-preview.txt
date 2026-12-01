@@ -1,0 +1,291 @@
+merged
+  result 100644 3cd39482458b67db7c7dfcb7da17b83c60f1de9e app/(auth)/login.tsx
+  our    100644 d93abd19d3718e7757f5d2ecb00997c3699a33c0 app/(auth)/login.tsx
+@@ -186,7 +186,7 @@
+           <Animated.View
+             style={[
+               styles.content,
+-              {paddingTop:insets.top+12,paddingBottom:insets.bottom+24},
++              {paddingTop: insets.top,paddingBottom:insets.bottom+24},
+               {
+                 opacity: fadeAnim,
+                 transform: [{ translateY: slideAnim }],
+merged
+  result 100644 1a285ab1ebe7c16411b3d6e96b5beb9420d196bf app/(auth)/register.tsx
+  our    100644 f2c7b4459fd7ae2c909a3608d8cd847c8b56ff44 app/(auth)/register.tsx
+@@ -259,7 +259,7 @@
+           <Animated.View
+             style={[
+               styles.content,
+-              {paddingTop:insets.top+12,paddingBottom:insets.bottom+24},
++              {paddingTop: insets.top,paddingBottom:insets.bottom+24},
+               {
+                 opacity: fadeAnim,
+                 transform: [{ translateY: slideAnim }],
+merged
+  result 100644 c3ba85997d1d05352416cbdaa1a67fa20734c787 app/(auth)/request-reset-password.tsx
+  our    100644 6ff821bbf3e92a552718a8570253ad7251a9b8ed app/(auth)/request-reset-password.tsx
+@@ -82,7 +82,7 @@
+         <Animated.View
+           style={[
+             styles.content,
+-              {paddingTop:insets.top+12,paddingBottom:insets.bottom+24},
++              {paddingTop: insets.top,paddingBottom:insets.bottom+24},
+             {
+               opacity: fadeAnim,
+               transform: [{ translateY: slideAnim }],
+merged
+  result 100644 d7cac50ef729715e4a81c08951a434e4678d578d app/(auth)/reset-password.tsx
+  our    100644 2392f7615da6bb354f2276761c78e6d86ef4713a app/(auth)/reset-password.tsx
+@@ -105,7 +105,7 @@
+         <Animated.View
+           style={[
+             styles.content,
+-              {paddingTop:insets.top+12,paddingBottom:insets.bottom+24},
++              {paddingTop: insets.top,paddingBottom:insets.bottom+24},
+             {
+               opacity: fadeAnim,
+               transform: [{ translateY: slideAnim }],
+merged
+  result 100644 7e50845efd33796bf199e20887a0fb5e36d8bcec app/(auth)/verify-otp.tsx
+  our    100644 d1e3cdfa753a2a109845a8901a8e222e73314dbe app/(auth)/verify-otp.tsx
+@@ -143,7 +143,7 @@
+         <Animated.View
+           style={[
+             styles.content,
+-              {paddingTop:insets.top+12,paddingBottom:insets.bottom+24},
++              {paddingTop: insets.top,paddingBottom:insets.bottom+24},
+             {
+               opacity: fadeAnim,
+               transform: [{ translateY: slideAnim }],
+changed in both
+  base   100644 73e4158e1f827c0113090b4dd63a231d17dd8130 app/(tabs)/_layout.tsx
+  our    100644 5af595e428ec22bc6d8fb67d3b1feaf24ddc1062 app/(tabs)/_layout.tsx
+  their  100644 9883e54d4624569c9a0d0b837d5daccefcaf9a96 app/(tabs)/_layout.tsx
+@@ -62,6 +62,10 @@
+           }}
+         />
+ 
++<<<<<<< .our
++=======
++
++>>>>>>> .their
+         <Tabs.Screen
+           name="chat"
+           options={{
+changed in both
+  base   100644 fb29c9c019b6eecc69905664e564b4de6db86dd4 app/(tabs)/chat/index.tsx
+  our    100644 994bec4685248145ecdabd9c4f14db5c08299db1 app/(tabs)/chat/index.tsx
+  their  100644 92e812a32fb2c05de64b2753a3dcafb9efffa42f app/(tabs)/chat/index.tsx
+@@ -1,4 +1,5 @@
+ import {useFocusEffect,useLocalSearchParams} from "expo-router";
++import BodyPageHeading from "@/components/BodyPageHeading";
+ import MentorCompanion from "@/components/mentor/MentorCompanion";
+ import {guideKeyboardInset} from "@/lib/guide-keyboard";
+ import type {MentorMode} from "@/supabase/functions/_shared/mentor";
+@@ -151,6 +152,7 @@
+   return (
+     <View ref={rootRef} onLayout={measureViewport} style={[styles.container, {paddingBottom:keyboardInset}]}>
+       <StatusBar style="light" />
++      <BodyPageHeading title="Guide" trail="GUIDE" goldTitle style={{paddingHorizontal:20,marginBottom:4}}/>
+       <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+         <ImageBackground source={campfireAvailable ? { uri: CAMPFIRE_URL } : require("@/assets/images/mental-home-bg.jpeg")} onError={() => setCampfireAvailable(false)} contentFit="cover" style={StyleSheet.absoluteFill} />
+         <LinearGradient colors={[navyOverlay(0.93),navyOverlay(0.82),navyOverlay(0.95)]} style={StyleSheet.absoluteFill} />
+@@ -240,7 +242,7 @@
+   premiumHeaderCenter: { flexDirection: "row", alignItems: "center", gap: 8 },
+   premiumHeaderTitle: { ...type.page },
+   beta: { color: "#161008", fontSize: 10, fontWeight: "800", backgroundColor: "#D7B877", paddingHorizontal: 9, paddingVertical: 4, borderRadius: 9 },
+-  welcomeAI: { backgroundColor: navyOverlay(0.72), marginHorizontal: 20, marginTop: 24, padding: 22, borderRadius: 18, borderWidth: 1, borderColor: colors.border },
++  welcomeAI: { backgroundColor: navyOverlay(0.72), marginHorizontal: 20, marginTop:8, padding: 22, borderRadius: 18, borderWidth: 1, borderColor: colors.border },
+   welcomeEyebrow: { color: "#D7B877", fontSize: 10, fontWeight: "700", letterSpacing: 2.4, marginBottom: 12 },
+   welcomeTitle: { ...type.section, marginBottom: 12 },
+   welcomeNote: { color: "#A9A397", fontSize: 11, lineHeight: 16, marginTop: 18 },
+changed in both
+  base   100644 5df31f3816b3cbcdd733cf23c6b3b03dd566e1c7 app/(tabs)/community/index.tsx
+  our    100644 ccbd6dc7252bde3798bb8c6100f1335e1852abc7 app/(tabs)/community/index.tsx
+  their  100644 2200b67a8c72568ae2417bae95300b3d3154b19f app/(tabs)/community/index.tsx
+@@ -25,8 +25,13 @@
+  async function locate(){const id=++request.current;setLocating(true);setError('');try{const permission=await Location.requestForegroundPermissionsAsync();if(permission.status!=='granted')throw Error('Location access is off. You can enter any city instead.');const position=await within(Location.getCurrentPositionAsync({accuracy:Location.Accuracy.Balanced}),12000);const places=await within(Location.reverseGeocodeAsync(position.coords),10000);const place=places[0];const name=place?.city||place?.subregion;if(!name)throw Error('We could not identify your city. Please type it below.');if(mounted.current&&id===request.current){const value=cleanPlace([name,place.country].filter(Boolean).join(', '));setCity(value);setSelected(value);setRetry(n=>n+1)}}catch(e){if(mounted.current&&id===request.current)setError(e instanceof Error?e.message:'Location is unavailable. Enter a city instead.')}finally{if(mounted.current&&id===request.current)setLocating(false)}}
+  function open(url:string){void Linking.openURL(url).catch(()=>Alert.alert('Unable to open link','Please try again when your browser is available.'))}
+  return <SafeAreaView edges={[]} style={s.screen}><ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.content}>
++<<<<<<< .our
+  <BodyPageHeading trail="CONNECT & EXPLORE" title="Community" goldTitle style={{marginHorizontal:-20,marginTop:0,marginBottom:2}}/>
+  <Text style={[type.body,{marginTop:0,marginBottom:16,lineHeight:20}]}>Find a shared activity, meet one person or connect with a mentor. Start where you are. Go at your pace.</Text>
++=======
++ <BodyPageHeading trail="CONNECT & EXPLORE" title="Community" goldTitle style={{marginHorizontal:-20,marginTop:0,marginBottom:0}}/>
++ <Text style={[type.body,{marginTop:2,marginBottom:12}]}>Find a shared activity, meet one person or connect with a mentor. Start where you are. Go at your pace.</Text>
++>>>>>>> .their
+  <CommunityMentors/>
+  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Explore Treksor events and registrations" onPress={()=>router.push("/community/events" as any)} style={{backgroundColor:colors.surface,borderColor:colors.border,borderWidth:1,borderRadius:16,padding:17,flexDirection:"row",alignItems:"center",gap:12,marginBottom:20}}><Ionicons name="calendar-outline" size={25} color={colors.gold}/><View style={{flex:1}}><Text style={{color:colors.text,fontSize:16,fontWeight:"600"}}>Treksor experiences</Text><Text style={{color:colors.muted,fontSize:12,marginTop:4}}>Events · registration · your feedback</Text></View><Ionicons name="chevron-forward" size={20} color={colors.gold}/></TouchableOpacity>
+  <View style={s.searchCard}>
+changed in both
+  base   100644 5f1293bf04e2a63c78db3e26db15e88a5733e450 app/(tabs)/home/index.tsx
+  our    100644 6db799f5612bc90a3d52be74399d0a42d27a6bd1 app/(tabs)/home/index.tsx
+  their  100644 4299f2b6e673f82028e013a7ba9c18ed7019d7b3 app/(tabs)/home/index.tsx
+@@ -203,7 +203,11 @@
+           <View style={{flex:1}}><Text style={styles.todayShortcutEyebrow}>CAPTURE IT QUICKLY</Text><Text style={styles.todayShortcutTitle}>Quick Notes</Text><Text style={styles.todayShortcutHint}>Tasks, reminders & ideas</Text></View>
+           <Ionicons name="arrow-forward" size={19} color={colors.gold}/>
+         </TouchableOpacity>
++<<<<<<< .our
+         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open daily practice in Progress" activeOpacity={0.82} onPress={()=>router.push("/(tabs)/tracking" as Href)} style={styles.todayShortcut}>
++=======
++        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open Today daily practice" activeOpacity={0.82} onPress={()=>router.push("/(tabs)/tracking" as Href)} style={styles.todayShortcut}>
++>>>>>>> .their
+           <View style={styles.todayShortcutIcon}><Ionicons name="today-outline" size={24} color={colors.gold}/></View>
+           <View style={{flex:1}}><Text style={styles.todayShortcutEyebrow}>YOUR DAILY PRACTICE</Text><Text style={styles.todayShortcutTitle}>Daily practice</Text><Text style={styles.todayShortcutHint}>Activities, habits and daily direction in Progress</Text></View>
+           <Ionicons name="arrow-forward" size={19} color={colors.gold}/>
+changed in both
+  base   100644 5cd69947b4f3e700f4c76096e5f41ac758dcfe72 app/(tabs)/tracking/index.tsx
+  our    100644 0c569f80a66526f58aaf3880a8f116aefee177c5 app/(tabs)/tracking/index.tsx
+  their  100644 1d3bc4454b4d8638d655d181aff600e196beb7c0 app/(tabs)/tracking/index.tsx
+@@ -106,7 +106,11 @@
+   return <SafeAreaView edges={[]} style={styles.screen}>
+     <StatusBar style="light"/>
+     <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
++<<<<<<< .our
+       <BodyPageHeading trail="YOUR JOURNEY" title="Progress" goldTitle subtitle="Your day and your growth. One place." style={styles.heading} compactSubtitle/>
++=======
++      <BodyPageHeading trail="YOUR JOURNEY" title="Progress" goldTitle subtitle="Your day and your growth. One place." style={styles.heading}/>
++>>>>>>> .their
+ 
+       <View style={styles.summary}>
+         <View style={styles.headingRow}>
+@@ -190,7 +194,11 @@
+ const styles = StyleSheet.create({
+   screen:{flex:1,backgroundColor:colors.background},
+   content:{paddingHorizontal:20,paddingTop:0,paddingBottom:38,flexGrow:1},
++<<<<<<< .our
+   heading:{paddingHorizontal:0,paddingTop:0,paddingBottom:0,marginBottom:10},
++=======
++  heading:{paddingHorizontal:0,paddingTop:0,paddingBottom:0,marginBottom:8},
++>>>>>>> .their
+   flex:{flex:1},
+   eyebrow:{fontSize:10,fontWeight:"700",letterSpacing:1.6,color:colors.gold},
+   sectionTitle:{fontSize:22,lineHeight:29,fontWeight:"600",letterSpacing:-0.2,color:colors.text,marginBottom:10},
+changed in both
+  base   100644 ccdb265146d37238a0fd8116500f725807c9c2a5 components/BodyPageHeading.tsx
+  our    100644 3cf93589737fc079f2f605fcfaf58da6c0f63992 components/BodyPageHeading.tsx
+  their  100644 ecc71736492182a66c9f5e9f619807a7e83bd2d1 components/BodyPageHeading.tsx
+@@ -14,10 +14,16 @@
+     onBack?: () => void;
+     style?: StyleProp<ViewStyle>;
+     goldTitle?: boolean;
++<<<<<<< .our
+     compactSubtitle?: boolean;
+ };
+ // Controls occupy a separate row; long titles always retain the full text width.
+ export default function BodyPageHeading({ title, trail, subtitle, pillar, navigation, onBack, style, goldTitle=false, compactSubtitle=false }: Props) {
++=======
++};
++// Controls occupy a separate row; long titles always retain the full text width.
++export default function BodyPageHeading({ title, trail, subtitle, pillar, navigation, onBack, style, goldTitle=false }: Props) {
++>>>>>>> .their
+     const fixed = useFixedRouteHeader();
+     const pathname = usePathname();
+     const params = useLocalSearchParams<{
+@@ -37,16 +43,23 @@
+       </View>}
+     </View>}
+     <Text accessibilityRole="header" style={[styles.title,goldTitle&&styles.goldTitle]}>{displayLabel(title)}</Text>
++<<<<<<< .our
+     {subtitle ? <Text style={[styles.subtitle,compactSubtitle&&styles.compactSubtitle]}>{subtitle}</Text> : null}
++=======
++    {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
++>>>>>>> .their
+   </View>;
+ }
+ const styles = StyleSheet.create({
+     container: { paddingHorizontal: 22 },
+     withFixedHeader: { paddingTop: 0, marginTop: 0 },
+     goldTitle: { color: colors.gold },
++<<<<<<< .our
+     compactSubtitle: { marginTop:2, lineHeight:20 },
++=======
++>>>>>>> .their
+     topRow: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 8 },
+     trail: { ...type.eyebrow, flex: 1, minWidth: 0 },
+     actions: { flexDirection: "row", gap: 8, flexShrink: 0 },
+-    icon: surface.icon, title: type.page, subtitle: { ...type.body, marginTop: 6 },
++    icon: surface.icon, title: type.page, subtitle: { ...type.body, marginTop: 2 },
+ });
+changed in both
+  base   100644 81408329e4a33a1605ddaaa86d6f57a21f319c13 components/mentor/MentorCompanion.tsx
+  our    100644 e831e52ae22954a38e6215fbf72bb20d5a2ca942 components/mentor/MentorCompanion.tsx
+  their  100644 4c428ec34138892cc3d777a1843fafdf93d7395c components/mentor/MentorCompanion.tsx
+@@ -59,4 +59,8 @@
+   </ScrollView></View></KeyboardAvoidingView></Modal>
+  </View>;
+ }
++<<<<<<< .our
+ const s=StyleSheet.create({outer:{paddingHorizontal:20,paddingTop:0,paddingBottom:6},hero:{borderRadius:22,padding:22,borderWidth:1,borderColor:'rgba(215,184,119,.28)'},row:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:12},goldButton:{backgroundColor:colors.gold,borderRadius:13,padding:15,minHeight:48,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:10},goldLabel:{color:colors.background,fontWeight:'700',fontSize:13,lineHeight:19},contextButton:{flexDirection:'row',alignItems:'center',gap:8,padding:12},link:{color:colors.gold,fontSize:12,lineHeight:18,fontWeight:'600'},quick:{flexDirection:'row',flexWrap:'wrap',gap:8,marginTop:12},chip:{paddingHorizontal:12,paddingVertical:10,borderRadius:12,backgroundColor:colors.surface,borderWidth:1,borderColor:colors.border,alignSelf:'flex-start',minHeight:42,justifyContent:'center'},backdrop:{flex:1,justifyContent:'flex-end',backgroundColor:navyOverlay(0.75),paddingTop:64},sheet:{maxHeight:'100%',backgroundColor:colors.surface,borderTopLeftRadius:24,borderTopRightRadius:24},close:{padding:8},note:{...surface.card,backgroundColor:colors.goldSoft},dots:{flexDirection:'row',gap:7,marginTop:18,marginBottom:10},dot:{flex:1,height:6,borderRadius:4},summary:{...type.body,fontSize:14,lineHeight:24},input:{color:colors.text,backgroundColor:colors.surface,borderColor:colors.border,borderWidth:1,borderRadius:13,minHeight:120,padding:14,fontSize:15,lineHeight:23,textAlignVertical:'top'}});
++=======
++const s=StyleSheet.create({outer:{paddingHorizontal:20,paddingTop:0,paddingBottom:12},hero:{borderRadius:22,padding:22,borderWidth:1,borderColor:'rgba(215,184,119,.28)'},row:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:12},goldButton:{backgroundColor:colors.gold,borderRadius:13,padding:15,minHeight:48,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:10},goldLabel:{color:colors.background,fontWeight:'700',fontSize:13,lineHeight:19},contextButton:{flexDirection:'row',alignItems:'center',gap:8,padding:12},link:{color:colors.gold,fontSize:12,lineHeight:18,fontWeight:'600'},quick:{flexDirection:'row',flexWrap:'wrap',gap:8,marginTop:12},chip:{paddingHorizontal:12,paddingVertical:10,borderRadius:12,backgroundColor:colors.surface,borderWidth:1,borderColor:colors.border,alignSelf:'flex-start',minHeight:42,justifyContent:'center'},backdrop:{flex:1,justifyContent:'flex-end',backgroundColor:navyOverlay(0.75),paddingTop:64},sheet:{maxHeight:'100%',backgroundColor:colors.surface,borderTopLeftRadius:24,borderTopRightRadius:24},close:{padding:8},note:{...surface.card,backgroundColor:colors.goldSoft},dots:{flexDirection:'row',gap:7,marginTop:18,marginBottom:10},dot:{flex:1,height:6,borderRadius:4},summary:{...type.body,fontSize:14,lineHeight:24},input:{color:colors.text,backgroundColor:colors.surface,borderColor:colors.border,borderWidth:1,borderRadius:13,minHeight:120,padding:14,fontSize:15,lineHeight:23,textAlignVertical:'top'}});
++>>>>>>> .their
+merged
+  result 100644 7e872f8ac406a11956d1363a873abd84234005f1 tests/architect-global-installer.cjs
+  our    100644 97899e46df3233350f8b9e3613c7686cba0a08c1 tests/architect-global-installer.cjs
+@@ -24,7 +24,7 @@
+  runGit('init');
+  runGit('config','user.email','test@treksor.invalid');
+  runGit('config','user.name','Treksor Tests');
+- fs.symlinkSync(path.resolve('node_modules'),path.join(root,'node_modules'),'dir');
++ fs.symlinkSync(path.resolve('node_modules'),path.join(root,'node_modules'),process.platform === 'win32' ? 'junction' : 'dir');
+  for(const f of paths)write(f,baseFiles[f]);
+  runGit('add','--',...paths);runGit('commit','-m','Baseline');
+  const base=runGit('rev-parse','HEAD');
+merged
+  result 100644 6ef23da2faf20d00cc6358dda5430ef455fd6eb7 tests/architect-recovery.cjs
+  our    100644 caaf92b49c0499527a2ef7547d1ee6f6bdc3b753 tests/architect-recovery.cjs
+@@ -5,7 +5,8 @@
+   const parent=fs.mkdtempSync(path.join(os.tmpdir(),'treksor-premium-fixture-'));
+   const cwd=path.join(parent,'TreksorApp');fs.mkdirSync(cwd);
+   cp.execFileSync('git',['init',cwd],{stdio:'ignore'});
+-  fs.symlinkSync(nodeModules,path.join(cwd,'node_modules'),'dir');
++  // Windows requires a junction for directory links without Developer Mode/admin privileges.
++  fs.symlinkSync(nodeModules,path.join(cwd,'node_modules'),process.platform==='win32'?'junction':'dir');
+   for(const dir of ['theme','components','app/(tabs)/home'])fs.mkdirSync(path.join(cwd,dir),{recursive:true});
+   const theme=kind==='original'
+     ?'export const colors = { background: "#0B1930", surface: "#132640", surfaceRaised: "#1B3352", border: "rgba(175,201,235,0.18)", glass: "rgba(175,201,235,0.06)" } as const;\n'
+changed in both
+  base   100644 e6ffe15f4b0c358812ad69eb199d74d54871004c tests/architect-screen-rhythm.cjs
+  our    100644 0aec59bb6e36b3ee368791ba6959447de9710936 tests/architect-screen-rhythm.cjs
+  their  100644 5b01ee66c3f85b75b384be00b3a7380f15c2575b tests/architect-screen-rhythm.cjs
+@@ -11,8 +11,8 @@
+  "appearance: 'navy' | 'midnight' = 'midnight'",
+  "background: '#05080D'",
+  'export const layout = {',
+- 'pageTop: 8,',
+- 'compactTop: 4,',
++ 'pageTop: 4,',
++ 'compactTop: 0,',
+  'page: { fontSize: 34, lineHeight: 42',
+  'section: { fontSize: 22, lineHeight: 29',
+  'card: { fontSize: 18, lineHeight: 25',
+@@ -25,13 +25,26 @@
+ assert(frame.includes('style={[s.pickerOverlay,{top:headerHeight}]}'),'Pillar overlay stays below fixed bar');
+ assert(frame.includes('!isHome && <TouchableOpacity'),'Do not show Home button while already in Home');
+ assert(heading.includes('title: type.page'),'Shared page titles use Architect typography');
+-assert(heading.includes('marginTop: 6'),'Shared title subtitle separation');
++assert(heading.includes('marginTop: 2'),'Shared title subtitle separation');
+ const progress=read('app/(tabs)/tracking/index.tsx'),community=read('app/(tabs)/community/index.tsx'),
++<<<<<<< .our
+  today=read('app/today.tsx'),home=read('app/(tabs)/home/index.tsx');
+ assert(/paddingTop:\s*layout\.compactTop/.test(progress),'Progress title must not reserve duplicate safe space');
+ assert(community.includes('marginTop:layout.compactTop'),'Community title aligns with Progress');
+ assert(today.includes('Redirect href="/(tabs)/tracking"'),'Today must redirect to Progress instead of creating a second screen');
+ assert(progress.includes('paddingTop:layout.compactTop'),'Unified Progress uses the canonical compact top spacing');
++=======
++ today=read('app/(tabs)/tracking/index.tsx'),home=read('app/(tabs)/home/index.tsx');
++assert(/heading:\s*\{[^}]*paddingTop:\s*0\b/.test(progress),'Progress title must not reserve duplicate safe space');
++assert(
++  community.includes('<BodyPageHeading') &&
++  community.includes('title="Community"') &&
++  community.includes('goldTitle') &&
++  community.includes('marginTop:0'),
++  'Community uses shared Architect heading'
++);
++assert(today.includes('BodyPageHeading'),'Today uses same screen rhythm');
++>>>>>>> .their
+ assert(read('components/JourneyCard.tsx').includes('section: { marginTop: 8, gap: 12 }'),'Today does not stack a large empty band');
+ assert(home.includes('top: { height: 74, flexDirection: "row"') && home.includes('paddingTop: 15, paddingBottom: 15'),'Brand and avatar must have balanced space within one hero');
+ assert(home.includes('heroTitle: { ...type.page, color: colors.text }'),'Home hero uses shared typography');

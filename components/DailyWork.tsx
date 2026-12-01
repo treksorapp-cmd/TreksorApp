@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Alert, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Alert, InputAccessoryView, Keyboard, Platform, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { router } from 'expo-router';
 import Icon from '@/components/ui/BrandIcon';
 import { colors, surface, type } from '@/theme/architect';
@@ -10,7 +10,8 @@ import { DAILY_ACTIVITY_OPTIONS, saveDailyActivity, removeDailyActivity, type Da
 import { saveWalk, removeWalk } from '@/lib/walks';
 import { dayKey } from '@/lib/progress-metrics';
 
-export default function DailyWork({embedded=false}:{embedded?:boolean} = {}) {
+const DURATION_ACCESSORY = 'treksor-activity-duration-done';
+export default function DailyWork({embedded=false,onInputFocus}:{embedded?:boolean;onInputFocus?:()=>void} = {}) {
   const owner=useAuthStore(s=>s.isAuthenticated?s.user?.id||'':'');
   const activities=useDailyActivities(),walks=useWalks();
   const [kind,setKind]=useState<DailyActivityKind|'walk'>('walk');
@@ -83,7 +84,7 @@ export default function DailyWork({embedded=false}:{embedded?:boolean} = {}) {
         </TouchableOpacity>
       </ScrollView>
       {kind==='custom'&&<>
-        <TextInput accessibilityLabel="Name your activity" value={customName} onChangeText={setCustomName} maxLength={55} placeholder="e.g. Basketball, climbing, gardening" placeholderTextColor={colors.muted} style={{color:colors.text,backgroundColor:colors.background,borderColor:colors.border,borderWidth:1,borderRadius:12,paddingHorizontal:13,paddingVertical:12,fontSize:13}}/>
+        <TextInput returnKeyType="done" blurOnSubmit onSubmitEditing={()=>Keyboard.dismiss()} onFocus={onInputFocus} accessibilityLabel="Name your activity" value={customName} onChangeText={setCustomName} maxLength={55} placeholder="e.g. Basketball, climbing, gardening" placeholderTextColor={colors.muted} style={{color:colors.text,backgroundColor:colors.background,borderColor:colors.border,borderWidth:1,borderRadius:12,paddingHorizontal:13,paddingVertical:12,fontSize:13}}/>
         {!!activities.customTitles.length&&<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:7}}>
           {activities.customTitles.map(label=><TouchableOpacity key={label} accessibilityRole="button" accessibilityLabel={'Use '+label} onPress={()=>setCustomName(label)} style={{paddingVertical:9,paddingHorizontal:12,borderRadius:20,borderWidth:1,borderColor:colors.border}}>
             <Text style={{fontSize:12,color:colors.secondary}}>{label}</Text>
@@ -93,7 +94,7 @@ export default function DailyWork({embedded=false}:{embedded?:boolean} = {}) {
       <View style={{flexDirection:'row',alignItems:'center',gap:10}}>
         <View style={{flex:1}}>
           <Text style={[type.eyebrow,{marginBottom:6}]}>DURATION · OPTIONAL</Text>
-          <TextInput accessibilityLabel="Activity duration in minutes" keyboardType="number-pad" value={minutes} onChangeText={setMinutes} maxLength={4} placeholder="Minutes" placeholderTextColor={colors.muted} style={{height:44,color:colors.text,backgroundColor:colors.background,borderColor:colors.border,borderWidth:1,borderRadius:11,paddingHorizontal:12}}/>
+          <TextInput accessibilityLabel="Activity duration in minutes" keyboardType="number-pad" inputAccessoryViewID={Platform.OS==="ios"?DURATION_ACCESSORY:undefined} returnKeyType="done" blurOnSubmit onSubmitEditing={()=>Keyboard.dismiss()} onFocus={onInputFocus} value={minutes} onChangeText={setMinutes} maxLength={4} placeholder="Minutes" placeholderTextColor={colors.muted} style={{height:44,color:colors.text,backgroundColor:colors.background,borderColor:colors.border,borderWidth:1,borderRadius:11,paddingHorizontal:12}}/>
         </View>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Log completed activity" accessibilityState={{disabled:!ready||saving}} disabled={!ready||saving} onPress={()=>void log()} style={{flex:1,backgroundColor:colors.gold,borderRadius:12,minHeight:44,paddingHorizontal:10,alignItems:'center',justifyContent:'center',alignSelf:'flex-end',opacity:ready&&!saving?1:0.45}}>
           <Text style={{fontSize:12,fontWeight:'800',color:colors.background}}>{saving?'SAVING…':'LOG COMPLETED'}</Text>
@@ -116,5 +117,6 @@ export default function DailyWork({embedded=false}:{embedded?:boolean} = {}) {
       </View>
     </View>
     {!embedded && <Text style={[type.caption,{fontSize:11}]}>Manual entries stay on this iPhone. Walks share the existing Body record; each saved day counts once in Progress.</Text>}
+    {Platform.OS==="ios" && <InputAccessoryView nativeID={DURATION_ACCESSORY}><View style={{height:46,backgroundColor:colors.surfaceRaised,flexDirection:'row',justifyContent:'flex-end',alignItems:'center',paddingHorizontal:18,borderTopWidth:1,borderColor:colors.border}}><TouchableOpacity accessibilityRole="button" accessibilityLabel="Done entering minutes" onPress={()=>Keyboard.dismiss()} style={{minWidth:64,minHeight:42,alignItems:'center',justifyContent:'center'}}><Text style={{color:colors.gold,fontWeight:'700',fontSize:16}}>Done</Text></TouchableOpacity></View></InputAccessoryView>}
   </View>;
 }

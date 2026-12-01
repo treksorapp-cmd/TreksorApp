@@ -134,7 +134,7 @@ export default function CommunityScreen() {
               {busyId===event.id?"UPDATING…":!userId?"SIGN IN TO JOIN":isJoined?"LEAVE EVENT":"JOIN EXPERIENCE"}
             </Text>
           </TouchableOpacity>
-          {isJoined && <Text style={styles.small}>You're registered. Organizers will share practical details through the event process.</Text>}
+          {isJoined && <Text style={styles.small}>You&apos;re registered. Organizers will share practical details through the event process.</Text>}
         </View>;
       })}
       {!!history.length && <View style={styles.sectionHead}><Text style={styles.sectionTitle}>Past experiences</Text></View>}
@@ -159,7 +159,7 @@ export default function CommunityScreen() {
 }
 const styles=StyleSheet.create({
   screen:{flex:1,backgroundColor:colors.background},
-  page:{paddingHorizontal:22,paddingTop:layout.pageTop,paddingBottom:100,gap:13},
+  page:{paddingHorizontal:22,paddingTop:layout.pageTop,paddingBottom:layout.pageBottom,gap:13},
   back:{flexDirection:"row",alignItems:"center",gap:9,paddingVertical:8,alignSelf:"flex-start"},
   backLabel:{color:colors.gold,fontSize:11,fontWeight:"700",letterSpacing:1.3},
   eyebrow:type.eyebrow,

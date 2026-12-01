@@ -23,8 +23,7 @@ export default function Header({ title, showAvatar = true, showBackButton = fals
     const name = user?.name?.trim().split(" ")[0] || "there";
     const avatar = user?.avatar ? (user.avatar.startsWith("http") ? user.avatar : `https://app.treksor.com/${user.avatar.replace(/^\//, "")}`) : undefined;
     return <View style={[styles.header, { paddingTop: insets.top + layout.pageTop }]}>
-    <View style={styles.topRow}>
-      {!fixed && <Text style={styles.eyebrow}>TREKSOR / {title ? displayLabel(title).toUpperCase() : "YOUR JOURNEY"}</Text>}
+    <View style={[styles.topRow,!showTitle&&styles.noTitleRow]}>
       <View style={styles.actions}>
         {showBackButton && !fixed && <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" style={styles.icon} onPress={() => onBackPress ? onBackPress() : router.canGoBack() ? router.back() : router.replace("/(tabs)/home")}><Ionicons name="arrow-back" size={22} color={colors.text}/></TouchableOpacity>}
         {headerRightButton}
@@ -34,4 +33,4 @@ export default function Header({ title, showAvatar = true, showBackButton = fals
     {showTitle && <Text accessibilityRole="header" style={styles.title}>{title ? displayLabel(title) : `Welcome, ${name}`}</Text>}
   </View>;
 }
-const styles = StyleSheet.create({ header: { paddingHorizontal: 22, paddingBottom: 12, backgroundColor: colors.background }, topRow: { flexDirection: "row", gap: 12, alignItems: "center", marginBottom: 8 }, eyebrow: { ...type.eyebrow, flex: 1 }, actions: { flexDirection: "row", gap: 8 }, icon: surface.icon, avatar: { width: 44, height: 44, borderRadius: 13 }, title: type.page });
+const styles = StyleSheet.create({ header: { paddingHorizontal: 22, paddingBottom: 12, backgroundColor: colors.background }, topRow: { flexDirection: "row", gap: 12, alignItems: "center", justifyContent:"flex-end", marginBottom: 8 },noTitleRow:{marginBottom:0}, actions: { flexDirection: "row", gap: 8 }, icon: surface.icon, avatar: { width: 44, height: 44, borderRadius: 13 }, title: type.page });

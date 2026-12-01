@@ -3,7 +3,7 @@
 const base = "https://niakfwerfqmrmhuypkpd.supabase.co/auth/v1";
 const publishableKey = "sb_publishable_WxFupUF8wM6SuEcTXYuqHw_dRoSpLs8";
 
-type AuthResult = { access_token?: string; refresh_token?: string; user?: { id: string; email?: string; user_metadata?: { name?: string; avatar_url?: string }; email_confirmed_at?: string | null }; error?: string; msg?: string; error_description?: string };
+type AuthResult = { access_token?: string; refresh_token?: string; user?: { id: string; email?: string; created_at?: string; user_metadata?: { name?: string; avatar_url?: string }; email_confirmed_at?: string | null }; error?: string; msg?: string; error_description?: string };
 export type AuthSession = { accessToken: string; refreshToken: string };
 
 async function request(path: string, method: string, body?: unknown, token?: string): Promise<AuthResult> {

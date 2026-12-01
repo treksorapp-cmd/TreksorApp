@@ -1,3 +1,4 @@
+import { useNotificationStore } from "@/store/notification-store";
 import { colors, navyOverlay } from "@/theme/architect";
 "use client";
 
@@ -13,7 +14,10 @@ import {
 } from "react-native";
 
 export default function TabLayout() {
-  const { isAuthenticated, isVerified } = useAuthStore();
+  const { isAuthenticated, isVerified, user } = useAuthStore();
+  const inbox = useNotificationStore();
+  const unread = inbox.ready && inbox.owner === user?.id ? inbox.items.filter(i=>!i.read) : [];
+  const reminderCount = unread.filter(i=>i.kind === "reminder").length;
 
   if (!isAuthenticated || !isVerified) return <Redirect href="/(auth)" />;
 
@@ -28,7 +32,7 @@ export default function TabLayout() {
       <Tabs
         initialRouteName="home"
         screenOptions={{
-          animation: "shift",
+          animation: "none",
           tabBarHideOnKeyboard: true,
           sceneStyle: {
             backgroundColor: colors.background,
@@ -37,6 +41,9 @@ export default function TabLayout() {
           tabBarStyle: Platform.select({
             ios: {
               position: "relative",
+              height: 94,
+              paddingBottom: 17,
+              paddingTop: 4,
               backgroundColor: colors.background,
               borderTopWidth: 0,
               elevation: 0,
@@ -48,7 +55,7 @@ export default function TabLayout() {
           tabBarActiveTintColor: "#D7B877",
           tabBarInactiveTintColor: "#BABABA",
           tabBarLabelStyle: { fontSize: 11, fontWeight: "600", marginTop: 2 },
-          tabBarItemStyle: { paddingVertical: 3 },
+          tabBarItemStyle: { paddingTop: 0, paddingBottom: 0 },
           headerShown: false,
         }}
       >
@@ -77,6 +84,8 @@ export default function TabLayout() {
           name="tracking"
           options={{
             title: "Progress",
+            tabBarBadge: reminderCount || undefined,
+            tabBarBadgeStyle:{backgroundColor:colors.danger,color:colors.background},
             tabBarIcon: ({ color }) => (
               <View style={styles.iconContainer}><Ionicons name="analytics-outline" size={23} color={color} /></View>
             ),

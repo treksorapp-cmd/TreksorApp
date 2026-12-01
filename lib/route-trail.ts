@@ -1,4 +1,12 @@
 import { pillars, resolvePillar } from './pillar-navigation';
+const PRIMARY_ROUTES = new Set(['/home', '/chat', '/tracking', '/community', '/body', '/mental', '/spiritual', '/purpose']);
+export function normalizeRoutePath(pathname: string) {
+  const segments=pathname.split('/').filter(part=>part&&!/^\(.+\)$/.test(part));
+  return '/'+segments.join('/');
+}
+export function isPrimaryRoute(pathname: string) {
+  return PRIMARY_ROUTES.has(normalizeRoutePath(pathname));
+}
 const labels: Record<string,string> = {
   home:'Home', today:'Progress', tracking:'Progress', progress:'Progress', chat:'Guide',
   community:'Community', events:'Events', profile:'Profile', edit:'Edit profile',
@@ -17,7 +25,8 @@ const labels: Record<string,string> = {
 };
 const auth = new Set(['login','register','verify-otp','reset-password','request-reset-password']);
 export function routeTrail(pathname: string, origin?: string) {
-  const segments=pathname.split('/').filter(p=>p&&!p.startsWith('('));
+  const normalized=normalizeRoutePath(pathname);
+  const segments=normalized.split('/').filter(Boolean);
   const first=segments[0];
   const visible=!!first&&!auth.has(first)&&first!=='services';
   const pillar=resolvePillar('/'+segments.join('/'),origin);
@@ -30,6 +39,7 @@ export function routeTrail(pathname: string, origin?: string) {
     if(i===0&&pillar==='purpose')label='Purpose';
     if(parts[parts.length-1]!==label)parts.push(label);
   }
-  return {visible,pillar,label:parts.join(' / ')||'Home',home: '/(tabs)/home' as const,
-    parent: pillar?pillars[pillar].route:'/(tabs)/home'};
+  const parent=pillar?pillars[pillar].route:
+    first==='profile'?(segments.length>1?'/profile':'/(tabs)/home'):first==='community'?'/community':first==='tracking'||first==='progress'?'/tracking':first==='notes'?'/notes':first==='article'||first==='articles'?'/mental':'/(tabs)/home';
+  return {visible,pillar,label:parts.join(' / ')||'Home',home: '/(tabs)/home' as const,parent};
 }

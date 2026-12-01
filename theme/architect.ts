@@ -24,12 +24,12 @@ export const layout = {
     sectionSpace: 24,
 } as const;
 export const type = {
-    page: { fontSize: 34, lineHeight: 42, fontWeight: "600", letterSpacing: -0.6, color: colors.text, includeFontPadding: false },
-    section: { fontSize: 22, lineHeight: 29, fontWeight: "600", letterSpacing: -0.2, color: colors.text, includeFontPadding: false },
-    card: { fontSize: 18, lineHeight: 25, fontWeight: "600", letterSpacing: -0.2, color: colors.text, includeFontPadding: false },
-    body: { fontSize: 15, lineHeight: 23, color: colors.secondary },
-    caption: { fontSize: 12, lineHeight: 18, color: colors.muted },
-    eyebrow: { fontSize: 11, lineHeight: 16, fontWeight: "600", letterSpacing: 1.4, color: colors.gold, includeFontPadding: false },
+    page: { fontSize: 34, lineHeight: 39, fontWeight: "600", letterSpacing: -0.6, color: colors.text, includeFontPadding: false },
+    section: { fontSize: 23, lineHeight: 27, fontWeight: "600", letterSpacing: -0.2, color: colors.text, includeFontPadding: false },
+    card: { fontSize: 19, lineHeight: 23, fontWeight: "600", letterSpacing: -0.2, color: colors.text, includeFontPadding: false },
+    body: { fontSize: 16, lineHeight: 21, color: colors.secondary },
+    caption: { fontSize: 14, lineHeight: 17, color: colors.muted },
+    eyebrow: { fontSize: 13, lineHeight: 15, fontWeight: "600", letterSpacing: 1.0, color: colors.gold, includeFontPadding: false },
 } satisfies Record<string, TextStyle>;
 export const surface = {
     card: { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: 18, padding: 20 },

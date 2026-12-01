@@ -17,25 +17,68 @@ import UserNotifications
 struct TodayView: View {
     @ObservedObject var feed: ThoughtFeed
     @ObservedObject var link: WatchLink
+    @AppStorage("treksor.watch.focus.choice.v1") private var focusChoice = 0
+    @AppStorage("treksor.watch.focus.day.v1") private var focusCompletedDay = ""
+    private var focusIndex: Int { min(max(focusChoice, 0), WatchFocus.choices.count - 1) }
     var body: some View {
-        ScrollView { VStack(alignment:.leading,spacing:12) {
-            TreksorWatchBrandHeader()
-            if let thought=feed.thought {
-                ThoughtCard(text:thought.thought,date:thought.formattedDate)
-                if feed.offline { Text("Saved on this watch").font(.caption2).foregroundStyle(TreksorBrand.secondary) }
-            } else {Text(feed.message).font(.body).foregroundStyle(TreksorBrand.secondary)}
-            NavigationLink { WatchWorkoutView(link:link) } label: {
-                HStack(spacing:8) {
-                    Image(systemName:"dumbbell").foregroundStyle(TreksorBrand.gold)
-                    Text("Gym workout").font(.headline)
-                    Spacer()
+        ScrollView {
+            VStack(alignment: .leading, spacing: 11) {
+                TreksorWatchBrandHeader()
+                Text("TODAY / YOUR DIRECTION")
+                    .font(.caption2.weight(.semibold)).tracking(1.1)
+                    .foregroundStyle(TreksorBrand.gold)
+                NavigationLink { WatchFocusView() } label: {
+                    HStack(alignment: .center, spacing: 10) {
+                        Image(systemName: focusCompletedDay == WatchFocus.date() ? "checkmark.circle.fill" : "scope")
+                            .font(.title3).foregroundStyle(TreksorBrand.gold)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("ONE ACTION TODAY").font(.system(size: 9, weight: .semibold))
+                                .tracking(1).foregroundStyle(TreksorBrand.gold)
+                            Text(WatchFocus.choices[focusIndex].0).font(.headline)
+                                .foregroundStyle(TreksorBrand.text)
+                            Text(focusCompletedDay == WatchFocus.date() ? "Completed on this watch" : "Choose · Focus · Complete")
+                                .font(.caption2).foregroundStyle(TreksorBrand.secondary)
+                        }
+                        Spacer(minLength: 0)
+                    }.padding(11).frame(maxWidth: .infinity, alignment: .leading)
+                        .background(TreksorBrand.surfaceRaised, in: RoundedRectangle(cornerRadius: 14))
+                }.buttonStyle(.plain).accessibilityLabel("Open today's focus")
+                HStack(spacing: 7) {
+                    NavigationLink { WatchWorkoutView(link: link) } label: {
+                        watchTile("Gym", icon: "dumbbell")
+                    }.accessibilityLabel("Open gym workout")
+                    NavigationLink { ProgressView(link: link) } label: {
+                        watchTile("Progress", icon: "chart.bar")
+                    }.accessibilityLabel("Open seven-day progress")
                 }
-            }.accessibilityLabel("Open gym workout, sets and exercise videos")
-            NavigationLink { ProgressView(link:link) } label: {
-                HStack(spacing:8) { Image(systemName:"chart.bar").foregroundStyle(TreksorBrand.gold);Text("My progress").font(.headline);Spacer() }
-            }.accessibilityLabel("My progress, last seven days")
-            if feed.offline { Button("Retry"){Task {await feed.load()}} }
-        }.padding(.horizontal,3) }.background(TreksorBrand.background)
+                NavigationLink { WatchGuidePromptsView() } label: {
+                    HStack(spacing: 7) {
+                        Image(systemName: "bubble.left.and.text.bubble.right").foregroundStyle(TreksorBrand.gold)
+                        Text("Guide prompts").font(.caption.weight(.medium))
+                        Spacer()
+                        Image(systemName: "chevron.right").font(.caption2).foregroundStyle(TreksorBrand.muted)
+                    }.padding(10).background(TreksorBrand.surface, in: RoundedRectangle(cornerRadius: 12))
+                }.buttonStyle(.plain)
+                Text("MIND / POWER THOUGHT").font(.caption2.weight(.semibold))
+                    .tracking(1).foregroundStyle(TreksorBrand.gold)
+                if let thought = feed.thought {
+                    ThoughtCard(text: thought.thought, date: thought.formattedDate)
+                    if feed.offline { Text("Saved on this watch · Connect to refresh")
+                        .font(.caption2).foregroundStyle(TreksorBrand.secondary) }
+                } else {
+                    Text(feed.message).font(.caption).foregroundStyle(TreksorBrand.secondary)
+                }
+                if feed.offline { Button("Retry thought") { Task { await feed.load() } } }
+            }.padding(.horizontal, 3).padding(.bottom, 12)
+        }.background(TreksorBrand.background)
+            .navigationTitle("Today")
+    }
+    private func watchTile(_ title: String, icon: String) -> some View {
+        VStack(alignment: .leading, spacing: 7) {
+            Image(systemName: icon).font(.title3).foregroundStyle(TreksorBrand.gold)
+            Text(title).font(.caption.weight(.semibold)).foregroundStyle(TreksorBrand.text)
+        }.frame(maxWidth: .infinity, minHeight: 62, alignment: .leading).padding(10)
+            .background(TreksorBrand.surface, in: RoundedRectangle(cornerRadius: 12))
     }
 }
 struct ThoughtCard: View {
@@ -55,17 +98,43 @@ struct ProgressView: View {
     @ObservedObject var link: WatchLink
     @Environment(\.scenePhase) private var phase
     var body: some View {
-        ScrollView { VStack(alignment:.leading,spacing:10) {
-            Text("Last seven days").font(.headline)
-            if let p=link.totals {
-                row("Gym sessions",p.sessions);row("Saved sets",p.sets);row("Practice minutes",p.minutes)
-                Text("Practice minutes come from completed timers.").font(.caption2).foregroundStyle(TreksorBrand.secondary)
-            } else {Text(link.loading ? "Connecting to iPhone…" : link.message).font(.body).foregroundStyle(TreksorBrand.secondary)}
-            Button(link.loading ? "Syncing…" : "Refresh"){link.refresh()}.disabled(link.loading)
-        }.padding(.horizontal,3) }.background(TreksorBrand.background).navigationTitle("Progress")
-        .onAppear {link.open()}.onDisappear {link.close()}.onChange(of:phase){p in if p == .active {link.open()} else if p == .background {link.close()} }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 11) {
+                Text("PROGRESS / LAST 7 DAYS")
+                    .font(.caption2.weight(.semibold)).tracking(1)
+                    .foregroundStyle(TreksorBrand.gold)
+                if let p = link.totals {
+                    row("Gym sessions", count: p.sessions, symbol: "dumbbell")
+                    row("Saved sets", count: p.sets, symbol: "checkmark.circle")
+                    row("Practice minutes", count: p.minutes, symbol: "timer")
+                    Text("From your saved iPhone activity. No estimated metrics.")
+                        .font(.caption2).foregroundStyle(TreksorBrand.secondary)
+                } else {
+                    Image(systemName: "iphone.gen3.radiowaves.left.and.right")
+                        .foregroundStyle(TreksorBrand.gold).font(.title3)
+                    Text(link.loading ? "Connecting to iPhone…" : link.message)
+                        .font(.caption).foregroundStyle(TreksorBrand.secondary)
+                }
+                Button(link.loading ? "Syncing…" : "Refresh progress") { link.refresh() }
+                    .disabled(link.loading)
+            }.padding(.horizontal, 3).padding(.bottom, 12)
+        }.background(TreksorBrand.background).navigationTitle("Progress")
+            .onAppear { link.open() }.onDisappear { link.close() }
+            .onChange(of: phase) { p in if p == .active { link.open() } else if p == .background { link.close() } }
     }
-    private func row(_ name:String,_ count:Int)->some View { VStack(alignment:.leading,spacing:2) {Text("\(count)").font(.title2.weight(.semibold)).monospacedDigit().foregroundStyle(TreksorBrand.gold);Text(name).font(.caption).foregroundStyle(TreksorBrand.text)}.padding(.vertical,3).accessibilityElement(children:.combine) }
+    private func row(_ name: String, count: Int, symbol: String) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: symbol).foregroundStyle(TreksorBrand.gold).frame(width: 22)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(String(count)).font(.title2.weight(.semibold))
+                    .monospacedDigit().foregroundStyle(TreksorBrand.text)
+                Text(name).font(.caption2).foregroundStyle(TreksorBrand.secondary)
+            }
+            Spacer(minLength: 0)
+        }.padding(10).frame(maxWidth: .infinity, alignment: .leading)
+            .background(TreksorBrand.surface, in: RoundedRectangle(cornerRadius: 12))
+            .accessibilityElement(children: .combine)
+    }
 }
 struct AlertCard: View {
     let thought:String

@@ -1,9 +1,12 @@
-import { colors, navyOverlay } from "@/theme/architect";
-import {Image} from "expo-image";
-import {StyleSheet,View} from "react-native";
-import {LinearGradient} from "expo-linear-gradient";
-/** Legacy portrait artwork includes a long dark footer: frame its subject, not its footer. */
-export default function NutritionArtwork({source,label,height=270,cover=false}:{source:number;label:string;height?:number;cover?:boolean}){
- return <View style={[s.frame,{height}]}><Image source={source} accessibilityLabel={label} accessible contentFit={cover?"cover":"contain"} contentPosition={cover?"center":"top"} transition={120} style={cover?StyleSheet.absoluteFill:{position:"absolute",top:0,width:"100%",height:"190%"}}/><LinearGradient pointerEvents="none" colors={["transparent",navyOverlay(0.15),colors.background]} locations={[0,.7,1]} style={StyleSheet.absoluteFill}/></View>;
+import { colors } from "@/theme/architect";
+import { Image } from "expo-image";
+import { StyleSheet, View } from "react-native";
+
+/** Position the product deliberately: portrait assets have large dark lower sections. */
+export default function NutritionArtwork({source,label,height=270,cover=false,position="center",brighten=false}:{source:number;label:string;height?:number;cover?:boolean;position?:"center"|"top"|"bottom"|"upper-middle"|"green-tonic-crop"|"electro-boost-crop"|"electro-boost-detail-crop";brighten?:boolean}){
+  return <View style={[s.frame,{height}]}>
+    <Image source={source} accessibilityLabel={label} accessible contentFit={cover?"cover":"contain"} contentPosition={position==="electro-boost-detail-crop"?{top:"5%",left:"50%"}:position==="green-tonic-crop"?{top:"34%",left:"50%"}:position==="electro-boost-crop"?{top:"10%",left:"50%"}:position==="upper-middle"?{top:"21%",left:"50%"}:position} transition={120} style={StyleSheet.absoluteFill}/>
+    {brighten&&<View pointerEvents="none" style={[StyleSheet.absoluteFill,{backgroundColor:"rgba(255,255,255,0.085)"}]}/>}
+  </View>;
 }
-const s=StyleSheet.create({frame:{width:"100%",overflow:"hidden",borderRadius:18,backgroundColor:colors.background,borderWidth:1,borderColor:"rgba(215,184,119,.16)"}});
+const s=StyleSheet.create({frame:{width:"100%",overflow:"hidden",borderRadius:16,backgroundColor:colors.background}});

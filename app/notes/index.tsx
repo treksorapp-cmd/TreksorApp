@@ -31,7 +31,7 @@ export default function QuickNotes(){
  };
  const visible=items.filter(n=>filter==="all"||n.kind==="note"||!n.done);
  return <View style={{flex:1,backgroundColor:colors.background}}>
- <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{paddingTop:insets.top+layout.pageTop,paddingBottom:insets.bottom+45,paddingHorizontal:20,gap:15}}>
+ <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{paddingTop:insets.top+layout.pageTop,paddingBottom:insets.bottom+layout.pageBottom,paddingHorizontal:20,gap:15}}>
   {!hasFixedHeader&&<Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={()=>router.back()} style={{width:44,height:44,justifyContent:"center"}}><Ionicons name="arrow-back" size={24} color={colors.text}/></Pressable>}
   <Text style={type.eyebrow}>YOUR SPACE</Text><Text accessibilityRole="header" style={type.page}>Quick Notes</Text>
   <Text style={{color:colors.muted,fontSize:13,lineHeight:20}}>Get it out of your head. Keep your day clear.</Text>

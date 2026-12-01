@@ -37,6 +37,7 @@ export default function WakeScreen() {
     [settings, setSettings] = useState<WakeSettings>(defaultWake),
     [hour, setHour] = useState("07"),
     [minute, setMinute] = useState("00"),
+    [period, setPeriod] = useState<"AM" | "PM">("AM"),
     [scheduled, setScheduled] = useState<ScheduledWake | null>(null),
     [preview, setPreview] = useState<WakeSettings | null>(null),
     [busy, setBusy] = useState(false),
@@ -58,7 +59,8 @@ export default function WakeScreen() {
         .then((data) => {
           if (!active) return;
           setSettings(data.settings);
-          setHour(String(data.settings.hour).padStart(2, "0"));
+          setHour(String(data.settings.hour % 12 || 12).padStart(2, "0"));
+          setPeriod(data.settings.hour >= 12 ? "PM" : "AM");
           setMinute(String(data.settings.minute).padStart(2, "0"));
           setScheduled(data.scheduled);
           setLoaded(true);
@@ -77,7 +79,10 @@ export default function WakeScreen() {
   const values = () => {
     if (!/^\d{1,2}$/.test(hour) || !/^\d{1,2}$/.test(minute))
       throw Error("Enter hours and minutes.");
-    return { ...settings, hour: Number(hour), minute: Number(minute) };
+    const h = Number(hour);
+    const m = Number(minute);
+    if (h < 1 || h > 12 || m < 0 || m > 59) throw Error("Enter a valid time (1–12 hours, 00–59 minutes).");
+    return { ...settings, hour: (h % 12) + (period === "PM" ? 12 : 0), minute: m };
   };
   async function save() {
     setBusy(true);
@@ -130,7 +135,7 @@ export default function WakeScreen() {
             <Text style={type.eyebrow}>YOUR NEXT MORNING</Text>
             <View style={s.timeRow}>
               <TextInput
-                accessibilityLabel="Wake hour, 24-hour clock"
+                accessibilityLabel="Wake hour, 12-hour clock"
                 keyboardType="number-pad"
                 maxLength={2}
                 value={hour}
@@ -146,11 +151,10 @@ export default function WakeScreen() {
                 onChangeText={setMinute}
                 style={s.time}
               />
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Switch AM or PM, currently ${period}`} onPress={() => setPeriod(v => v === "AM" ? "PM" : "AM")} style={s.periodButton}>
+                <Text style={s.periodText}>{period}</Text>
+              </TouchableOpacity>
             </View>
-            <Text style={type.caption}>
-              24-hour time · Next occurrence only · Set in your current time
-              zone
-            </Text>
             <Text style={type.body}>
               {mode === "alarmkit"
                 ? "System alarm on this iPhone. Apple can forward the alert to a paired Apple Watch."
@@ -393,6 +397,8 @@ const s = StyleSheet.create({
     borderRadius: 15,
     backgroundColor: colors.background,
   },
+  periodButton: { backgroundColor: colors.gold, borderRadius: 12, minWidth: 55, minHeight: 45, alignItems: "center", justifyContent: "center", paddingHorizontal: 10 },
+  periodText: { color: colors.background, fontSize: 15, fontWeight: "700" },
   list: { gap: 8 },
   sound: {
     flexDirection: "row",

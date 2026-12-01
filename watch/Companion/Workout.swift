@@ -1,5 +1,6 @@
 import SwiftUI
 import AVKit
+import AVFoundation
 
 struct WatchWorkoutReply: Decodable {
     let workout: WatchWorkout?
@@ -126,11 +127,13 @@ struct WatchWorkoutView: View {
                     }
                 } else {
                     TreksorWatchBrandHeader()
-                    Text("GYM").font(.caption2.weight(.semibold)).tracking(1.2).foregroundStyle(TreksorBrand.gold)
+                    Text("BODY / GYM").font(.caption2.weight(.semibold)).tracking(1.2).foregroundStyle(TreksorBrand.gold)
                     Text(link.workoutLoading ? "Connecting to iPhone…" : link.workoutMessage)
                         .font(.caption).foregroundStyle(TreksorBrand.secondary)
+                    Text("Start a session on iPhone and enable watch workouts in Progress. Your sets are saved on iPhone only.")
+                        .font(.caption2).foregroundStyle(TreksorBrand.muted)
                 }
-                Button(link.workoutLoading ? "Syncing…" : "Refresh") { link.refreshWorkout() }
+                Button(link.workoutLoading ? "Syncing…" : "Refresh workout") { link.refreshWorkout() }
                     .font(.caption2).disabled(link.workoutLoading || link.workoutSaving)
             }.padding(.horizontal,3).padding(.bottom,9)
         }
@@ -179,7 +182,7 @@ struct WatchWorkoutView: View {
                 }
             } label: {
                 VStack(spacing:5) {
-                    if videoLoading {ProgressView().tint(TreksorBrand.gold)}
+                    if videoLoading {SwiftUI.ProgressView().tint(TreksorBrand.gold)}
                     else {Image(systemName:"play.circle.fill").font(.system(size:34)).foregroundStyle(TreksorBrand.gold)}
                     Text(videoLoading ? "LOADING VIDEO" : "WATCH TECHNIQUE")
                         .font(.system(size:10,weight:.semibold)).tracking(0.7)

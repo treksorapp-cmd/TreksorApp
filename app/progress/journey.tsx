@@ -15,7 +15,7 @@ export default function JourneyDetailScreen() {
     <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back to Progress" onPress={()=>router.back()} style={{height:44,width:44,justifyContent:"center",marginBottom:6}}>
       <Ionicons name="arrow-back" size={24} color={colors.text}/>
     </TouchableOpacity>
-    <BodyPageHeading title="Your journey" trail="PROGRESS" subtitle="Your goals, connected actions and weekly direction." style={{paddingHorizontal:0}}/>
+    <BodyPageHeading title="Your journey" trail="PROGRESS" subtitle="Goals, activity and weekly progress." style={{paddingHorizontal:0}}/>
     <View style={{marginTop:12}}>
       <GoalProgressCard />
       <ConnectedJourney />

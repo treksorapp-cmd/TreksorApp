@@ -16,7 +16,7 @@ export default function GroceryList(){
  useFocusEffect(useCallback(()=>{void reload()},[reload]));
  const change=async(task:string,fn:()=>Promise<unknown>)=>{if(!owner||working)return;setWorking(task);setError("");try{await fn();await reload()}catch(e){setError(e instanceof Error?e.message:"Unable to save. Try again.")}finally{setWorking(null)}};
  const unchecked=items.filter(x=>!x.checked),checked=items.filter(x=>x.checked);
- return <ScrollView keyboardShouldPersistTaps="handled" style={{flex:1,backgroundColor:colors.background}} contentContainerStyle={{paddingHorizontal:20,paddingTop:insets.top+layout.pageTop,paddingBottom:insets.bottom+48,gap:14}}>
+ return <ScrollView keyboardShouldPersistTaps="handled" style={{flex:1,backgroundColor:colors.background}} contentContainerStyle={{paddingHorizontal:20,paddingTop:insets.top+layout.pageTop,paddingBottom:insets.bottom+layout.pageBottom,gap:14}}>
   {!hasFixedHeader&&<Pressable accessibilityRole="button" accessibilityLabel="Go back" onPress={()=>router.back()} style={{height:44,width:44,justifyContent:"center"}}><Ionicons name="arrow-back" size={23} color={colors.text}/></Pressable>}
   <Text style={type.eyebrow}>BODY / NUTRITION</Text><Text accessibilityRole="header" style={type.page}>Shopping list</Text>
   <Text style={{color:colors.muted,fontSize:13,lineHeight:19}}>One list for your Treksor account. Open it from the app or website.</Text>

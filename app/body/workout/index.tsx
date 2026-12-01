@@ -2,7 +2,6 @@ import { colors, navyOverlay, layout, type } from "@/theme/architect";
 import {useReducedMotion} from "@/hooks/useReducedMotion";
 import BodyPageHeading from "@/components/BodyPageHeading";
 import Button from "@/components/ui/Button";
-import { playCompletionFeedback } from "@/lib/completion-feedback";
 import { useWorkoutStore } from "@/store/workout-store";
 import Ionicons from '@/components/ui/BrandIcon';
 import { ImageBackground } from "expo-image";
@@ -67,7 +66,7 @@ export default function GymScreen() {
                   <View><Text style={styles.statNumber}>{plan.location.toUpperCase()}</Text><Text style={styles.statLabel}>TRAINING LOCATION</Text></View>
                 </View>
                 <View style={styles.rule}/>
-                <Text style={styles.cardEyebrow}>THIS WEEK'S PROGRESS</Text>
+                <Text style={styles.cardEyebrow}>THIS WEEK&apos;S PROGRESS</Text>
                 <View style={styles.progressHeader}><Text style={styles.progressValue}>{completed} <Text style={styles.progressMuted}>/ {goal} sessions</Text></Text><Text style={styles.progressPercent}>{Math.round(progress * 100)}%</Text></View>
                 <View style={styles.track}><View style={[styles.trackFill,{width:`${progress * 100}%`}]}/></View>
                 <Text style={styles.weekCaption}>Monday – Sunday · Every session counts</Text>
@@ -109,8 +108,8 @@ export default function GymScreen() {
 
 const styles = StyleSheet.create({
   screen:{flex:1,backgroundColor:colors.background},
-  hero:{minHeight:240,justifyContent:"flex-end",overflow:"hidden"},
-  heroContent:{paddingLeft:22,paddingRight:22,paddingBottom:32,justifyContent:"flex-start"},
+  hero:{minHeight:100,justifyContent:"flex-start",overflow:"hidden"},
+  heroContent:{paddingLeft:layout.pageGutter,paddingRight:layout.pageGutter,paddingTop:layout.pageTop,justifyContent:"flex-start"},
   eyebrow:{color:"#D7B877",fontSize:11,fontWeight:"700",letterSpacing:2},
   heroTitle: { ...type.page, marginTop: 7 },
   heroSubtitle:{color:"#DDD7CB",fontSize:14,lineHeight:22,marginTop:8},

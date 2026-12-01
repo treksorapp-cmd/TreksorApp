@@ -7,7 +7,7 @@ import { useWalks } from '@/hooks/useWalks';
 import { useAuthStore } from '@/store/auth-store';
 import { dayKey, displayDay } from '@/lib/progress-metrics';
 import { saveWalk, removeWalk, walkTotals, type Walk } from '@/lib/walks';
-import { colors, surface, type } from '@/theme/architect';
+import { colors, layout, surface, type } from '@/theme/architect';
 export default function WalksScreen(){
   const {owner,rows,loading,error,now,reload}=useWalks();
   const [minutes,setMinutes]=useState(''),[saving,setSaving]=useState(false),[message,setMessage]=useState<{owner:string;text:string}|null>(null);
@@ -36,4 +36,4 @@ export default function WalksScreen(){
     <Text style={type.caption}>Private to your account on this phone. Walks are not yet synced to the website or imported from Apple Health, Garmin or a step sensor. {rows.length>30?'Showing your 30 most recent walks.':''}</Text>
   </ScrollView></SafeAreaView>;
 }
-const s=StyleSheet.create({screen:{flex:1,backgroundColor:colors.background},content:{padding:20,paddingBottom:40,gap:18},card:{...surface.card,gap:12},total:{...type.page,fontVariant:['tabular-nums']},input:{backgroundColor:colors.background,borderWidth:1,borderColor:colors.border,borderRadius:13,padding:14,minHeight:48,color:colors.text,fontSize:16},button:{backgroundColor:colors.gold,borderRadius:13,minHeight:48,padding:14,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:10},buttonText:{color:colors.background,fontWeight:'600',fontSize:15},error:{...type.body,color:colors.danger},entry:{...surface.card,padding:16,flexDirection:'row',alignItems:'center',gap:12},remove:{minWidth:44,minHeight:44,alignItems:'center',justifyContent:'center'}});
+const s=StyleSheet.create({screen:{flex:1,backgroundColor:colors.background},content:{paddingHorizontal:layout.pageGutter,paddingTop:layout.pageTop,paddingBottom:layout.pageBottom,gap:layout.cardGap},card:{...surface.card,gap:12},total:{...type.page,fontVariant:['tabular-nums']},input:{backgroundColor:colors.background,borderWidth:1,borderColor:colors.border,borderRadius:13,padding:14,minHeight:48,color:colors.text,fontSize:16},button:{backgroundColor:colors.gold,borderRadius:13,minHeight:48,padding:14,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:10},buttonText:{color:colors.background,fontWeight:'600',fontSize:15},error:{...type.body,color:colors.danger},entry:{...surface.card,padding:16,flexDirection:'row',alignItems:'center',gap:12},remove:{minWidth:44,minHeight:44,alignItems:'center',justifyContent:'center'}});

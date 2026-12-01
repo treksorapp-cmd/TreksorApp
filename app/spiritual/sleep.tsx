@@ -1,30 +1,58 @@
 import React,{useCallback,useState} from "react";
 import {Alert,ScrollView,Text,TouchableOpacity,View} from "react-native";
-import {router,useFocusEffect} from "expo-router";
+import {useFocusEffect} from "expo-router";
 import {useSafeAreaInsets} from "react-native-safe-area-context";
 import {colors,surface,type, layout } from "@/theme/architect";
 import BodyPageHeading from "@/components/BodyPageHeading";
 import {useAuthStore} from "@/store/auth-store";
-import {readBalance,updateBalance,dateKey} from "@/lib/balance/practice";
 import {healthAvailability,previewHealthSleep} from "@/lib/ecosystem/health-native";
 import {sleepNights,sleepOverview,sleepDuration,SleepNight} from "@/lib/balance/sleep";
 import {getSleepSnapshot,saveSleepSnapshot,deleteSleepSnapshot} from "@/api/sleep-snapshot";
-export default function Sleep(){
+export default function Sleep({embedded=false}:{embedded?:boolean}={}){
  const owner=useAuthStore(s=>s.user?.id),insets=useSafeAreaInsets(),available=healthAvailability();
- const [saved,setSaved]=useState<{owner:string;rows:SleepNight[];at:string}|null>(null),[draft,setDraft]=useState<{owner:string;rows:SleepNight[]}|null>(null),[rating,setRating]=useState<{owner:string;value:number}|null>(null),[source,setSource]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState("");
- const load=useCallback(async()=>{if(!owner)return;try{const [snapshot,balance]=await Promise.all([getSleepSnapshot(owner),readBalance(owner)]);if(useAuthStore.getState().user?.id===owner){setSaved(snapshot?{owner,rows:snapshot.snapshot.nights,at:snapshot.updatedAt}:null);setRating({owner,value:balance.wakeRatings[dateKey(new Date())]||0});setError("")}}catch{if(useAuthStore.getState().user?.id===owner)setError("Unable to refresh saved sleep records. Please retry.")}},[owner]);
+ const [saved,setSaved]=useState<{owner:string;rows:SleepNight[];at:string}|null>(null),[draft,setDraft]=useState<{owner:string;rows:SleepNight[]}|null>(null),[source,setSource]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState("");
+ const load=useCallback(async()=>{if(!owner)return;try{const snapshot=await getSleepSnapshot(owner);if(useAuthStore.getState().user?.id===owner){setSaved(snapshot?{owner,rows:snapshot.snapshot.nights,at:snapshot.updatedAt}:null);setError("")}}catch{if(useAuthStore.getState().user?.id===owner)setError("Unable to refresh saved sleep records. Please retry.")}},[owner]);
  useFocusEffect(useCallback(()=>{setDraft(null);void load();return()=>setDraft(null)},[load]));
  const own=saved?.owner===owner?saved:null,preview=draft?.owner===owner?draft:null,rows=preview?.rows??own?.rows??[],sources=[...new Map(rows.map(r=>[r.sourceId,r])).values()],selected=sources.find(r=>r.sourceId===source)?.sourceId||sources[0]?.sourceId||"",overview=sleepOverview(rows,selected);
  async function action(fn:()=>Promise<void>){if(busy)return;setBusy(true);setError("");try{await fn()}catch(e){if(useAuthStore.getState().user?.id===owner)setError(e instanceof Error?e.message:"Please try again")}finally{setBusy(false)}}
  const button=(label:string,run:()=>void,disabled=false)=><TouchableOpacity disabled={disabled} onPress={run} style={{minHeight:48,justifyContent:"center",alignItems:"center",backgroundColor:colors.gold,padding:14,borderRadius:13,opacity:disabled?.45:1}}><Text style={{fontSize:12,fontWeight:"800",color:"#17120B"}}>{label}</Text></TouchableOpacity>;
  function confirmSave(){if(!owner||!preview)return;Alert.alert("Save sleep duration privately?","Your last 30 days of available sleep-day totals, dates and source labels will be saved to your Treksor account for the app and website. No raw sleep stages, heart rate or morning ratings are uploaded. This replaces the previous sleep import.",[{text:"Cancel",style:"cancel"},{text:"Save privately",onPress:()=>void action(async()=>{await saveSleepSnapshot(owner,preview.rows);if(useAuthStore.getState().user?.id===owner){setDraft(null);await load()}})}])}
- return <ScrollView style={{flex:1,backgroundColor:colors.background}} contentContainerStyle={{paddingTop:insets.top + layout.pageTop,paddingBottom:insets.bottom+35}}><BodyPageHeading title="Your sleep journal" trail="BALANCE / SLEEP" subtitle="Notice your rest. Understand your rhythm."/><View style={{padding:22,gap:17}}>
- <View style={{...surface.card,gap:12,borderColor:"#59533F"}}><Text style={type.eyebrow}>CONNECTED SMARTWATCH · APPLE HEALTH</Text><Text style={type.body}>Wear a compatible smartwatch to bed and enable sleep tracking. Treksor reads available Apple Watch or Garmin sleep records through Apple Health, with your permission.</Text><Text style={type.caption}>{available==="ready"?"Review first. Nothing is uploaded until you choose to save.":"Sleep import needs the new Health-enabled iPhone build. Your currently installed Dev app may require an update."}</Text>{button(busy?"WORKING…":"REVIEW SMARTWATCH SLEEP",()=>void action(async()=>{if(!owner)throw Error("Sign in to your Treksor account first.");const next=sleepNights(await previewHealthSleep());if(useAuthStore.getState().user?.id===owner)setDraft({owner,rows:next})}),busy||available!=="ready")}</View>
- {!!error&&<TouchableOpacity onPress={load} style={surface.card}><Text accessibilityRole="alert" style={{color:colors.danger}}>{error}</Text></TouchableOpacity>}
- {preview&&<View style={{...surface.card,gap:12}}><Text style={type.eyebrow}>PREVIEW · NOT UPLOADED</Text><Text style={type.body}>{preview.rows.length?`${preview.rows.length} sleep-day records across the available sources.`:"No supported sleep records were returned. That may mean missing data or limited permissions. Apple does not disclose which."}</Text><Text style={type.caption}>Saving an empty preview clears the previous sleep import.</Text>{button("SAVE SLEEP TO MY ECOSYSTEM",confirmSave,busy)}<TouchableOpacity onPress={()=>setDraft(null)} style={{padding:12}}><Text style={{color:colors.gold}}>Discard preview</Text></TouchableOpacity></View>}
- <View style={{...surface.card,gap:14}}><Text style={type.section}>Your last seven nights.</Text><Text style={type.caption}>{preview?"Preview of available data":own?`Last saved ${new Date(own.at).toLocaleString()}`:"No smartwatch data saved yet. Missing nights are not zero hours."}</Text><View style={{flexDirection:"row",flexWrap:"wrap",gap:8}}>{sources.map(r=><TouchableOpacity key={r.sourceId} onPress={()=>setSource(r.sourceId)} accessibilityRole="tab" accessibilityState={{selected:r.sourceId===selected}} style={{padding:12,minHeight:44,borderWidth:1,borderColor:r.sourceId===selected?colors.gold:colors.border,borderRadius:12}}><Text style={{color:colors.gold,fontSize:12}}>{r.sourceName}</Text></TouchableOpacity>)}</View><Text style={type.page}>{sleepDuration(overview.average)}</Text><Text style={type.caption}>Average recorded sleep · {overview.nights} of 7 sleep-days available</Text><View style={{height:105,flexDirection:"row",alignItems:"flex-end",gap:9}}>{overview.days.map(d=><View key={d.date} style={{flex:1,alignItems:"center",gap:6}}><View accessibilityLabel={`${d.date}: ${sleepDuration(d.minutes)}`} style={{height:d.minutes===null?3:Math.max(6,d.minutes/Math.max(...overview.days.map(x=>x.minutes||0),1)*80),width:"100%",borderRadius:4,backgroundColor:d.minutes===null?colors.border:colors.gold}}/><Text style={type.caption}>{d.date.slice(-2)}</Text></View>)}</View><Text style={type.body}>{overview.change===null?"A comparison appears after at least 3 recorded nights in each of two consecutive 7-day periods.":`Recorded sleep was ${Math.abs(overview.change)} minutes ${overview.change>=0?"longer":"shorter"} per sleep-day than the previous week (${overview.previousNights} nights).`}</Text><Text style={type.caption}>Longer sleep alone does not prove better sleep or an effect from meditation. These are device estimates. One source at a time; awake and in-bed time are excluded. Overlapping asleep samples count once.</Text><Text style={type.caption}>A sleep-day runs noon to noon, labelled by its ending date, and may include naps. Dates follow the phone's timezone when imported.</Text></View>
- <View style={{...surface.card,gap:14}}><Text style={type.section}>How rested do you feel?</Text><Text style={type.body}>Your morning rating is different from a smartwatch measurement.</Text><View style={{flexDirection:"row",gap:9}}>{[1,2,3,4,5].map(value=><TouchableOpacity key={value} accessibilityRole="radio" accessibilityState={{checked:rating?.owner===owner&&rating.value===value}} accessibilityLabel={`${value} of 5 rested`} onPress={()=>void action(async()=>{if(!owner)throw Error("Sign in to save a morning rating.");await updateBalance(owner,d=>({...d,wakeRatings:{...d.wakeRatings,[dateKey(new Date())]:value}}));if(useAuthStore.getState().user?.id===owner)setRating({owner,value})})} style={{flex:1,minHeight:50,justifyContent:"center",alignItems:"center",backgroundColor:rating?.owner===owner&&rating.value===value?colors.gold:colors.surfaceRaised,borderRadius:12}}><Text style={{color:rating?.owner===owner&&rating.value===value?"#17120B":colors.text,fontWeight:"700"}}>{value}</Text></TouchableOpacity>)}</View><Text style={type.caption}>1 = not rested · 5 = very rested. Stored only on this phone, under your account.</Text></View>
- <View style={{...surface.card,gap:12}}><Text style={type.section}>A gentler evening.</Text><Text style={type.body}>Make a little room to settle before bed.</Text>{button("LEAVE THE DAY HERE · 5 MIN",()=>router.push({pathname:"/spiritual/practice",params:{id:"release"}}))}</View>
- {own&&button("DELETE SAVED SLEEP IMPORT",()=>{if(!owner)return;Alert.alert("Delete your sleep import?","Remove the saved sleep totals from Treksor and the website. Originals in Apple Health stay unchanged. Revoke future reading in iPhone Health settings separately.",[{text:"Cancel",style:"cancel"},{text:"Delete",style:"destructive",onPress:()=>void action(async()=>{await deleteSleepSnapshot(owner);if(useAuthStore.getState().user?.id===owner){setDraft(null);setSaved(null)}})}])},busy)}
- </View></ScrollView>
+ const content=<View style={{paddingHorizontal:embedded?0:22,paddingVertical:embedded?0:22,gap:14}}>
+ <View style={{...surface.card,gap:12,borderColor:"#59533F"}}>
+ <Text style={type.eyebrow}>APPLE HEALTH · SLEEP</Text>
+ <Text style={type.caption}>{available==="ready"?"Import your sleep records to see the last 7 nights. Nothing is saved without your confirmation.":"Sleep import requires a compatible Health-enabled iPhone build."}</Text>
+ {button(busy?"READING SLEEP…":preview?"REFRESH PREVIEW":"REVIEW SLEEP DATA",()=>void action(async()=>{if(!owner)throw Error("Sign in to your Treksor account first.");const next=sleepNights(await previewHealthSleep());if(useAuthStore.getState().user?.id===owner)setDraft({owner,rows:next})}),busy||available!=="ready")}
+ {preview&&<View style={{gap:10,borderTopWidth:1,borderTopColor:colors.border,paddingTop:12}}>
+  <Text style={type.caption}>{preview.rows.length?`Preview ready · ${preview.rows.length} sleep records · Not saved yet`:"No sleep records found. Check Apple Health permissions and sleep tracking."}</Text>
+  {preview.rows.length>0&&button("SAVE SLEEP DATA",confirmSave,busy)}
+  <TouchableOpacity accessibilityRole="button" onPress={()=>setDraft(null)} style={{paddingVertical:8,alignSelf:"flex-start"}}><Text style={{color:colors.gold,fontSize:12}}>Discard preview</Text></TouchableOpacity>
+ </View>}
+ {!!error&&<Text accessibilityRole="alert" style={{color:colors.danger}}>{error}</Text>}
+ </View>
+ <View style={{...surface.card,gap:14}}>
+  <Text style={type.section}>Last 7 nights</Text>
+  <Text style={type.caption}>{preview?"Preview · not saved":own?"Your latest saved sleep records":"Connect Apple Health to see your sleep pattern."}</Text>
+  {sources.length>1&&<View style={{flexDirection:"row",flexWrap:"wrap",gap:8}}>{sources.map(r=><TouchableOpacity key={r.sourceId} onPress={()=>setSource(r.sourceId)} accessibilityRole="tab" accessibilityState={{selected:r.sourceId===selected}} style={{padding:10,minHeight:40,borderWidth:1,borderColor:r.sourceId===selected?colors.gold:colors.border,borderRadius:12}}><Text style={{color:colors.gold,fontSize:12}}>{r.sourceName}</Text></TouchableOpacity>)}</View>}
+  {overview.nights>0?<View style={{gap:4}}>
+   <Text style={[type.page,{color:colors.gold}]}>{sleepDuration(overview.average)}</Text>
+   <Text style={type.caption}>Average time asleep · {overview.nights} of 7 nights recorded</Text>
+  </View>:<Text style={type.caption}>No recorded sleep for these seven nights.</Text>}
+  <View style={{flexDirection:"row",alignItems:"flex-end",gap:10,height:230,paddingTop:14}}>
+   {overview.days.map(d=>{
+    const weekday=new Date(d.date+"T12:00:00").toLocaleDateString(undefined,{weekday:"short"});
+    const h=d.minutes===null?0:Math.min(100,Math.max(3,d.minutes/600*100));
+    return <View key={d.date} style={{flex:1,alignItems:"center",justifyContent:"flex-end",gap:8,height:"100%"}}>
+     <View style={{height:174,width:"100%",justifyContent:"flex-end",alignItems:"center",borderBottomWidth:1,borderBottomColor:colors.border}}>
+      {d.minutes===null?<View style={{width:"78%",height:3,borderRadius:3,backgroundColor:colors.border,marginBottom:2}}/>:<View accessibilityLabel={`${weekday}: ${sleepDuration(d.minutes)} asleep`} style={{width:"78%",height:`${h}%`,minHeight:4,borderTopLeftRadius:6,borderTopRightRadius:6,backgroundColor:colors.gold}}/>}
+     </View>
+     <Text style={[type.caption,{fontSize:11}]}>{weekday}</Text>
+    </View>
+   })}
+  </View>
+ </View>
+ {own&&<TouchableOpacity accessibilityRole="button" disabled={busy} onPress={()=>{if(!owner)return;Alert.alert("Delete your sleep import?","Remove the saved sleep totals from Treksor and the website. Originals in Apple Health stay unchanged. Revoke future reading in iPhone Health settings separately.",[{text:"Cancel",style:"cancel"},{text:"Delete",style:"destructive",onPress:()=>void action(async()=>{await deleteSleepSnapshot(owner);if(useAuthStore.getState().user?.id===owner){setDraft(null);setSaved(null)}})}])}} style={{alignSelf:"center",padding:12}}><Text style={type.caption}>Delete saved sleep data</Text></TouchableOpacity>}
+
+ </View>;
+ if(embedded)return content;
+ return <ScrollView style={{flex:1,backgroundColor:colors.background}} contentContainerStyle={{paddingTop:insets.top + layout.pageTop,paddingBottom:insets.bottom+35}}><BodyPageHeading title="Your sleep journal" trail="BALANCE / SLEEP" subtitle="Your rest, at a glance."/>{content}</ScrollView>;
 }

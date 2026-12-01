@@ -36,7 +36,7 @@ export default function BeverageDetails() {
     <StatusBar style="light"/>
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:insets.bottom+48}}>
       <BodyPageHeading trail="BODY / BEVERAGES" title={beverage.name} style={{paddingTop:insets.top + layout.pageTop,paddingBottom:24}} />
-      <View style={{paddingHorizontal:22,marginBottom:22}}><NutritionArtwork source={beverage.backgroundImage} label={beverage.name}/></View>
+      <View style={{marginBottom:16}}><NutritionArtwork source={beverage.backgroundImage} label={beverage.name} height={245} cover position={beverage.id==="green-tonic"?"green-tonic-crop":beverage.id==="electro-boost"?"electro-boost-detail-crop":"upper-middle"} brighten/></View>
       <View style={styles.content}>
         <View style={styles.descriptionCard}>
           <Text style={styles.sectionEyebrow}>THE RITUAL</Text>
@@ -83,25 +83,25 @@ const styles=StyleSheet.create({
   heroTitle: { ...type.page, marginTop: 9 },
   heroCaption:{color:"#D8D6D2",fontSize:11,letterSpacing:1.7,marginTop:9,fontWeight:"600"},
   content:{paddingHorizontal:20},
-  descriptionCard:{borderRadius:20,backgroundColor:GLASS,borderWidth:1,borderColor:BORDER,padding:20,marginBottom:28},
-  sectionEyebrow:{color:"#D7B877",fontSize:10,fontWeight:"700",letterSpacing:1.5},
-  description:{fontSize:14,color:"#C8CCD0",lineHeight:22,marginTop:10},
+  descriptionCard:{borderRadius:17,backgroundColor:GLASS,borderWidth:1,borderColor:BORDER,padding:17,marginBottom:22},
+  sectionEyebrow:{color:"#D7B877",fontSize:12,fontWeight:"700",letterSpacing:1.2},
+  description:{fontSize:16,color:"#C8CCD0",lineHeight:25,marginTop:10},
   lead:{fontSize:16,color:"#FFFFFF",fontWeight:"600",lineHeight:24},
   sectionHeader:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:12,marginBottom:15},
   sectionTitle: { ...type.section, marginTop: 6 },
   quantity:{maxWidth:"47%",flexDirection:"row",alignItems:"center",gap:7,backgroundColor:GLASS,borderWidth:1,borderColor:BORDER,paddingHorizontal:11,paddingVertical:9,borderRadius:14},
-  quantityText:{color:"#E1E8EC",fontSize:11,flexShrink:1},
+  quantityText:{color:"#E1E8EC",fontSize:14,flexShrink:1},
   ingredients:{backgroundColor:GLASS,borderWidth:1,borderColor:BORDER,borderRadius:20,paddingHorizontal:16,paddingVertical:3},
   ingredientRow:{minHeight:66,flexDirection:"row",alignItems:"center",gap:12,borderBottomWidth:1,borderBottomColor:colors.border,paddingVertical:10},
   numberCircle:{height:32,width:32,borderRadius:11,backgroundColor:"rgba(193,227,244,0.085)",alignItems:"center",justifyContent:"center"},
-  number:{fontSize:11,fontWeight:"700",color:"#D6E8F2"},
+  number:{fontSize:13,fontWeight:"700",color:"#D6E8F2"},
   ingredientName:{flex:1,color:"#FFFFFF",fontSize:14,fontWeight:"600",lineHeight:19},
-  amount:{color:"#D5C29B",fontSize:12,fontWeight:"600",textAlign:"right",maxWidth:"37%",lineHeight:17},
+  amount:{color:"#D5C29B",fontSize:14,fontWeight:"600",textAlign:"right",maxWidth:"37%",lineHeight:17},
   references:{marginTop:27,backgroundColor:colors.surface,borderRadius:18,padding:16},
   safetyRow:{flexDirection:"row",alignItems:"flex-start",gap:10},
-  safetyText:{color:"#B8BEC2",fontSize:12,lineHeight:18,flex:1},
+  safetyText:{color:"#B8BEC2",fontSize:14,lineHeight:21,flex:1},
   sourcesToggle:{flexDirection:"row",alignItems:"center",gap:10,marginTop:17,paddingTop:14,borderTopWidth:1,borderTopColor:colors.border},
-  sourcesLabel:{color:"#E5E9EB",fontSize:11,fontWeight:"700",letterSpacing:0.8,flex:1},
+  sourcesLabel:{color:"#E5E9EB",fontSize:13,fontWeight:"700",letterSpacing:0.5,flex:1},
   sourceLink:{flexDirection:"row",alignItems:"center",gap:12,paddingVertical:12,borderBottomWidth:1,borderBottomColor:colors.border},
-  sourceText:{flex:1,color:"#C8CDD1",fontSize:12,lineHeight:18},
+  sourceText:{flex:1,color:"#C8CDD1",fontSize:14,lineHeight:21},
 });

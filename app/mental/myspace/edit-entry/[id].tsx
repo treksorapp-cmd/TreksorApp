@@ -1,4 +1,4 @@
-import { colors } from "@/theme/architect";
+import { colors, layout } from "@/theme/architect";
 import Button from "@/components/ui/Button";
 import BodyPageHeading from "@/components/BodyPageHeading";
 import {useReflectionContext} from "@/hooks/useReflectionContext";
@@ -95,7 +95,7 @@ export default function EditEntryScreen() {
 
   if (!entry) {
     return (
-      <View style={[styles.container, { paddingTop: insets.top }]}>
+      <View style={[styles.container, { paddingTop: insets.top + layout.pageTop }]}>
         <StatusBar style="light" />
         <View style={styles.errorContainer}>
           <Text style={styles.errorText}>Entry not found</Text>
@@ -108,7 +108,7 @@ export default function EditEntryScreen() {
   }
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top }]}>
+    <View style={[styles.container, { paddingTop: insets.top + layout.pageTop }]}>
       <StatusBar style="light" />
 
       <BodyPageHeading trail={trail} title="Edit reflection" onBack={handleBack} style={{paddingTop:12,paddingBottom:16}} />

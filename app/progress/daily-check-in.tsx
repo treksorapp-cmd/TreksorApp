@@ -2,7 +2,7 @@ import { colors, layout } from "@/theme/architect";
 import BodyPageHeading from "@/components/BodyPageHeading";
 import {useSafeAreaInsets} from "react-native-safe-area-context";
 import React,{useEffect,useState} from "react";
-import {Alert,KeyboardAvoidingView,Platform,Pressable,ScrollView,Text,TextInput,TouchableOpacity,View} from "react-native";
+import {Alert,KeyboardAvoidingView,Platform,Pressable,ScrollView,Text,TextInput,View} from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import Ionicons from '@/components/ui/BrandIcon';
 import {router} from "expo-router";
@@ -34,11 +34,7 @@ export default function DailyCheckIn(){
  };
 
  return <KeyboardAvoidingView style={{flex:1,backgroundColor:colors.background}} behavior={Platform.OS==="ios"?"padding":undefined}>
-  <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{padding:22,paddingTop:insets.top + layout.pageTop,paddingBottom:insets.bottom+40}}>
-   <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" onPress={()=>router.back()} style={{width:44,height:44,justifyContent:"center",marginBottom:12}}>
-    <Ionicons name="arrow-back" size={24} color={colors.text}/>
-   </TouchableOpacity>
-
+  <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{padding:22,paddingTop:insets.top + layout.pageTop,paddingBottom:insets.bottom+layout.pageBottom}}>
    <BodyPageHeading trail="PROGRESS" title="Daily check-in" style={{marginHorizontal:-22,paddingRight:22}} />
    <Text style={{color:colors.secondary,fontSize:14,lineHeight:22,marginTop:10}}>A quiet moment to notice where you are. No judgment, just awareness.</Text>
 

@@ -166,7 +166,7 @@ export default function MySpaceScreen() {
         </View>
         <Text style={{color:"#D7B877",marginTop:10}}>{moodTrend.length?`Average: ${(moodTrend.reduce((sum,item)=>sum+item.score,0)/moodTrend.length).toFixed(1)} / 5 · ${moodTrend.length} recorded days`:"No moods recorded yet. Save a reflection with a mood to start your chart."}</Text>
       </View>
-      <View style={{paddingHorizontal:20}}><Button iconName="create-outline" onPress={()=>router.push({pathname:"/mental/myspace/new-entry",params:{pillar:origin}})}>TODAY'S ENTRY</Button></View>
+      <View style={{paddingHorizontal:20}}><Button iconName="create-outline" onPress={()=>router.push({pathname:"/mental/myspace/new-entry",params:{pillar:origin}})}>TODAY&apos;S ENTRY</Button></View>
       <View style={{paddingHorizontal:20}}><Button iconName="images-outline" onPress={()=>router.push("/mind/moments")}>MY MOMENTS & PHOTO CALENDAR</Button></View>
       {/* Thoughts List */}
       <View style={{paddingHorizontal:20,gap:16,paddingVertical:10}}>
@@ -198,7 +198,7 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
-    paddingTop: 10,
+    paddingTop: layout.pageTop,
   },
   cardHeader: {
     marginBottom: 16,

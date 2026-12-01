@@ -258,7 +258,7 @@ const styles = StyleSheet.create({
   listContainer: {
     paddingHorizontal: 20,
     paddingVertical: 8,
-    paddingBottom: 100,
+    paddingBottom: layout.pageBottom,
     gap: 20,
   },
   footerLoader: {

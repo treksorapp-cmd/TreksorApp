@@ -1,0 +1,272 @@
+import React, { useState } from 'react';
+import { ActivityIndicator, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import Icon from '@/components/ui/BrandIcon';
+import Svg, { Circle, Line, Path } from 'react-native-svg';
+import { dayDate, displayDay } from '@/lib/progress-metrics';
+import { buildProgressSummary, type RecentProgress } from '@/lib/progress-summary';
+import { colors, type } from '@/theme/architect';
+
+type Props = {
+  children?: React.ReactNode; unavailable?: boolean;
+  summary: ReturnType<typeof buildProgressSummary>; period: 7 | 30 | 180 | 365; periodOffset: number; onNavigate: (direction: number) => void;
+  loading: boolean; error: boolean; onRetry: () => void;
+  health: { loading: boolean; error: boolean; hasSnapshot: boolean; savedAt: string | null };
+  onConnections: () => void; onEvent: (event: RecentProgress) => void; onDetails: () => void;
+  onPeriod: (period: 7 | 30 | 180 | 365) => void; onDay: (date: string) => void;
+};
+
+// Each plotted point is the cumulative number of active calendar days in the selected window.
+// Flat segments mean no recorded activity; rises correspond exactly to highlighted calendar dates.
+function ActivityTrend({ days, period }: { days: { date: string; active: boolean }[]; period: 7 | 30 | 180 | 365 }) {
+  const left = 9, right = 311, top = 11, bottom = 65;
+  const total = days.filter(day => day.active).length;
+  let running = 0;
+  const values = days.map(day => { if (day.active) running += 1; return running; });
+  const max = Math.max(1, total);
+  const points = [{ x: left, y: bottom }, ...values.map((value, i) => ({
+    x: left + (i + 1) * (right - left) / Math.max(1, days.length),
+    y: bottom - value / max * (bottom - top),
+  }))];
+  const path = points.map((point, i) => (i ? 'L' : 'M') + ' ' + point.x.toFixed(2) + ' ' + point.y.toFixed(2)).join(' ');
+  const filled = path + ' L ' + right + ' ' + bottom + ' Z';
+  const first = days[0] ? dayDate(days[0].date) : null;
+  const last = days[days.length - 1] ? dayDate(days[days.length - 1].date) : null;
+  const dateLabel = (date: Date | null) => date?.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) ?? '';
+  return <View style={s.trend}>
+    <View style={s.trendHeader}><Text style={s.trendTitle}>ACTIVE DAYS OVER TIME</Text><Text style={s.trendSubtitle}>{total} total</Text></View>
+    <Svg width="100%" height={74} viewBox="0 0 320 74" accessibilityLabel={total + ' cumulative active days from ' + dateLabel(first) + ' to ' + dateLabel(last)}>
+      <Line x1={left} y1={bottom} x2={right} y2={bottom} stroke={colors.border} strokeWidth={1}/>
+      <Line x1={left} y1={top} x2={right} y2={top} stroke={colors.border} strokeWidth={0.6} strokeDasharray="3 5"/>
+      <Path d={filled} fill="rgba(215,184,119,0.10)"/>
+      <Path d={path} fill="none" stroke={colors.gold} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round"/>
+      {points.slice(1).map((point, index) => days[index]?.active ? <Circle key={days[index].date} cx={point.x} cy={point.y} r={period === 7 ? 3.3 : 2.5} fill={colors.gold} stroke={colors.surfaceRaised} strokeWidth={1}/> : null)}
+    </Svg>
+    <View style={s.trendAxis}><Text style={s.trendAxisText}>{dateLabel(first)}</Text><Text style={s.trendAxisText}>{dateLabel(last)}</Text></View>
+    <Text style={s.trendFootnote}>Each rise = one recorded active day</Text>
+  </View>;
+}
+
+function CalendarDay({ day, period, isToday, onDay }: {
+  day: { date: string; active: boolean }; period: 7 | 30 | 180 | 365; isToday: boolean; onDay: (date: string) => void;
+}) {
+  const date = dayDate(day.date);
+  return <TouchableOpacity onPress={() => onDay(day.date)} accessibilityRole="button" style={s.day}
+    accessibilityLabel={displayDay(day.date) + ': ' + (day.active ? 'activity recorded' : 'no record')}>
+    {period === 7 && <Text style={s.dayLabel}>{date?.toLocaleDateString(undefined, {weekday: 'short'})?.slice(0, 2)}</Text>}
+    <View style={[s.dayCircle, day.active && s.dayActive, isToday && s.dayToday]}><Text style={[s.dayNumber, day.active && s.dayNumberActive]}>{date?.getDate()}</Text></View>
+    {period === 7 && <View style={[s.dayMarker, day.active && s.dayMarkerActive]}/>}
+  </TouchableOpacity>;
+}
+
+export default function ProgressSummary({ children, unavailable=false, summary, period, periodOffset, onNavigate, loading, error, onRetry, health, onConnections, onEvent, onDetails, onPeriod, onDay }: Props) {
+  const [insightsOpen, setInsightsOpen] = useState(false);
+  const active = summary.activeDays;
+  const recorded = summary.recent.length;
+  const watchSessions = summary.watch.sessions;
+  const watchMinutes = summary.watch.minutes;
+  const elapsedDays = summary.days.length;
+  const share = elapsedDays ? active / elapsedDays : 0;
+  const wins = active === 0
+    ? 'Start with one action today.'
+    : share >= 0.8 ? `${active} active days. Great consistency.`
+    : share >= 0.45 ? `${active} active days. Keep the momentum.`
+    : `${active} active ${active === 1 ? 'day' : 'days'}. Keep going.`;
+  const nextStep = active === 0
+    ? 'Record one action today.'
+    : active === elapsedDays
+      ? 'Protect your momentum with time to recover.'
+      : 'Try adding one more active day this ' + (period === 7 ? 'week.' : period === 30 ? 'month.' : 'period.');
+  const periodName = period === 7 ? 'LAST 7 DAYS' : period === 30 ? 'MONTH' : period === 180 ? 'SIX MONTHS' : 'YEAR';
+  const firstDate = dayDate(summary.days[0]?.date ?? '') ?? new Date();
+  const lastDate = dayDate(summary.days[summary.days.length-1]?.date ?? '') ?? new Date();
+  const monthBuckets = Array.from({length: period === 180 ? 6 : 12}, (_, i) => {
+    const start = new Date(firstDate.getFullYear(), firstDate.getMonth() + i, 1, 12);
+    const key = start.getFullYear() + '-' + String(start.getMonth()+1).padStart(2,'0');
+    const days = summary.days.filter(day => day.date.startsWith(key));
+    return { key, label: start.toLocaleDateString(undefined,{month:'short'}), active: days.filter(day=>day.active).length, total: days.length };
+  });
+  const dataCaution = error || health.error || health.loading;
+  const at = health.savedAt ? new Date(health.savedAt) : null;
+  const imported = at && Number.isFinite(+at) ? at.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : null;
+  const healthLabel = health.loading ? 'Apple Health · Syncing' : health.error ? 'Apple Health · Retry' : health.hasSnapshot ? 'Apple Health · ' + (imported || 'Connected') : 'Connect Apple Health';
+  return <>
+    <View style={s.summary}>
+      <View style={s.periodHeader}><Text style={s.eyebrow}>ACTIVITY</Text></View>
+      <View style={s.periodOptions}>{([7,30,180,365] as const).map(value => <TouchableOpacity key={value} accessibilityRole="button" accessibilityLabel={value===7?'Last seven days':value===30?'Calendar month':value===180?'Six months':'Year'} accessibilityState={{selected:period===value}} onPress={()=>onPeriod(value)} style={[s.periodOption,period===value&&s.periodSelected]}><Text style={[s.periodText,period===value&&s.periodTextSelected]}>{value===7?'7D':value===30?'MONTH':value===180?'6 MONTH':'YEAR'}</Text></TouchableOpacity>)}</View>
+      <View style={s.rangeNav}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Previous period" onPress={()=>onNavigate(1)} style={s.navButton}><Icon name="chevron-back" size={19} color={colors.gold}/></TouchableOpacity>
+        <Text style={s.rangeText}>{period===30?firstDate.toLocaleDateString(undefined,{month:'long',year:'numeric'}):firstDate.toLocaleDateString(undefined,{month:'short',year:'numeric'})+' – '+lastDate.toLocaleDateString(undefined,{month:'short',year:'numeric'})}</Text>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Next period" disabled={periodOffset===0} onPress={()=>onNavigate(-1)} style={[s.navButton,periodOffset===0&&s.navDisabled]}><Icon name="chevron-forward" size={19} color={periodOffset===0?colors.muted:colors.gold}/></TouchableOpacity>
+      </View>
+      {unavailable ? <Text style={s.caption}>Progress unavailable</Text> : loading ? <View style={s.loading}><ActivityIndicator color={colors.gold}/><Text style={s.caption}>Loading…</Text></View> : <>
+        <View accessible accessibilityLabel={summary.activeDays + ' of ' + summary.days.length + ' elapsed days with recorded activity'} style={s.scoreRow}><Text style={s.score}>{summary.activeDays}<Text style={s.denominator}> / {summary.days.length}</Text></Text><Text style={s.scoreLabel}>active days</Text></View>
+        {period >= 180 ? (
+          <View style={s.monthlyPanel}>
+            <Text style={s.trendTitle}>ACTIVE DAYS BY MONTH</Text>
+            <View style={s.monthlyGrid}>
+              {monthBuckets.map(month => (
+                <View key={month.key} style={s.monthBucket}>
+                  <Text style={s.monthCount}>{month.active}</Text>
+                  <View style={s.monthTrack}>
+                    <View style={[s.monthFill,{height: (month.total ? month.active / month.total : 0) * 100 + '%'}]}/>
+                  </View>
+                  <Text style={s.monthLabel}>{month.label}</Text>
+                </View>
+              ))}
+            </View>
+          </View>
+        ) : (
+          <View style={s.calendar}>
+            <View style={s.calendarTop}>
+              <Text style={s.calendarTitle}>{period === 7 ? 'Last 7 days' : firstDate.toLocaleDateString(undefined,{month:'long',year:'numeric'})}</Text>
+              <View style={s.legendCompact}><View style={s.legendDot}/><Text style={s.legendText}>Recorded</Text></View>
+            </View>
+            {period === 30 ? (() => {
+              const first = firstDate;
+              const daysInMonth = new Date(first.getFullYear(),first.getMonth()+1,0).getDate();
+              const offset = (new Date(first.getFullYear(),first.getMonth(),1).getDay()+6)%7;
+              const byDate = new Map(summary.days.map(day=>[day.date,day]));
+              return <>
+                <View style={s.weekdays}>{['M','T','W','T','F','S','S'].map((name,index)=><Text key={index} style={s.weekday}>{name}</Text>)}</View>
+                <View style={s.days}>
+                  {Array.from({length:offset},(_,index)=><View key={'blank-'+index} style={s.day}/>)}
+                  {Array.from({length:daysInMonth},(_,index)=>{
+                    const date = new Date(first.getFullYear(),first.getMonth(),index+1,12);
+                    const key = date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0');
+                    const day = byDate.get(key);
+                    return day ? <CalendarDay key={key} day={day} period={30} isToday={key===summary.days[summary.days.length-1]?.date && periodOffset===0} onDay={onDay}/> : <View key={key} style={s.day}><View style={s.dayFuture}><Text style={s.futureNumber}>{index+1}</Text></View></View>;
+                  })}
+                </View>
+              </>;
+            })() : <View style={s.days}>{summary.days.map(day=><CalendarDay key={day.date} day={day} period={period} isToday={day.date===summary.days[summary.days.length-1]?.date && periodOffset===0} onDay={onDay}/>)}</View>}
+          </View>
+        )}
+        <ActivityTrend days={summary.days} period={period}/>
+      </>}
+      {!loading && !unavailable && <TouchableOpacity accessibilityRole="button" accessibilityLabel="View progress insights" onPress={() => setInsightsOpen(true)} activeOpacity={0.84} style={s.insightCard}>
+        <View style={s.flex}><Text style={s.insightWin} numberOfLines={2}>{wins}</Text><Text style={s.insightHint}>View insights</Text></View>
+        <Icon name="chevron-forward" color={colors.gold} size={19}/>
+      </TouchableOpacity>}
+      {(health.hasSnapshot && !health.loading || error || health.error) && <View style={s.importStatus}>
+        {health.hasSnapshot && !health.loading && <View style={s.importInfo}><Icon name="watch-outline" size={17} color={colors.gold}/><Text style={s.watchTitle} numberOfLines={2}>{summary.watch.sessions} imported workouts · {summary.watch.minutes} min</Text></View>}
+        {(error || health.error) && <TouchableOpacity accessibilityRole="button" accessibilityLabel="Retry progress sync" onPress={onRetry} style={s.retry}><Icon name="refresh-outline" size={15} color={colors.gold}/><Text style={s.retryText}>Retry sync</Text></TouchableOpacity>}
+      </View>}
+    </View>
+    <View style={s.actions}>{children}</View>
+    <TouchableOpacity accessibilityRole="button" accessibilityLabel="Explore activity calendar and daily details" onPress={onDetails} style={s.detailsLink}><View style={s.flex}><Text style={s.detailsTitle}>Explore activity</Text></View><Icon name="chevron-forward" color={colors.gold} size={19}/></TouchableOpacity>
+    <TouchableOpacity accessibilityRole="button" accessibilityLabel="Review saved workouts and Apple Health import settings" onPress={onConnections} style={s.connection}><Icon name="watch-outline" color={colors.muted} size={20}/><Text accessibilityLiveRegion="polite" style={s.healthStatus}>{healthLabel}</Text><Icon name="chevron-forward" color={colors.muted} size={17}/></TouchableOpacity>
+    <Modal visible={insightsOpen} transparent animationType="slide" onRequestClose={() => setInsightsOpen(false)}>
+      <View style={s.insightBackdrop}><View style={s.insightSheet}>
+        <View style={s.insightSheetTop}><Text style={s.insightEyebrow}>{periodName} · IN REVIEW</Text><TouchableOpacity accessibilityRole="button" accessibilityLabel="Close progress details" onPress={() => setInsightsOpen(false)} style={s.closeButton}><Icon name="close" color={colors.text} size={23}/></TouchableOpacity></View>
+        <ScrollView contentContainerStyle={s.insightSheetContent}>
+          <Text style={s.insightTitle}>Your progress</Text>
+          <Text style={s.insightWin}>{wins}</Text>
+          {dataCaution && <Text style={s.insightFootnote}>Some data is still syncing.</Text>}
+          <View style={s.insightMetrics}>
+            <View style={s.insightMetric}><Text style={s.insightValue}>{active} / {elapsedDays}</Text><Text style={s.caption}>Active days</Text></View>
+            <View style={s.insightMetric}><Text style={s.insightValue}>{recorded}</Text><Text style={s.caption}>Recorded activity entries</Text></View>
+            {health.hasSnapshot && <><View style={s.insightMetric}><Text style={s.insightValue}>{watchSessions}</Text><Text style={s.caption}>Apple Health workouts</Text></View><View style={s.insightMetric}><Text style={s.insightValue}>{watchMinutes}</Text><Text style={s.caption}>Apple Health minutes</Text></View></>}
+          </View>
+          <Text style={s.insightSubheading}>YOUR NEXT STEP</Text><Text style={s.insightBody}>{nextStep}</Text>
+          <Text style={s.insightFootnote}>Based on Treksor and Apple Health records. Active days are counted once per day; workouts from different sources may overlap.</Text>
+          <TouchableOpacity accessibilityRole="button" onPress={() => setInsightsOpen(false)} style={s.insightDone}><Text style={s.insightDoneText}>Keep going</Text></TouchableOpacity>
+        </ScrollView>
+      </View></View>
+    </Modal>
+  </>;
+}
+
+const s = StyleSheet.create({
+  trend: { borderRadius: 14, backgroundColor: colors.surfaceRaised, paddingHorizontal: 12, paddingTop: 11, paddingBottom: 8, gap: 2 },
+  trendHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  trendTitle: { color: colors.gold, fontSize: 11, lineHeight: 15, fontWeight: '700', letterSpacing: 0.8 },
+  trendSubtitle: { color: colors.muted, fontSize: 11, lineHeight: 15 },
+  trendAxis: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 1 },
+  trendAxisText: { color: colors.muted, fontSize: 11, lineHeight: 15 },
+  trendFootnote: { color: colors.muted, fontSize: 10, lineHeight: 14, marginTop: 2 },
+  monthSection: { gap: 7 },
+  monthTitle: { color: colors.text, fontSize: 12, lineHeight: 17, fontWeight: '600', marginTop: 3 },
+
+  insightCard: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 7, paddingBottom: 3, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 51 },
+  insightHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  insightEyebrow: { ...type.eyebrow, color: colors.gold, fontSize: 11, lineHeight: 15, letterSpacing: 0.9 },
+  insightWin: { color: colors.text, fontSize: 14, lineHeight: 19, fontWeight: '600' },
+  insightHint: { color: colors.gold, fontSize: 12, lineHeight: 17, marginTop: 2 },
+  insightNext: { color: colors.secondary, fontSize: 14, lineHeight: 18 },
+  insightLink: { color: colors.gold, fontSize: 14, fontWeight: '600', marginTop: 4 },
+  insightBackdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.75)' },
+  insightSheet: { backgroundColor: colors.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, borderColor: colors.border, borderWidth: 1, maxHeight: '85%' },
+  insightSheetTop: { paddingHorizontal: 22, paddingTop: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  closeButton: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
+  insightSheetContent: { paddingHorizontal: 22, paddingBottom: 42, paddingTop: 12, gap: 16 },
+  insightTitle: { ...type.section, color: colors.text },
+  insightMetrics: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  insightMetric: { width: '47%', flexGrow: 1, padding: 15, borderRadius: 13, backgroundColor: colors.surfaceRaised, gap: 4 },
+  insightValue: { color: colors.gold, fontSize: 26, fontWeight: '600' },
+  insightSubheading: { color: colors.gold, fontSize: 13, fontWeight: '600' },
+  insightBody: { ...type.body, color: colors.text },
+  insightFootnote: { color: colors.muted, fontSize: 13, lineHeight: 17 },
+  insightDone: { backgroundColor: colors.gold, padding: 15, borderRadius: 12, alignItems: 'center', marginTop: 6 },
+  insightDoneText: { color: colors.background, fontSize: 14, fontWeight: '700' },
+  summary: { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: 18, paddingHorizontal: 15, paddingTop: 9, paddingBottom: 11, gap: 6 },
+  eyebrow: { ...type.eyebrow, fontSize: 12 },
+  importStatus: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 9, flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: 12, rowGap: 4, justifyContent: 'space-between' },
+  importInfo: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 28, flexShrink: 1 },
+  retryText: { color: colors.gold, fontSize: 13, lineHeight: 18, fontWeight: '700' },
+  watchSummary: { flexDirection: 'row', alignItems: 'center', gap: 9, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 10 },
+  watchTitle: { color: colors.secondary, fontSize: 13, lineHeight: 18, fontWeight: '500' },
+  periodHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 30 },
+  periodOptions: { flexDirection: 'row', gap: 7, width: '100%' },
+  periodOption: { flex: 1, minWidth: 0, minHeight: 43, paddingHorizontal: 3, justifyContent: 'center', alignItems: 'center', borderRadius: 12, borderWidth: 1, borderColor: colors.border },
+  periodSelected: { borderColor: colors.gold, backgroundColor: colors.surfaceRaised },
+  periodText: { color: colors.muted, fontSize: 11, fontWeight: '700', letterSpacing: 0.2 },
+  periodTextSelected: { color: colors.gold },
+  rangeNav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  rangeText: { color: colors.secondary, fontSize: 13, fontWeight: '600', textAlign: 'center', flex: 1 },
+  navButton: { width: 40, height: 36, borderRadius: 10, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+  navDisabled: { opacity: 0.35 },
+  monthlyPanel: { backgroundColor: colors.surfaceRaised, borderRadius: 15, padding: 12, gap: 12 },
+  monthlyGrid: { flexDirection: 'row', alignItems: 'flex-end', gap: 5, minHeight: 112 },
+  monthBucket: { flex: 1, minWidth: 0, alignItems: 'center', gap: 5 },
+  monthCount: { color: colors.gold, fontSize: 10, fontWeight: '600' },
+  monthTrack: { height: 72, width: '75%', maxWidth: 24, backgroundColor: colors.border, borderRadius: 5, overflow: 'hidden', justifyContent: 'flex-end' },
+  monthFill: { backgroundColor: colors.gold, width: '100%', borderRadius: 5 },
+  monthLabel: { color: colors.muted, fontSize: 9, fontWeight: '600' },
+  scoreRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', gap: 7, marginTop: -4, marginBottom: -3 },
+  score: { color: colors.gold, fontSize: 34, lineHeight: 38, fontWeight: '600', fontVariant: ['tabular-nums'] },
+  denominator: { fontSize: 18, color: colors.muted, fontWeight: '400' }, scoreLabel: { color: colors.secondary, fontSize: 13, lineHeight: 18 },
+  calendar: { backgroundColor: colors.surfaceRaised, borderRadius: 15, paddingHorizontal: 10, paddingTop: 8, paddingBottom: 8, gap: 5 },
+  calendarTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingHorizontal: 3 },
+  calendarTitle: { color: colors.text, fontSize: 13, lineHeight: 18, fontWeight: '600' },
+  rangeLabel: { color: colors.secondary, fontSize: 11, lineHeight: 16, paddingHorizontal: 3 },
+  rangeHint: { color: colors.muted, fontSize: 10, lineHeight: 14, paddingHorizontal: 3 },
+  dayFuture: { width:34,height:34,justifyContent:'center',alignItems:'center',opacity:0.3 },
+  futureNumber: { color:colors.muted,fontSize:12 },
+  monthMap: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 5 },
+  mapCell: { width: '16.6667%', minHeight: 36, alignItems: 'center', justifyContent: 'center' },
+  legendCompact: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  legendDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.gold },
+  legendText: { color: colors.muted, fontSize: 11, lineHeight: 15 },
+  weekdays: { flexDirection: 'row', marginBottom: -4 },
+  weekday: { width: '14.2857%', textAlign: 'center', color: colors.muted, fontSize: 11, lineHeight: 16 },
+  days: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 4 },
+  day: { width: '14.2857%', alignItems: 'center', justifyContent: 'center', gap: 5, minHeight: 38 },
+  dayCircle: { width: 34, height: 34, borderRadius: 12, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, justifyContent: 'center', alignItems: 'center' },
+  dayActive: { backgroundColor: colors.gold, borderColor: colors.gold },
+  dayToday: { borderColor: colors.gold, borderWidth: 2 },
+  dayNumber: { color: colors.secondary, fontSize: 12, lineHeight: 16, fontWeight: '600' },
+  dayNumberActive: { color: colors.background },
+  dayLabel: { color: colors.muted, fontSize: 11, lineHeight: 14 },
+  dayMarker: { width: 4, height: 4, borderRadius: 2, backgroundColor: 'transparent' },
+  dayMarkerActive: { backgroundColor: colors.gold },
+  caption: { color: colors.muted, fontSize: 13, lineHeight: 17, flexShrink: 1 },
+  actions: { marginTop: 12, marginBottom: 2 },
+  healthStatus: { color: colors.muted, fontSize: 14, lineHeight: 18, flexShrink: 1 },
+  connection: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', gap: 9, minHeight: 44, marginTop: 3, paddingHorizontal: 7 },
+  link: { color: colors.gold, fontSize: 14, fontWeight: '600', lineHeight: 21 }, flex: { flex: 1, minWidth: 0 },
+  loading: { minHeight: 130, justifyContent: 'center', alignItems: 'center', gap: 10 }, retry: { alignSelf: 'flex-start', minHeight: 38, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surfaceRaised }, error: { color: colors.danger, fontSize: 14, lineHeight: 21 },
+  detailsLink: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 7, minHeight: 48, paddingVertical: 10, paddingHorizontal: 14, borderWidth: 1, borderColor: colors.border, borderRadius: 16, backgroundColor: colors.surface }, detailsTitle: { color: colors.text, fontSize: 15, fontWeight: "600" },
+  sectionHeading: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginTop: 20 }, title: { ...type.card, flexShrink: 1 }, textButton: { minHeight: 44, justifyContent: 'center' },
+  event: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 15, borderBottomWidth: 1, borderBottomColor: colors.border }, eventTitle: { color: colors.text, fontSize: 15, lineHeight: 19, fontWeight: '600' },
+  empty: { paddingVertical: 20, color: colors.muted, fontSize: 14, lineHeight: 22 },
+});

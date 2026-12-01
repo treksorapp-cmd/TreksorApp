@@ -211,7 +211,7 @@ const styles = StyleSheet.create({
     padding: 20,
     justifyContent: "flex-start",
     flexGrow: 1,
-    paddingBottom: 100,
+    paddingBottom: layout.pageBottom,
   },
   section: {
     marginBottom: 20,

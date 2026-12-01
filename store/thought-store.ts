@@ -4,13 +4,14 @@ const CONTENT_FEED = "https://treksor-admin-production.up.railway.app/api/public
 import { PowerThought } from "@/types/powerThought";
 import { create } from "zustand";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { loadContentNotificationState } from "@/api/content-notification-state";
 
 interface PowerThoughtState {
   powerThoughts: PowerThought[]
   loading: boolean;
   error: string | null;
-  fetchPowerThoughts: () => Promise<void>;
-  markPowerThoughtAsRead: (id: string) => void;
+  fetchPowerThoughts: (owner?:string) => Promise<void>;
+  markPowerThoughtAsRead: (id: string,owner?:string) => Promise<boolean>;
   clearData: () => void;
 }
 
@@ -21,7 +22,7 @@ export const usePowerThoughtStore = create<PowerThoughtState>()(
       loading: false,
       error: null,
 
-      fetchPowerThoughts: async () => {
+      fetchPowerThoughts: async (owner) => {
         if (get().loading) return;
         set({ loading: true, error: null });
         try {
@@ -37,20 +38,31 @@ export const usePowerThoughtStore = create<PowerThoughtState>()(
             const dateKey = raw.slice(0,10);
             return { ...item, _id: id, date: raw, isToday: dateKey === (payload.publicationDate || localDay) };
           });
-          const readMap = await AsyncStorage.getItem("treksor.thoughts.read.v1").then(v=>v?JSON.parse(v):{}).catch(()=>({}));
+          const key=`treksor.thoughts.read.${owner||"local"}.v2`;
+          let stored=await AsyncStorage.getItem(key);
+          if(stored===null&&owner){const legacy=await AsyncStorage.getItem("treksor.thoughts.read.v1");if(legacy){stored=legacy;void AsyncStorage.setItem(key,legacy).catch(()=>{})}}
+          const readMap=stored?JSON.parse(stored):{};
+          const remoteReads=owner?await loadContentNotificationState(owner).then(value=>value.reads).catch(()=>[]):[];
           const unique = Array.from(new Map(current.map(item=>[item._id,item])).values());
           unique.sort((a,b)=>String(b.date).localeCompare(String(a.date)));
-          set({ loading:false, powerThoughts:unique.map(item=>({...item,isRead:readMap[item._id]===localDay})) });
+          const remotelyRead=new Set(remoteReads.filter(receipt=>receipt.content_kind==="thought").map(receipt=>receipt.content_id));
+          set({ loading:false, powerThoughts:unique.map(item=>({...item,isRead:Boolean(readMap[item._id])||remotelyRead.has(item._id)})) });
         } catch (error) {
           console.error("Thought sync failed",error);
           set({ loading:false, error:"Unable to load today's thought" });
         }
       },
-      markPowerThoughtAsRead: (id) => {
-        const today = new Date();
-        const localDay = publicationDay(today);
-        set(state=>({powerThoughts:state.powerThoughts.map(item=>item._id===id?{...item,isRead:true}:item)}));
-        void AsyncStorage.getItem("treksor.thoughts.read.v1").then(raw=>raw?JSON.parse(raw):{}).catch(()=>({})).then(map=>AsyncStorage.setItem("treksor.thoughts.read.v1",JSON.stringify({...map,[id]:localDay}))).catch(console.warn);
+      markPowerThoughtAsRead: async (id,owner) => {
+        const thought=get().powerThoughts.find(item=>item._id===id);
+        if(!thought)return false;
+        if(thought.isRead)return true;
+        const key=`treksor.thoughts.read.${owner||"local"}.v2`;
+        try{
+          const map=await AsyncStorage.getItem(key).then(value=>value?JSON.parse(value):{}).catch(()=>({}));
+          await AsyncStorage.setItem(key,JSON.stringify({...map,[id]:true}));
+          set(state=>({powerThoughts:state.powerThoughts.map(item=>item._id===id?{...item,isRead:true}:item)}));
+          return true;
+        }catch{return false}
       },
 
       clearData: () => {

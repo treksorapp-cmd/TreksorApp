@@ -1,0 +1,119 @@
+diff --git a/app/(tabs)/chat/index.tsx b/app/(tabs)/chat/index.tsx
+index 994bec4..92e812a 100644
+--- a/app/(tabs)/chat/index.tsx
++++ b/app/(tabs)/chat/index.tsx
+@@ -1,4 +1,5 @@
+ import {useFocusEffect,useLocalSearchParams} from "expo-router";
++import BodyPageHeading from "@/components/BodyPageHeading";
+ import MentorCompanion from "@/components/mentor/MentorCompanion";
+ import {guideKeyboardInset} from "@/lib/guide-keyboard";
+ import type {MentorMode} from "@/supabase/functions/_shared/mentor";
+@@ -151,6 +152,7 @@ export default function ChatScreen() {
+   return (
+     <View ref={rootRef} onLayout={measureViewport} style={[styles.container, {paddingBottom:keyboardInset}]}>
+       <StatusBar style="light" />
++      <BodyPageHeading title="Guide" trail="GUIDE" goldTitle style={{paddingHorizontal:20,marginBottom:4}}/>
+       <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+         <ImageBackground source={campfireAvailable ? { uri: CAMPFIRE_URL } : require("@/assets/images/mental-home-bg.jpeg")} onError={() => setCampfireAvailable(false)} contentFit="cover" style={StyleSheet.absoluteFill} />
+         <LinearGradient colors={[navyOverlay(0.93),navyOverlay(0.82),navyOverlay(0.95)]} style={StyleSheet.absoluteFill} />
+@@ -158,7 +160,7 @@ export default function ChatScreen() {
+       </View>
+ 
+ 
+-      <View style={styles.guideHeading}><Text accessibilityRole="header" style={styles.guideHeadingTitle}>Guide</Text></View>
++      {/* Single Chat title is provided by the tab navigation. */}
+       {(messages.length>0||keyboardHeight>0)&&<MentorCompanion compact busy={loading} onShare={sendMessage} onPrompt={(text,nextMode)=>{setInputText(text);setMode(nextMode);inputRef.current?.focus()}}/>}
+       {/* Messages */}
+       <FlatList
+@@ -240,7 +242,7 @@ const styles = StyleSheet.create({
+   premiumHeaderCenter: { flexDirection: "row", alignItems: "center", gap: 8 },
+   premiumHeaderTitle: { ...type.page },
+   beta: { color: "#161008", fontSize: 10, fontWeight: "800", backgroundColor: "#D7B877", paddingHorizontal: 9, paddingVertical: 4, borderRadius: 9 },
+-  welcomeAI: { backgroundColor: navyOverlay(0.72), marginHorizontal: 20, marginTop: 24, padding: 22, borderRadius: 18, borderWidth: 1, borderColor: colors.border },
++  welcomeAI: { backgroundColor: navyOverlay(0.72), marginHorizontal: 20, marginTop:8, padding: 22, borderRadius: 18, borderWidth: 1, borderColor: colors.border },
+   welcomeEyebrow: { color: "#D7B877", fontSize: 10, fontWeight: "700", letterSpacing: 2.4, marginBottom: 12 },
+   welcomeTitle: { ...type.section, marginBottom: 12 },
+   welcomeNote: { color: "#A9A397", fontSize: 11, lineHeight: 16, marginTop: 18 },
+@@ -250,8 +252,6 @@ const styles = StyleSheet.create({
+     flex: 1,
+     backgroundColor: colors.background,
+   },
+-  guideHeading: { paddingHorizontal:20, paddingTop:0, paddingBottom:6 },
+-  guideHeadingTitle: { ...type.page, color:colors.gold, includeFontPadding:false },
+   header: {
+     flexDirection: "row",
+     alignItems: "center",
+@@ -316,9 +316,7 @@ const styles = StyleSheet.create({
+     minHeight: 0,
+   },
+   messagesContent: {
+-    paddingHorizontal: 20,
+-    paddingBottom: 20,
+-    paddingTop: 0,
++    padding: 20,
+     gap: 16,
+   },
+   messageContainer: {
+diff --git a/app/(tabs)/community/index.tsx b/app/(tabs)/community/index.tsx
+index ccbd6dc..2200b67 100644
+--- a/app/(tabs)/community/index.tsx
++++ b/app/(tabs)/community/index.tsx
+@@ -25,8 +25,8 @@ export default function Community(){
+  async function locate(){const id=++request.current;setLocating(true);setError('');try{const permission=await Location.requestForegroundPermissionsAsync();if(permission.status!=='granted')throw Error('Location access is off. You can enter any city instead.');const position=await within(Location.getCurrentPositionAsync({accuracy:Location.Accuracy.Balanced}),12000);const places=await within(Location.reverseGeocodeAsync(position.coords),10000);const place=places[0];const name=place?.city||place?.subregion;if(!name)throw Error('We could not identify your city. Please type it below.');if(mounted.current&&id===request.current){const value=cleanPlace([name,place.country].filter(Boolean).join(', '));setCity(value);setSelected(value);setRetry(n=>n+1)}}catch(e){if(mounted.current&&id===request.current)setError(e instanceof Error?e.message:'Location is unavailable. Enter a city instead.')}finally{if(mounted.current&&id===request.current)setLocating(false)}}
+  function open(url:string){void Linking.openURL(url).catch(()=>Alert.alert('Unable to open link','Please try again when your browser is available.'))}
+  return <SafeAreaView edges={[]} style={s.screen}><ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.content}>
+- <BodyPageHeading trail="CONNECT & EXPLORE" title="Community" goldTitle style={{marginHorizontal:-20,marginTop:0,marginBottom:2}}/>
+- <Text style={[type.body,{marginTop:0,marginBottom:16,lineHeight:20}]}>Find a shared activity, meet one person or connect with a mentor. Start where you are. Go at your pace.</Text>
++ <BodyPageHeading trail="CONNECT & EXPLORE" title="Community" goldTitle style={{marginHorizontal:-20,marginTop:0,marginBottom:0}}/>
++ <Text style={[type.body,{marginTop:2,marginBottom:12}]}>Find a shared activity, meet one person or connect with a mentor. Start where you are. Go at your pace.</Text>
+  <CommunityMentors/>
+  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Explore Treksor events and registrations" onPress={()=>router.push("/community/events" as any)} style={{backgroundColor:colors.surface,borderColor:colors.border,borderWidth:1,borderRadius:16,padding:17,flexDirection:"row",alignItems:"center",gap:12,marginBottom:20}}><Ionicons name="calendar-outline" size={25} color={colors.gold}/><View style={{flex:1}}><Text style={{color:colors.text,fontSize:16,fontWeight:"600"}}>Treksor experiences</Text><Text style={{color:colors.muted,fontSize:12,marginTop:4}}>Events · registration · your feedback</Text></View><Ionicons name="chevron-forward" size={20} color={colors.gold}/></TouchableOpacity>
+  <View style={s.searchCard}>
+diff --git a/app/(tabs)/home/index.tsx b/app/(tabs)/home/index.tsx
+index 6db799f..4299f2b 100644
+--- a/app/(tabs)/home/index.tsx
++++ b/app/(tabs)/home/index.tsx
+@@ -203,9 +203,9 @@ export default function HomeScreen() {
+           <View style={{flex:1}}><Text style={styles.todayShortcutEyebrow}>CAPTURE IT QUICKLY</Text><Text style={styles.todayShortcutTitle}>Quick Notes</Text><Text style={styles.todayShortcutHint}>Tasks, reminders & ideas</Text></View>
+           <Ionicons name="arrow-forward" size={19} color={colors.gold}/>
+         </TouchableOpacity>
+-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open daily practice in Progress" activeOpacity={0.82} onPress={()=>router.push("/(tabs)/tracking" as Href)} style={styles.todayShortcut}>
++        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open Today daily practice" activeOpacity={0.82} onPress={()=>router.push("/(tabs)/tracking" as Href)} style={styles.todayShortcut}>
+           <View style={styles.todayShortcutIcon}><Ionicons name="today-outline" size={24} color={colors.gold}/></View>
+-          <View style={{flex:1}}><Text style={styles.todayShortcutEyebrow}>YOUR DAILY PRACTICE</Text><Text style={styles.todayShortcutTitle}>Daily practice</Text><Text style={styles.todayShortcutHint}>Activities, habits and daily direction in Progress</Text></View>
++          <View style={{flex:1}}><Text style={styles.todayShortcutEyebrow}>YOUR DAILY PRACTICE</Text><Text style={styles.todayShortcutTitle}>Today</Text><Text style={styles.todayShortcutHint}>One priority. Three small actions.</Text></View>
+           <Ionicons name="arrow-forward" size={19} color={colors.gold}/>
+         </TouchableOpacity>
+         <View style={styles.thoughtSection}>
+diff --git a/app/(tabs)/tracking/index.tsx b/app/(tabs)/tracking/index.tsx
+index 0c569f8..1d3bc44 100644
+--- a/app/(tabs)/tracking/index.tsx
++++ b/app/(tabs)/tracking/index.tsx
+@@ -106,7 +106,7 @@ export default function TrackingScreen() {
+   return <SafeAreaView edges={[]} style={styles.screen}>
+     <StatusBar style="light"/>
+     <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+-      <BodyPageHeading trail="YOUR JOURNEY" title="Progress" goldTitle subtitle="Your day and your growth. One place." style={styles.heading} compactSubtitle/>
++      <BodyPageHeading trail="YOUR JOURNEY" title="Progress" goldTitle subtitle="Your day and your growth. One place." style={styles.heading}/>
+ 
+       <View style={styles.summary}>
+         <View style={styles.headingRow}>
+@@ -190,7 +190,7 @@ export default function TrackingScreen() {
+ const styles = StyleSheet.create({
+   screen:{flex:1,backgroundColor:colors.background},
+   content:{paddingHorizontal:20,paddingTop:0,paddingBottom:38,flexGrow:1},
+-  heading:{paddingHorizontal:0,paddingTop:0,paddingBottom:0,marginBottom:10},
++  heading:{paddingHorizontal:0,paddingTop:0,paddingBottom:0,marginBottom:8},
+   flex:{flex:1},
+   eyebrow:{fontSize:10,fontWeight:"700",letterSpacing:1.6,color:colors.gold},
+   sectionTitle:{fontSize:22,lineHeight:29,fontWeight:"600",letterSpacing:-0.2,color:colors.text,marginBottom:10},
+diff --git a/components/mentor/MentorCompanion.tsx b/components/mentor/MentorCompanion.tsx
+index e831e52..4c428ec 100644
+--- a/components/mentor/MentorCompanion.tsx
++++ b/components/mentor/MentorCompanion.tsx
+@@ -59,4 +59,4 @@ export default function MentorCompanion({onPrompt,onShare,busy,compact=false}:{c
+   </ScrollView></View></KeyboardAvoidingView></Modal>
+  </View>;
+ }
+-const s=StyleSheet.create({outer:{paddingHorizontal:20,paddingTop:0,paddingBottom:6},hero:{borderRadius:22,padding:22,borderWidth:1,borderColor:'rgba(215,184,119,.28)'},row:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:12},goldButton:{backgroundColor:colors.gold,borderRadius:13,padding:15,minHeight:48,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:10},goldLabel:{color:colors.background,fontWeight:'700',fontSize:13,lineHeight:19},contextButton:{flexDirection:'row',alignItems:'center',gap:8,padding:12},link:{color:colors.gold,fontSize:12,lineHeight:18,fontWeight:'600'},quick:{flexDirection:'row',flexWrap:'wrap',gap:8,marginTop:12},chip:{paddingHorizontal:12,paddingVertical:10,borderRadius:12,backgroundColor:colors.surface,borderWidth:1,borderColor:colors.border,alignSelf:'flex-start',minHeight:42,justifyContent:'center'},backdrop:{flex:1,justifyContent:'flex-end',backgroundColor:navyOverlay(0.75),paddingTop:64},sheet:{maxHeight:'100%',backgroundColor:colors.surface,borderTopLeftRadius:24,borderTopRightRadius:24},close:{padding:8},note:{...surface.card,backgroundColor:colors.goldSoft},dots:{flexDirection:'row',gap:7,marginTop:18,marginBottom:10},dot:{flex:1,height:6,borderRadius:4},summary:{...type.body,fontSize:14,lineHeight:24},input:{color:colors.text,backgroundColor:colors.surface,borderColor:colors.border,borderWidth:1,borderRadius:13,minHeight:120,padding:14,fontSize:15,lineHeight:23,textAlignVertical:'top'}});
++const s=StyleSheet.create({outer:{paddingHorizontal:20,paddingTop:0,paddingBottom:12},hero:{borderRadius:22,padding:22,borderWidth:1,borderColor:'rgba(215,184,119,.28)'},row:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:12},goldButton:{backgroundColor:colors.gold,borderRadius:13,padding:15,minHeight:48,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:10},goldLabel:{color:colors.background,fontWeight:'700',fontSize:13,lineHeight:19},contextButton:{flexDirection:'row',alignItems:'center',gap:8,padding:12},link:{color:colors.gold,fontSize:12,lineHeight:18,fontWeight:'600'},quick:{flexDirection:'row',flexWrap:'wrap',gap:8,marginTop:12},chip:{paddingHorizontal:12,paddingVertical:10,borderRadius:12,backgroundColor:colors.surface,borderWidth:1,borderColor:colors.border,alignSelf:'flex-start',minHeight:42,justifyContent:'center'},backdrop:{flex:1,justifyContent:'flex-end',backgroundColor:navyOverlay(0.75),paddingTop:64},sheet:{maxHeight:'100%',backgroundColor:colors.surface,borderTopLeftRadius:24,borderTopRightRadius:24},close:{padding:8},note:{...surface.card,backgroundColor:colors.goldSoft},dots:{flexDirection:'row',gap:7,marginTop:18,marginBottom:10},dot:{flex:1,height:6,borderRadius:4},summary:{...type.body,fontSize:14,lineHeight:24},input:{color:colors.text,backgroundColor:colors.surface,borderColor:colors.border,borderWidth:1,borderRadius:13,minHeight:120,padding:14,fontSize:15,lineHeight:23,textAlignVertical:'top'}});

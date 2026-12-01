@@ -1,11 +1,13 @@
 import { colors, navyOverlay, layout } from "@/theme/architect";
 import BodyPageHeading from "@/components/BodyPageHeading";
+import ReadConfirmationButton from "@/components/ReadConfirmationButton";
 "use client";
 
 import { useArticleStore } from "@/store/article-store";
+import { useAuthStore } from "@/store/auth-store";
+import { usePillarUpdates } from "@/store/pillar-updates-store";
 import { Audio } from "expo-av";
 import { Image } from "expo-image";
-import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams, usePathname } from "expo-router";
 import * as Speech from 'expo-speech';
 import { StatusBar } from "expo-status-bar";
@@ -13,17 +15,13 @@ import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
-  Dimensions,
   ScrollView,
   StyleSheet,
   Text,
-  TouchableOpacity,
   View
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { WebView } from "react-native-webview";
-
-const { width } = Dimensions.get("window");
 
 interface Article {
   _id: string;
@@ -34,16 +32,12 @@ interface Article {
   image: string;
 }
 
-interface ArticlesDetailsScreenProps {
-  mode?: "tab" | "stack";
-  category?: string
-}
-
-export default function ArticleDetailScreen({ mode = "stack" }: ArticlesDetailsScreenProps) {
+export default function ArticleDetailScreen() {
   const insets = useSafeAreaInsets();
   const pathname = usePathname();
   const pillarTrail = pathname.startsWith("/body/") ? "BODY / READING / ARTICLES" : pathname.startsWith("/spiritual/") ? "BALANCE / READING / ARTICLES" : "MIND / READING / ARTICLES";
   const { id, category } = useLocalSearchParams();
+  const owner=useAuthStore(state=>state.user?.id);
   const [article, setArticle] = useState<Article | null>(null);
   const [isRead, setIsRead] = useState(false)
   const { fetchArticleById, loading, markArticleAsRead } = useArticleStore();
@@ -51,14 +45,14 @@ export default function ArticleDetailScreen({ mode = "stack" }: ArticlesDetailsS
  
   useEffect(() => {
     if (id) {
-      fetchArticleById({ id: id as string, category: category as string }).then((res) => {
+      fetchArticleById({ id: id as string, category: category as string },owner).then((res) => {
         if (res) {
           setArticle(res);
           setIsRead(res?.isRead || false)
         }
       });
     }
-  }, [id]);
+  }, [id,category,owner,fetchArticleById]);
 
   useEffect(() => {
     return () => {
@@ -66,9 +60,13 @@ export default function ArticleDetailScreen({ mode = "stack" }: ArticlesDetailsS
     };
   }, []);
 
-  const handleMarkAsRead = () => {
-    setIsRead(true)
-    markArticleAsRead(category as string, id as string);
+  const handleMarkAsRead = async () => {
+    if(!id)return false;
+    const saved=await markArticleAsRead(category as string,id as string,owner);
+    if(!saved)return false;
+    setIsRead(true);
+    const synced=await usePillarUpdates.getState().markContentSeen("article",id as string).catch(()=>false);
+    return {saved:true,synced};
   }
 
 const handleSpeak = async (title?: string, description?: string, body?: string) => {
@@ -193,22 +191,8 @@ const handleSpeak = async (title?: string, description?: string, body?: string) 
         </View>
       </ScrollView>
 
-      <View style={[styles.bottomSection, {paddingBottom:insets.bottom+(mode === "tab"?80:12)}]}>
-          <TouchableOpacity
-            style={[styles.markAsReadButton, isRead && styles.markAsReadButtonRead]}
-            onPress={handleMarkAsRead}
-            disabled={isRead}
-            activeOpacity={0.8}
-          >
-            <LinearGradient
-              colors={isRead ? ["rgba(183,221,240,0.07)", "rgba(183,221,240,0.04)"] : ["rgba(183,221,240,0.16)", "rgba(183,221,240,0.07)"]}
-              style={styles.buttonGradient}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 0 }}
-            >
-              <Text style={styles.buttonText}>{isRead ? "Read ✓" : "Mark as read"}</Text>
-            </LinearGradient>
-          </TouchableOpacity>
+      <View style={[styles.bottomSection, {paddingBottom:insets.bottom+layout.pageBottom}]}>
+          <ReadConfirmationButton large isRead={isRead} onMarkRead={handleMarkAsRead}/>
         </View>
     </View>
   );

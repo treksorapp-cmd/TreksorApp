@@ -1,3 +1,4 @@
+import type { Notice } from "@/lib/notification-inbox";
 export const pillars = {
     body: { name: "Body", route: "/body", icon: "barbell-outline" },
     mind: { name: "Mind", route: "/mental", icon: "brain" },
@@ -28,4 +29,17 @@ export function displayLabel(value: string) {
         return value;
     return value.toLowerCase().replace(/^\S/, letter => letter.toUpperCase())
         .replace(/\bAi\b/g, "AI").replace(/\bPdf\b/g, "PDF");
+}
+
+/** Unread editorial updates per pillar; reminders do not decorate navigation. */
+export function pillarUnreadCounts(items: Notice[]): Record<PillarKey,number> {
+    const counts: Record<PillarKey,number> = {body:0,mind:0,balance:0,purpose:0};
+    for (const item of items) {
+        if (item.read || item.kind === "reminder") continue;
+        const pillar = item.kind === "thought" || item.kind === "article" || item.route.startsWith("/article/")
+            ? "mind"
+            : resolvePillar(item.route);
+        if (pillar) counts[pillar] += 1;
+    }
+    return counts;
 }

@@ -51,6 +51,10 @@ function load(name){
  cache.set(file,module.exports);return module.exports;
 }
 const {resolvePillar,reflectionHome,reflectionOrigin,displayLabel}=load('lib/pillar-navigation.ts');
+const routeRules=load('lib/route-trail.ts',{'@/lib/pillar-navigation':load('lib/pillar-navigation.ts')});
+for(const route of ['/(tabs)/home','/(tabs)/chat','/(tabs)/tracking','/community','/body','/mental','/spiritual','/purpose'])assert(routeRules.isPrimaryRoute(route),`${route} must not show global back`);
+for(const route of ['/body/nutrition','/mental/articles/one','/profile','/profile/edit','/notes'])assert(!routeRules.isPrimaryRoute(route),`${route} must show global back`);
+assert.equal(routeRules.routeTrail('/profile/edit').parent,'/profile');assert.equal(routeRules.routeTrail('/profile').parent,'/(tabs)/home');
 // Both route groups have an index: startup redirects must use an explicit group.
 const TabsIndex=load('app/(tabs)/index.tsx').default;
 const TabsLayout=load('app/(tabs)/_layout.tsx').default;
@@ -85,12 +89,12 @@ for(const [route,pillar] of [['/body/workout','Body'],['/mental/myspace','Mind']
  pathname=route;params={};
  const title='A longer heading that must retain its complete text';
  const html=renderToStaticMarkup(React.createElement(Heading,{trail:'YOUR JOURNEY',title}));
- assert(html.includes(`Return to ${pillar}`));assert(html.includes('Go to Home'));
- assert(html.indexOf(`Return to ${pillar}`)<html.indexOf(title));
+ assert(!html.includes(`Return to ${pillar}`));assert(!html.includes('Go to Home'));assert(!html.includes('YOUR JOURNEY'));
  assert.equal(html.split(title).length-1,1);
 }
 pathname='/mental/myspace';params={pillar:'purpose'};
-assert(renderToStaticMarkup(React.createElement(Heading,{title:'Goals & reflections',trail:'PURPOSE'})).includes('Return to Purpose'));
+const plainHeading=renderToStaticMarkup(React.createElement(Heading,{title:'Goals & reflections',trail:'PURPOSE'}));
+assert(plainHeading.includes('Goals &amp; reflections'));assert(!plainHeading.includes('PURPOSE'));
 pathname='/body/nutrition/beverage-details';
 const nutrition=load('mock/nutrition.ts').Nutritions;
 params={id:nutrition.beverages.data[0].id};
@@ -103,18 +107,34 @@ for(const item of nutrition.supplements.data){params={id:item.id};const result=r
 pathname='/spiritual/mediation/beginner';params={id:'beginner'};
 const Meditation=load('app/spiritual/mediation/[id].tsx').default;
 html=renderToStaticMarkup(React.createElement(Meditation));
-assert(html.includes('Return to Balance'));
+assert(!html.includes('BALANCE /'),'Meditation headings no longer render a breadcrumb trail');
 assert(html.indexOf(meditation.title)<html.indexOf(meditation.content.description));
 assert(html.indexOf(meditation.content.description)<html.indexOf('data-media="true"'));
 assert(html.indexOf('data-media="true"')<html.indexOf('Play meditation'));
 isLocked=true;html=renderToStaticMarkup(React.createElement(Meditation));assert(html.includes('Complete the previous level first'));isLocked=false;
 pathname='/purpose/my-space';params={};
 html=renderToStaticMarkup(React.createElement(load('app/mental/myspace/index.tsx').default));
-assert(html.includes('Return to Purpose'));assert(html.includes('Goals &amp; reflections'));assert(html.includes('Start with one thought'));
+assert(!html.includes('PURPOSE /'),'Reflection headings no longer render a breadcrumb trail');assert(html.includes('Goals &amp; reflections'));assert(html.includes('Start with one thought'));
 // Static layout regressions: headings must not return to floating coordinates.
 for(const file of ['components/BodyPageHeading.tsx','components/PillarMenuScreen.tsx']){
  const source=fs.readFileSync(file,'utf8');assert(!source.includes('adjustsFontSizeToFit'));assert(!source.includes('numberOfLines='));
 }
 assert(!fs.readFileSync('app/_layout.tsx','utf8').includes('isPillarDetail'));
 assert(!fs.readFileSync('app/(tabs)/tracking/_layout.tsx','utf8').includes('<Header'));
-console.log('PASS: startup redirects, pillar navigation, Purpose return context, full heading text, beverage/meditation order, completion state, reflection empty state and duplicate-header regressions');
+const frameSource=fs.readFileSync('components/AppFrame.tsx','utf8');
+assert(frameSource.indexOf('accessibilityLabel="Go back"')<frameSource.indexOf('Choose a pillar'));
+assert(frameSource.indexOf('Choose a pillar')<frameSource.indexOf('Open profile'));
+assert(!frameSource.includes('s.trail'));
+assert(fs.readFileSync('app/mental/index.tsx','utf8').includes('quickActions'));
+assert(fs.readFileSync('theme/architect.ts','utf8').includes('notification: "#F04444"'));
+const premiumPillar=fs.readFileSync('components/PremiumPillarScreen.tsx','utf8');
+assert(premiumPillar.includes('<PillarActionGrid'));
+assert(premiumPillar.includes('title==="Purpose"'));
+assert(!premiumPillar.includes('styles.bridge'));
+assert(fs.readFileSync('app/purpose/index.tsx','utf8').includes('Habits & goals'));
+assert(!premiumPillar.includes('recentThoughts'));
+const nutritionHome=fs.readFileSync('app/body/nutrition/index.tsx','utf8');
+assert(nutritionHome.includes('cover supplementFocus={key==="supplements"}'));
+const nutritionArtwork=fs.readFileSync('components/nutrition/NutritionArtwork.tsx','utf8');
+assert(nutritionArtwork.includes('contentFit={cover?"cover":"contain"}'));
+console.log('PASS: startup redirects, pillar navigation, unified Purpose cards, full heading text, beverage/meditation order, completion state, reflection empty state and duplicate-header regressions');
