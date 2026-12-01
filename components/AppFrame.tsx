@@ -1,4 +1,3 @@
-import NotificationBell from "@/components/NotificationBell";
 import UnreadBadge from "@/components/UnreadBadge";
 import { useNotificationStore } from "@/store/notification-store";
 import { pillarUnreadCounts } from "@/lib/pillar-navigation";
@@ -49,7 +48,6 @@ export default function AppFrame({children,enabled}:{children:ReactNode;enabled:
           </TouchableOpacity>
           {!primaryScreen&&<Text numberOfLines={1} accessibilityRole="header" accessibilityLabel={`Current location: ${trail.label}`} style={s.trail}>{trail.label}</Text>}
           <View style={s.actions}>
-            <NotificationBell/>
             <TouchableOpacity accessibilityRole="button" accessibilityLabel="Choose a pillar" accessibilityState={{expanded:picker}} style={s.icon} onPress={()=>setPicker(value=>!value)}><BrandIcon name="grid-outline" size={22} color={colors.gold}/>{totalPillarUnread>0&&<View pointerEvents="none" style={s.pickerBadge}><UnreadBadge count={totalPillarUnread}/></View>}</TouchableOpacity>
             <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open profile" style={s.avatarButton} onPress={()=>navigate('/profile')}>{avatar?<Image source={{uri:avatar}} style={s.avatar} contentFit="cover" cachePolicy="memory-disk"/>:<Text style={s.avatarLetter}>{firstName.charAt(0).toUpperCase()}</Text>}</TouchableOpacity>
           </View>
