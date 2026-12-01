@@ -42,6 +42,9 @@ export default function TabLayout() {
           tabBarStyle: Platform.select({
             ios: {
               position: "relative",
+              height: 104,
+              paddingBottom: 24,
+              paddingTop: 4,
               backgroundColor: colors.background,
               borderTopWidth: 0,
               elevation: 0,
@@ -53,7 +56,7 @@ export default function TabLayout() {
           tabBarActiveTintColor: "#D7B877",
           tabBarInactiveTintColor: "#BABABA",
           tabBarLabelStyle: { fontSize: 11, fontWeight: "600", marginTop: 2 },
-          tabBarItemStyle: { paddingTop: 0, paddingBottom: 13 },
+          tabBarItemStyle: { paddingTop: 0, paddingBottom: 0 },
           headerShown: false,
         }}
       >
