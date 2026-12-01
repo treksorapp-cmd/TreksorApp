@@ -75,8 +75,8 @@ export default function BodyScreen(){
        <Text style={{color:"#C2C1BD",fontSize:12,flex:1,lineHeight:17}}>{!plan?"Set a weekly goal in Workout plans.":workouts>=plan.days?"Weekly goal reached. Keep your rhythm.":`${Math.max(0,plan.days-workouts)} ${plan.days-workouts===1?"session":"sessions"} to reach your weekly goal.`}</Text>
      </View>
    </View>
-   <TouchableOpacity accessibilityRole="button" onPress={()=>router.push("/(tabs)/progress")} style={{backgroundColor:PANEL,borderRadius:15,borderWidth:1,borderColor:BORDER,padding:16,flexDirection:"row",alignItems:"center",gap:13}}>
-     <Ionicons name="watch-outline" size={25} color={GOLD}/><View style={{flex:1}}><Text style={{color:"white",fontSize:16,fontWeight:"700"}}>Connected devices</Text><Text style={{color:"#BDB9B2",fontSize:13,marginTop:4}}>Review saved activity and availability</Text></View><Ionicons name="chevron-forward" size={19} color={GOLD}/>
+   <TouchableOpacity accessibilityRole="button" onPress={()=>router.push("/body/connected-devices")} style={{backgroundColor:PANEL,borderRadius:15,borderWidth:1,borderColor:BORDER,padding:16,flexDirection:"row",alignItems:"center",gap:13}}>
+     <Ionicons name="watch-outline" size={25} color={GOLD}/><View style={{flex:1}}><Text style={{color:"white",fontSize:16,fontWeight:"700"}}>Connected devices</Text><Text style={{color:"#BDB9B2",fontSize:13,marginTop:4}}>Apple Health, Garmin, Strava & more</Text></View><Ionicons name="chevron-forward" size={19} color={GOLD}/>
    </TouchableOpacity>
  </PillarMenuScreen>;
 }
