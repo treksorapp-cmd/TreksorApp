@@ -10,6 +10,8 @@ import {useAuthStore} from "@/store/auth-store";
 import {colors,layout} from "@/theme/architect";
 import {HabitPlan,parsePlan,localDay} from "@/lib/weekly-habits";
 import {useTrackingStore} from "@/store/tracking-store";
+import {useDailyActivities} from "@/hooks/useDailyActivities";
+import {saveDailyActivity,removeDailyActivity} from "@/lib/daily-activities";
 
 type Goal={id:string;title:string;done:boolean;createdAt:string};
 const card={backgroundColor:colors.surface,borderColor:colors.border,borderWidth:1 as const,borderRadius:17,padding:17};
@@ -22,6 +24,18 @@ export default function HabitsGoals(){
  const add=()=>{const title=newGoal.trim().slice(0,90);if(!title||!ready)return;void persist([{id:Date.now().toString(36)+Math.random().toString(36).slice(2),title,done:false,createdAt:new Date().toISOString()},...goals]);setNewGoal("");setAdding(false)};
  const [monthOffset,setMonthOffset]=useState(0),[selectedDay,setSelectedDay]=useState(localDay()),[habitPlan,setHabitPlan]=useState<HabitPlan>({version:1,habits:[],entries:[]});
  const trackers=useTrackingStore(s=>s.trackingData);
+ const daily=useDailyActivities();
+ const [activityPicker,setActivityPicker]=useState(false),[activityTitle,setActivityTitle]=useState(""),[customActivity,setCustomActivity]=useState(""),[savingActivity,setSavingActivity]=useState(false);
+ const ideas=["Walk the dog","Visit the library","Mountain getaway","Beach day","Explore a new place","Hiking","Meet a friend","Read outdoors"];
+ const recordActivity=async()=>{
+  const title=(activityTitle==="Other"?customActivity:activityTitle).trim().replace(/\s+/g," ");
+  if(!title||title.length>55||!daily.owner||selectedDay>localDay()||savingActivity)return;
+  setSavingActivity(true);
+  try{await saveDailyActivity(daily.owner,{id:"purpose-"+Date.now()+"-"+Math.random().toString(36).slice(2,8),date:selectedDay,kind:"custom",title,minutes:null,createdAt:new Date().toISOString()},()=>useAuthStore.getState().user?.id===daily.owner);
+   setActivityPicker(false);setActivityTitle("");setCustomActivity("");
+  }catch(e){Alert.alert("Could not save activity",e instanceof Error?e.message:"Try again.")}finally{setSavingActivity(false)}
+ };
+ const removeActivity=(id:string)=>Alert.alert("Remove activity?","This also removes it from Progress.",[{text:"Cancel",style:"cancel"},{text:"Remove",style:"destructive",onPress:()=>{void removeDailyActivity(daily.owner,id,()=>useAuthStore.getState().user?.id===daily.owner).catch(()=>Alert.alert("Unable to remove","Please try again."))}}]);
  useFocusEffect(useCallback(()=>{let active=true;if(userId)void AsyncStorage.getItem("treksor.weekly-habits.v1."+userId).then(raw=>{if(active)setHabitPlan(parsePlan(raw))}).catch(()=>{});return()=>{active=false}},[userId]));
  const now=new Date(),month=new Date(now.getFullYear(),now.getMonth()+monthOffset,1,12),today=localDay(now);
  const first=(month.getDay()+6)%7,daysInMonth=new Date(month.getFullYear(),month.getMonth()+1,0).getDate();
@@ -29,7 +43,8 @@ export default function HabitsGoals(){
  const entriesFor=(date:string)=>{
   const habits=habitPlan.entries.filter(e=>e.date===date).map(e=>({id:"weekly:"+e.habitId,title:habitPlan.habits.find(h=>h.id===e.habitId)?.title||"Habit completed",source:"Weekly habit"}));
   const tracked=trackers.filter(t=>t.custom).flatMap(t=>t.items.filter(item=>item.record?.[date]===true).map(item=>({id:"tracker:"+t.id+":"+item.id,title:item.label,source:t.title})));
-  return [...habits,...tracked];
+  const activities=daily.entries.filter(e=>e.date===date).map(e=>({id:"activity:"+e.id,title:e.title,source:"Life activity"}));
+  return [...habits,...tracked,...activities];
  };
  const selectedEntries=entriesFor(selectedDay);
  const complete=goals.filter(g=>g.done).length;
@@ -39,7 +54,10 @@ export default function HabitsGoals(){
    <View style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between"}}><View><Text style={{color:colors.gold,fontSize:10,fontWeight:"800",letterSpacing:1.4}}>YOUR HABIT HISTORY</Text><Text style={{color:colors.text,fontSize:21,fontWeight:"700",marginTop:4}}>{month.toLocaleDateString("en-US",{month:"long",year:"numeric"})}</Text></View><View style={{flexDirection:"row",gap:8}}><TouchableOpacity accessibilityRole="button" accessibilityLabel="Previous month" onPress={()=>setMonthOffset(v=>v-1)} style={{padding:9}}><Ionicons name="chevron-back" size={20} color={colors.gold}/></TouchableOpacity><TouchableOpacity accessibilityRole="button" accessibilityLabel="Next month" disabled={monthOffset>=0} onPress={()=>setMonthOffset(v=>Math.min(0,v+1))} style={{padding:9,opacity:monthOffset>=0?0.3:1}}><Ionicons name="chevron-forward" size={20} color={colors.gold}/></TouchableOpacity></View></View>
    <View style={{flexDirection:"row"}}>{["M","T","W","T","F","S","S"].map((d,i)=><Text key={i} style={{width:"14.2857%",textAlign:"center",color:colors.muted,fontSize:11}}>{d}</Text>)}</View>
    <View style={{flexDirection:"row",flexWrap:"wrap",rowGap:7}}>{Array.from({length:first},(_,i)=><View key={"blank"+i} style={{width:"14.2857%"}}/>)}{monthDays.map(date=>{const count=entriesFor(date).length,selected=selectedDay===date;return <TouchableOpacity key={date} accessibilityRole="button" accessibilityLabel={date+": "+count+" records"} onPress={()=>setSelectedDay(date)} style={{width:"14.2857%",alignItems:"center",gap:3,paddingVertical:2}}><View style={{width:36,height:36,borderRadius:11,alignItems:"center",justifyContent:"center",borderWidth:selected?1.5:date===today?1:0,borderColor:selected?colors.gold:colors.secondary,backgroundColor:selected?colors.gold:count?colors.surfaceRaised:"transparent"}}><Text style={{color:selected?colors.background:count?colors.gold:colors.secondary,fontSize:13,fontWeight:count?"800":"500"}}>{Number(date.slice(-2))}</Text></View><View style={{width:4,height:4,borderRadius:2,backgroundColor:count?colors.gold:"transparent"}}/></TouchableOpacity>})}</View>
-   <View style={{borderTopWidth:1,borderTopColor:colors.border,paddingTop:13,gap:9}}><Text style={{color:colors.text,fontSize:15,fontWeight:"700"}}>{new Date(selectedDay+"T12:00:00").toLocaleDateString("en-US",{weekday:"long",day:"numeric",month:"long"})}</Text>{selectedEntries.length?selectedEntries.map(e=><View key={e.id} style={{flexDirection:"row",gap:10,alignItems:"center",paddingVertical:5}}><Ionicons name="checkmark-circle" color={colors.gold} size={19}/><View style={{flex:1}}><Text style={{color:colors.text,fontSize:14}}>{e.title}</Text><Text style={{color:colors.muted,fontSize:12,marginTop:2}}>{e.source}</Text></View></View>):<Text style={{color:colors.muted,fontSize:13}}>No saved habit records for this day.</Text>}</View>
+   <View style={{borderTopWidth:1,borderTopColor:colors.border,paddingTop:13,gap:9}}><Text style={{color:colors.text,fontSize:15,fontWeight:"700"}}>{new Date(selectedDay+"T12:00:00").toLocaleDateString("en-US",{weekday:"long",day:"numeric",month:"long"})}</Text>{selectedEntries.length?selectedEntries.map(e=><View key={e.id} style={{flexDirection:"row",gap:10,alignItems:"center",paddingVertical:5}}><Ionicons name="checkmark-circle" color={colors.gold} size={19}/><View style={{flex:1}}><Text style={{color:colors.text,fontSize:14}}>{e.title}</Text><Text style={{color:colors.muted,fontSize:12,marginTop:2}}>{e.source}</Text></View>{e.id.startsWith("activity:")&&<TouchableOpacity accessibilityRole="button" accessibilityLabel={"Remove "+e.title} onPress={()=>removeActivity(e.id.slice(9))} style={{padding:8}}><Ionicons name="close" size={17} color={colors.muted}/></TouchableOpacity>}</View>):<Text style={{color:colors.muted,fontSize:13}}>Nothing recorded for this day yet.</Text>}
+   {selectedDay<=today&&<TouchableOpacity accessibilityRole="button" onPress={()=>setActivityPicker(v=>!v)} style={{marginTop:7,backgroundColor:colors.gold,borderRadius:11,padding:13,flexDirection:"row",alignItems:"center",justifyContent:"center",gap:8}}><Ionicons name={activityPicker?"close":"add"} color={colors.background} size={19}/><Text style={{color:colors.background,fontWeight:"800",fontSize:12}}>{activityPicker?"CLOSE":"ADD AN ACTIVITY"}</Text></TouchableOpacity>}
+   {activityPicker&&selectedDay<=today&&<View style={{gap:11,marginTop:5}}><Text style={{color:colors.secondary,fontSize:13}}>What did you do?</Text><View style={{flexDirection:"row",flexWrap:"wrap",gap:8}}>{[...ideas,"Other"].map(idea=><TouchableOpacity key={idea} accessibilityRole="button" onPress={()=>setActivityTitle(idea)} style={{borderWidth:1,borderColor:activityTitle===idea?colors.gold:colors.border,borderRadius:10,paddingHorizontal:11,paddingVertical:10,backgroundColor:activityTitle===idea?colors.surfaceRaised:colors.background}}><Text style={{color:activityTitle===idea?colors.gold:colors.text,fontSize:12}}>{idea}</Text></TouchableOpacity>)}</View>{activityTitle==="Other"&&<TextInput accessibilityLabel="Your activity" placeholder="Name your experience" placeholderTextColor={colors.muted} maxLength={55} value={customActivity} onChangeText={setCustomActivity} style={{borderWidth:1,borderColor:colors.border,borderRadius:10,padding:12,color:colors.text}}/>}<TouchableOpacity accessibilityRole="button" disabled={!activityTitle||(activityTitle==="Other"&&!customActivity.trim())||savingActivity||daily.loading||!!daily.error} onPress={()=>void recordActivity()} style={{padding:13,borderRadius:10,backgroundColor:colors.gold,alignItems:"center",opacity:!activityTitle||savingActivity?.5:1}}><Text style={{color:colors.background,fontWeight:"800"}}>{savingActivity?"SAVING…":"SAVE TO THIS DAY"}</Text></TouchableOpacity>{!!daily.error&&<Text style={{color:colors.danger,fontSize:12}}>{daily.error}</Text>}</View>}
+   </View>
   </View>
   <View style={{...card,marginTop:19,borderColor:"rgba(215,184,119,.4)",gap:12}}>
    <Text style={{color:colors.gold,fontSize:10,fontWeight:"800",letterSpacing:1.6}}>YOUR DIRECTION</Text>
