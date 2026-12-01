@@ -1,4 +1,7 @@
 import UnreadBadge from "@/components/UnreadBadge";
+import { useNotificationStore } from "@/store/notification-store";
+import { useAuthStore } from "@/store/auth-store";
+import { pillarUnreadCounts } from "@/lib/pillar-navigation";
 import {useWorkoutStore} from "@/store/workout-store";
 import { useContentRefresh } from "@/hooks/useContentRefresh";
 import { colors, navyOverlay, type } from "@/theme/architect";
@@ -79,6 +82,9 @@ export default function HomeScreen() {
   },[pillarStep,pillarViewportWidth,pillarScroll]);
   const activeWorkout=useWorkoutStore(state=>state.activeGymWorkout);
   const trainingPlan=useWorkoutStore(state=>state.trainingPlan);
+  const notificationInbox = useNotificationStore();
+  const accountId = useAuthStore(state => state.user?.id);
+  const pillarCounts = pillarUnreadCounts(notificationInbox.ready && notificationInbox.owner===accountId ? notificationInbox.items : []);
   const powerThoughts = usePowerThoughtStore(state => state.powerThoughts);
   const fetchPowerThoughts = usePowerThoughtStore(state => state.fetchPowerThoughts);
   const markRead = usePowerThoughtStore(state => state.markPowerThoughtAsRead);
@@ -181,6 +187,7 @@ export default function HomeScreen() {
                 <View style={styles.slideTop}>
                   <Text style={styles.slideNumber}>{pillar.index} / 04</Text>
                   <View style={styles.pillarIcon}>{pillar.name==="Mind"?<Ionicons name="brain" color={colors.text} size={20}/>:<Ionicons name={pillar.icon as keyof typeof Ionicons.glyphMap} color={colors.text} size={20}/>}</View>
+                  {pillarCounts[pillar.name.toLowerCase()==="balance"?"balance":pillar.name.toLowerCase() as keyof typeof pillarCounts]>0&&<View style={styles.slideUnread}><UnreadBadge count={pillarCounts[pillar.name.toLowerCase() as keyof typeof pillarCounts]}/></View>}
                 </View>
                 <View style={styles.slideBottom}>
                   <Text style={styles.slideTitle}>{pillar.name}</Text>
@@ -297,6 +304,7 @@ const styles = StyleSheet.create({
   todayShortcutEyebrow:{color:colors.gold,fontSize:13,lineHeight:16,fontWeight:"700",letterSpacing:.9},
   todayShortcutTitle:{color:colors.text,fontSize:21,lineHeight:24,fontWeight:"600",marginTop:2},
   todayShortcutHint:{color:colors.muted,fontSize:14,lineHeight:18,marginTop:2},
+  slideUnread:{position:"absolute",top:-5,right:-5},
   thoughtSection: { marginTop: 18 },
   thoughtHeading: { flexDirection: "row", alignItems: "center", gap: 9, marginBottom: 10 },
   thoughtLabel: { color: GOLD, fontSize:13, lineHeight:16, fontWeight: "800", letterSpacing: 1.1 },
