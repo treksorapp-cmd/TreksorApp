@@ -21,7 +21,7 @@ export default function PowerThoughtsScreen(){
   {hero&&<LinearGradient colors={["rgba(215,184,119,.12)","rgba(215,184,119,0)"]} style={StyleSheet.absoluteFill}/>}
   <View style={styles.cardTop}>
    <View style={styles.meta}><Ionicons name={hero?"sparkles-outline":"bulb-outline"} color={colors.gold} size={16}/><Text style={styles.kicker}>{thought.isToday?"TODAY":thought.date||"POWER THOUGHT"}</Text></View>
-   {thought.isRead?<View style={styles.readBadge}><Ionicons name="checkmark" color={colors.secondary} size={13}/><Text style={styles.readLabel}>READ</Text></View>:<View style={styles.newDot}/>}
+   {thought.isRead?<View style={styles.readBadge}><Ionicons name="checkmark" color={colors.secondary} size={13}/><Text style={styles.readLabel}>READ</Text></View>:<View style={styles.newBadge}><Text style={styles.newBadgeText}>NEW</Text></View>}
   </View>
   <Text style={[styles.quote,hero&&styles.heroQuote]}>{thought.thought}</Text>
   <View style={styles.cardActions}>
@@ -51,7 +51,8 @@ const styles=StyleSheet.create({
  cardTop:{flexDirection:"row",alignItems:"center",justifyContent:"space-between"},
  meta:{flexDirection:"row",alignItems:"center",gap:8},
  kicker:{color:colors.gold,fontSize:10,fontWeight:"800",letterSpacing:1.2,textTransform:"uppercase"},
- newDot:{width:6,height:6,borderRadius:3,backgroundColor:colors.gold},
+ newBadge:{backgroundColor:"#FF3B30",borderRadius:8,paddingHorizontal:9,paddingVertical:5},
+ newBadgeText:{color:"#FFFFFF",fontSize:10,fontWeight:"900",letterSpacing:.7},
  readBadge:{flexDirection:"row",alignItems:"center",gap:4},
  readLabel:{color:colors.secondary,fontSize:10,fontWeight:"700",letterSpacing:1},
  quote:{color:colors.text,fontSize:17,lineHeight:26,fontWeight:"500"},
