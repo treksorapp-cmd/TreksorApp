@@ -23,7 +23,7 @@ for(const file of [files[3],files[4]]){
  assert(source.includes('>Reflecting…</Text>'));
  assert(source.includes('backgroundColor: colors.surfaceRaised'));
  assert(source.includes('borderColor: colors.border'));
- assert.equal(source.split('name={GUIDE_ICON}').length-1,file===files[3]?2:3);
+ assert.equal(source.split('name={GUIDE_ICON}').length-1,3);
 }
 const nav=updated.get(files[5]),home=updated.get(files[8]);
 assert(nav.includes('!isHome && <TouchableOpacity'));
