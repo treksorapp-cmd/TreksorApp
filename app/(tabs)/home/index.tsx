@@ -107,6 +107,7 @@ export default function HomeScreen() {
   const dailyMessage=atmosphereUrl&&atmosphereMessage?atmosphereMessage:DAILY_MESSAGES[dailyIndex];
   const greeting = hour >= 5 && hour < 12 ? "Good morning" : hour >= 12 && hour < 17 ? "Good afternoon" : hour >= 17 && hour < 21 ? "Good evening" : "Good night";
   const todayThought = powerThoughts?.find(item => item.isToday) || powerThoughts?.[0];
+  const unreadThoughtCount = powerThoughts.filter(item => !item.isRead).length;
   const isCurrentThought = !!todayThought?.isToday;
   useEffect(() => { if (todayThought?.isToday && todayThought.thought) void scheduleTodaysPowerThought(todayThought.thought, todayThought._id).catch(console.warn); }, [todayThought?._id, todayThought?.isToday, todayThought?.thought]);
   const completeThought = () => { if (!todayThought || todayThought.isRead) return; markRead(todayThought._id); void playCompletionFeedback(); };
@@ -303,10 +304,12 @@ const styles = StyleSheet.create({
   quoteMark: { color: GOLD, fontSize: 42, fontWeight: "700", height: 38 },
   thoughtText: { color: "#F4EEE5", fontSize: 19, lineHeight: 23, fontWeight: "500", marginTop: 0 },
   thoughtFooter: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10, marginTop: 14, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.border },
-  thoughtExplore:{flexDirection:"row",alignItems:"center",gap:6,minHeight:42},
+  thoughtExplore:{flexDirection:"row",alignItems:"center",justifyContent:"center",gap:8,minHeight:44,backgroundColor:GOLD,borderRadius:11,paddingHorizontal:12,paddingVertical:9},
+  thoughtCount:{minWidth:20,height:20,borderRadius:10,backgroundColor:"#C93E3E",alignItems:"center",justifyContent:"center",paddingHorizontal:5},
+  thoughtCountText:{color:"#FFFFFF",fontSize:11,fontWeight:"900"},
   thoughtRead:{flexDirection:"row",alignItems:"center",gap:7,backgroundColor:colors.goldSoft,paddingHorizontal:12,minHeight:42,borderRadius:12},
   thoughtReadDone:{opacity:0.65},
   thoughtReadText:{color:GOLD,fontSize:12,fontWeight:"800",letterSpacing:0.2},
-  thoughtLink: { color: GOLD, fontSize: 12, lineHeight:15, fontWeight: "800", letterSpacing: .7 },
+  thoughtLink: { color: colors.background, fontSize: 11, lineHeight:15, fontWeight: "800", letterSpacing: .45 },
   footer: { color: "#A99D88", textAlign: "center", marginTop: 24, fontSize: 12, lineHeight:16, fontWeight: "700", letterSpacing: 1.2 },
 });
