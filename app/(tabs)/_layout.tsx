@@ -33,7 +33,7 @@ export default function TabLayout() {
       <Tabs
         initialRouteName="home"
         screenOptions={{
-          animation: "shift",
+          animation: "none",
           tabBarHideOnKeyboard: true,
           sceneStyle: {
             backgroundColor: colors.background,
