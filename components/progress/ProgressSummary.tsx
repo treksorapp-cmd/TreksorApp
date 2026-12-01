@@ -101,29 +101,47 @@ export default function ProgressSummary({ children, unavailable=false, summary, 
       {unavailable ? <Text style={s.caption}>Progress unavailable</Text> : loading ? <View style={s.loading}><ActivityIndicator color={colors.gold}/><Text style={s.caption}>Loading…</Text></View> : <>
         <View accessible accessibilityLabel={summary.activeDays + ' of ' + summary.days.length + ' elapsed days with recorded activity'} style={s.scoreRow}><Text style={s.score}>{summary.activeDays}<Text style={s.denominator}> / {summary.days.length}</Text></Text><Text style={s.scoreLabel}>active days</Text></View>
         <ActivityTrend days={summary.days} period={period}/>
-NaN
-          <View style={s.calendarTop}><Text style={s.calendarTitle}>{period === 7 ? 'Last 7 days' : firstDate.toLocaleDateString(undefined,{month:'long',year:'numeric'})}</Text><View style={s.legendCompact}><View style={s.legendDot}/><Text style={s.legendText}>Recorded</Text></View></View>
-          {period === 30 ? (() => {
-            const today = firstDate;
-            const daysInMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
-            const offset = (new Date(today.getFullYear(), today.getMonth(), 1).getDay() + 6) % 7;
-            const byDate = new Map(summary.days.map(day => [day.date, day]));
-            return <>
-              <View style={s.weekdays}>{['M','T','W','T','F','S','S'].map((name, index) => <Text key={index} style={s.weekday}>{name}</Text>)}</View>
-              <View style={s.days}>
-                {Array.from({length: offset}, (_, index) => <View key={'blank-'+index} style={s.day}/>)}
-                {Array.from({length: daysInMonth}, (_, index) => {
-                  const date = new Date(today.getFullYear(), today.getMonth(), index + 1, 12);
-                  const key = date.getFullYear() + '-' + String(date.getMonth()+1).padStart(2,'0') + '-' + String(date.getDate()).padStart(2,'0');
-                  const day = byDate.get(key);
-                  return day
-                    ? <CalendarDay key={key} day={day} period={30} isToday={key === summary.days[summary.days.length-1]?.date && periodOffset===0} onDay={onDay}/>
-                    : <View key={key} style={s.day}><View style={s.dayFuture}><Text style={s.futureNumber}>{index+1}</Text></View></View>;
-                })}
-              </View>
-            </>;
-          })() : <View style={s.days}>{summary.days.map(day => <CalendarDay key={day.date} day={day} period={period} isToday={day.date === summary.days[summary.days.length - 1]?.date} onDay={onDay}/>)}</View>}
-        </View>
+        {period >= 180 ? (
+          <View style={s.monthlyPanel}>
+            <Text style={s.trendTitle}>ACTIVE DAYS BY MONTH</Text>
+            <View style={s.monthlyGrid}>
+              {monthBuckets.map(month => (
+                <View key={month.key} style={s.monthBucket}>
+                  <Text style={s.monthCount}>{month.active}</Text>
+                  <View style={s.monthTrack}>
+                    <View style={[s.monthFill,{height: (month.total ? month.active / month.total : 0) * 100 + '%'}]}/>
+                  </View>
+                  <Text style={s.monthLabel}>{month.label}</Text>
+                </View>
+              ))}
+            </View>
+          </View>
+        ) : (
+          <View style={s.calendar}>
+            <View style={s.calendarTop}>
+              <Text style={s.calendarTitle}>{period === 7 ? 'Last 7 days' : firstDate.toLocaleDateString(undefined,{month:'long',year:'numeric'})}</Text>
+              <View style={s.legendCompact}><View style={s.legendDot}/><Text style={s.legendText}>Recorded</Text></View>
+            </View>
+            {period === 30 ? (() => {
+              const first = firstDate;
+              const daysInMonth = new Date(first.getFullYear(),first.getMonth()+1,0).getDate();
+              const offset = (new Date(first.getFullYear(),first.getMonth(),1).getDay()+6)%7;
+              const byDate = new Map(summary.days.map(day=>[day.date,day]));
+              return <>
+                <View style={s.weekdays}>{['M','T','W','T','F','S','S'].map((name,index)=><Text key={index} style={s.weekday}>{name}</Text>)}</View>
+                <View style={s.days}>
+                  {Array.from({length:offset},(_,index)=><View key={'blank-'+index} style={s.day}/>)}
+                  {Array.from({length:daysInMonth},(_,index)=>{
+                    const date = new Date(first.getFullYear(),first.getMonth(),index+1,12);
+                    const key = date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0');
+                    const day = byDate.get(key);
+                    return day ? <CalendarDay key={key} day={day} period={30} isToday={key===summary.days[summary.days.length-1]?.date && periodOffset===0} onDay={onDay}/> : <View key={key} style={s.day}><View style={s.dayFuture}><Text style={s.futureNumber}>{index+1}</Text></View></View>;
+                  })}
+                </View>
+              </>;
+            })() : <View style={s.days}>{summary.days.map(day=><CalendarDay key={day.date} day={day} period={period} isToday={day.date===summary.days[summary.days.length-1]?.date && periodOffset===0} onDay={onDay}/>)}</View>}
+          </View>
+        )}
       </>}
       {!loading && !unavailable && <TouchableOpacity accessibilityRole="button" accessibilityLabel="View progress insights" onPress={() => setInsightsOpen(true)} activeOpacity={0.84} style={s.insightCard}>
         <View style={s.flex}><Text style={s.insightWin} numberOfLines={2}>{wins}</Text><Text style={s.insightHint}>View insights</Text></View>
