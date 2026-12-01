@@ -34,15 +34,14 @@ export default function BodyScreen(){
      </View>
      <TouchableOpacity accessibilityRole="button" onPress={()=>router.push(todayHref)} style={{backgroundColor:GOLD,minHeight:57,borderRadius:12,flexDirection:"row",alignItems:"center",justifyContent:"center",gap:12}}><Text style={{color:"#20180B",fontSize:13,fontWeight:"900",letterSpacing:1.2}}>{active?"CONTINUE WORKOUT":"VIEW TRAINING PLAN"}</Text><Ionicons name="chevron-forward" color="#20180B" size={20}/></TouchableOpacity>
    </View>
-   <View style={{marginBottom:14}}>
-     <Text style={{color:GOLD,fontSize:11,fontWeight:"800",letterSpacing:1.6,marginBottom:10}}>EXPLORE BODY</Text>
-     <View style={{flexDirection:"row",gap:10,marginBottom:10}}>
-       {tiles.slice(0,2).map(item=><TouchableOpacity key={item.label} accessibilityRole="button" accessibilityLabel={item.label} onPress={()=>router.push(item.href)} style={{flex:1,minWidth:0,minHeight:112,borderRadius:17,borderWidth:1,borderColor:BORDER,backgroundColor:PANEL,padding:15,justifyContent:"space-between"}}>
-         <View style={{flexDirection:"row",justifyContent:"space-between",alignItems:"center"}}><Ionicons name={item.icon} color={GOLD} size={24}/><Ionicons name="arrow-forward" color={GOLD} size={17}/></View>
-         <Text style={{color:"white",fontSize:16,fontWeight:"700"}}>{item.label}</Text>
+   <View style={{marginBottom:10}}>
+     <Text style={{color:GOLD,fontSize:11,fontWeight:"800",letterSpacing:1.6,marginBottom:8}}>EXPLORE BODY</Text>
+     <View style={{flexDirection:"row",gap:8,marginBottom:8}}>
+       {tiles.slice(0,2).map(item=><TouchableOpacity key={item.label} accessibilityRole="button" accessibilityLabel={item.label} onPress={()=>router.push(item.href)} style={{flex:1,minWidth:0,minHeight:76,borderRadius:15,borderWidth:1,borderColor:BORDER,backgroundColor:PANEL,paddingHorizontal:12,paddingVertical:12,justifyContent:"center",gap:9}}>
+         <View style={{flexDirection:"row",alignItems:"center",gap:9}}><Ionicons name={item.icon} color={GOLD} size={21}/><Text style={{color:"white",fontSize:14,fontWeight:"700",flex:1}} numberOfLines={1} adjustsFontSizeToFit>{item.label}</Text><Ionicons name="chevron-forward" color={GOLD} size={15}/></View>
        </TouchableOpacity>)}
      </View>
-     <TouchableOpacity accessibilityRole="button" accessibilityLabel="Gym progress" onPress={()=>router.push("/body/workout/progress")} style={{minHeight:67,borderRadius:16,borderWidth:1,borderColor:BORDER,backgroundColor:PANEL,paddingHorizontal:16,flexDirection:"row",alignItems:"center",gap:14}}>
+     <TouchableOpacity accessibilityRole="button" accessibilityLabel="Gym progress" onPress={()=>router.push("/body/workout/progress")} style={{minHeight:59,borderRadius:16,borderWidth:1,borderColor:BORDER,backgroundColor:PANEL,paddingHorizontal:16,flexDirection:"row",alignItems:"center",gap:14}}>
        <View style={{width:39,height:39,borderRadius:12,backgroundColor:"rgba(215,184,119,.09)",alignItems:"center",justifyContent:"center"}}><Ionicons name="stats-chart-outline" color={GOLD} size={22}/></View>
        <View style={{flex:1}}><Text style={{color:"white",fontSize:16,fontWeight:"700"}}>Gym progress</Text><Text style={{color:"#BDB9B2",fontSize:12,marginTop:3}}>Strength and training history</Text></View>
        <Ionicons name="chevron-forward" color={GOLD} size={18}/>
