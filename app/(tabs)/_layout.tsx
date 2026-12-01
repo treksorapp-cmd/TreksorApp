@@ -83,6 +83,7 @@ export default function TabLayout() {
         <Tabs.Screen
           name="tracking"
           options={{
+            animation: "none",
             title: "Progress",
             tabBarBadge: reminderCount || undefined,
             tabBarBadgeStyle:{backgroundColor:colors.danger,color:colors.background},
