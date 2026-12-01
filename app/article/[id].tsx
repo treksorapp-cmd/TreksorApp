@@ -133,6 +133,8 @@ const handleSpeak = async (title?: string, description?: string, body?: string) 
 
   const imageUrl = article.image?.startsWith("http") ? article.image : `https://app.treksor.com/${article.image}`;
 
+  const cleanDescription = (article.description || "").replace(/\s+/g, " ").trim();
+
   // Create HTML content for WebView to render the body with proper styling
   const htmlContent = `
     <!DOCTYPE html>
@@ -145,7 +147,14 @@ const handleSpeak = async (title?: string, description?: string, body?: string) 
           background-color: #000000;
           color: #FFFFFF;
           margin: 0;
+          font-size: 15px;
+          line-height: 1.55;
         }
+        p { margin: 0 0 12px; }
+        p:empty { display: none; }
+        p:last-child { margin-bottom: 0; }
+        h1, h2, h3 { margin: 18px 0 8px; line-height: 1.25; }
+        ul, ol { margin: 8px 0 12px; padding-left: 22px; }
       </style>
     </head>
     <body>
@@ -172,7 +181,7 @@ const handleSpeak = async (title?: string, description?: string, body?: string) 
         {/* Article Content */}
         <View style={styles.articleContent}>
           {/* <Text style={styles.category}>{article?.category}</Text> */}
-          <Text style={styles.description}>{article?.description}</Text>
+          <Text style={styles.description}>{cleanDescription}</Text>
 
           {/* Article Body */}
           <View style={styles.bodyContainer}>
@@ -272,8 +281,10 @@ const styles = StyleSheet.create({
   description: {
     fontSize: 16,
     color: "#FFFFFF",
-    lineHeight: 28,
-    // marginBottom: 24,
+    lineHeight: 22,
+    fontWeight: "700",
+    marginBottom: 12,
+    includeFontPadding: false,
   },
   bodyContainer: {
     minHeight: 200,
