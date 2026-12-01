@@ -42,6 +42,7 @@ import { colors, layout, type } from "@/theme/architect";
 export default function TrackingScreen() {
   const insets = useSafeAreaInsets();
   const tabBarHeight = useBottomTabBarHeight();
+  const [viewportHeight, setViewportHeight] = useState(0);
   const health = useProgressHealth();
   const scroll = useRef<ScrollView>(null);
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
@@ -131,16 +132,16 @@ export default function TrackingScreen() {
     <ImageBackground source={require("@/assets/images/purpose-background.png")} style={StyleSheet.absoluteFill} contentFit="cover"/>
     <LinearGradient colors={["rgba(2,5,12,0.76)","rgba(2,5,12,0.92)",colors.background]} locations={[0,0.35,0.86]} style={StyleSheet.absoluteFill} pointerEvents="none"/>
     <StatusBar style="light"/>
-    <ScrollView ref={scroll} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" contentContainerStyle={[styles.content,{paddingBottom: Math.max(140,tabBarHeight + insets.bottom + 110)}]} showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={statsLoading} onRefresh={refresh} tintColor={colors.gold}/>}>
+    <ScrollView ref={scroll} onLayout={event=>setViewportHeight(event.nativeEvent.layout.height)} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" contentContainerStyle={[styles.content,{paddingBottom: Math.max(180,tabBarHeight + insets.bottom + 90,viewportHeight * 0.48)}]} showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={statsLoading} onRefresh={refresh} tintColor={colors.gold}/>}>
       <BodyPageHeading trail="YOUR JOURNEY" title="Progress" goldTitle style={styles.heading}/>
       {guide.firstWeek && !showAdvanced && <TouchableOpacity accessibilityRole="button" accessibilityLabel="Replay Progress guide" onPress={()=>guide.setOpen(true)} style={styles.guideShortcut}><Icon name="help-circle-outline" size={16} color={colors.gold}/><Text style={styles.guideText}>How it works</Text></TouchableOpacity>}
       {!showAdvanced ? <>
         <ProgressSummary summary={summary} period={period}
           loading={statsLoading} unavailable={!ownReady&&extras.accountError} error={extras.accountError||extras.activityError||extras.journalError||!!dailyWork.error||!!walks.error}
           onRetry={refresh} health={health}
-          onConnections={openConnections} onEvent={openEvent} onDetails={()=>openDetails("activity")} onPeriod={value=>{setPeriod(value);setPeriodOffset(0)}} onNavigate={direction=>setPeriodOffset(value=>Math.max(0,value+direction))} periodOffset={periodOffset} onDay={openDay}>
+          onConnections={openConnections} onEvent={openEvent} onDetails={()=>openDetails("activity")} onPeriod={value=>{setPeriod(value);setPeriodOffset(0);scroll.current?.scrollTo({y:0,animated:true})}} onNavigate={direction=>{setPeriodOffset(value=>Math.max(0,value+direction));scroll.current?.scrollTo({y:0,animated:true})}} periodOffset={periodOffset} onDay={openDay}>
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Log an activity" accessibilityState={{expanded:showRecorder}} onPress={()=>setShowRecorder(value=>!value)} style={styles.mainAction}>
-            <Icon name={showRecorder?"close":"add"} size={22} color={colors.background}/><Text style={styles.mainText}>{showRecorder?"Close activity log":"Log activity"}</Text>
+            <Icon name={showRecorder?"close":"add"} size={18} color={colors.gold}/><Text style={styles.mainText}>{showRecorder?"Close activity log":"Log activity"}</Text><Icon name="chevron-forward" size={16} color={colors.gold}/>
           </TouchableOpacity>
           {showRecorder&&<DailyWork embedded onInputFocus={()=>{setTimeout(()=>scroll.current?.scrollToEnd({animated:true}),260)}}/>}
         </ProgressSummary>
@@ -190,8 +191,8 @@ const styles = StyleSheet.create({
   caption:{color:colors.muted,fontSize:14,lineHeight:17}, label:{color:colors.secondary,fontSize:14,lineHeight:19},
   link:{color:colors.gold,fontSize:14,fontWeight:"600",lineHeight:19},
   quickActions:{flexDirection:"row",flexWrap:"wrap",gap:10},
-  mainAction:{minHeight:48,flexGrow:1,flexDirection:"row",alignItems:"center",justifyContent:"center",gap:10,backgroundColor:colors.gold,borderRadius:14,padding:14},
-  mainText:{color:colors.background,fontSize:16,fontWeight:"600"},
+  mainAction:{minHeight:46,flexDirection:"row",alignItems:"center",justifyContent:"center",gap:8,backgroundColor:colors.surface,borderWidth:1,borderColor:colors.border,borderRadius:13,paddingHorizontal:14,paddingVertical:10},
+  mainText:{color:colors.gold,fontSize:14,fontWeight:"600"},
   actionTitle:{color:colors.text,fontSize:16,lineHeight:20,fontWeight:"600"},
   detailsButton:{minHeight:68,flexDirection:"row",alignItems:"center",gap:12,padding:16,marginTop:18,borderRadius:16,borderWidth:1,borderColor:colors.border},
   back:{minHeight:36,flexDirection:"row",alignItems:"center",gap:8},
