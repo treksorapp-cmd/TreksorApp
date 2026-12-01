@@ -21,14 +21,10 @@ export default function MeditationDetailScreen() {
     const locked = useMediationStore(s => s.locked.includes(id));
     const markComplete = useMediationStore(s => s.markMediationAsRead);
     const sound = useRef<Audio.Sound | null>(null);
-    const download = useRef<FileSystem.DownloadResumable | null>(null);
-    const temporaryFile = useRef<string | null>(null);
-    const cancelDownloadWatchdog = useRef<(() => void) | null>(null);
     const session = useRef(0);
     const busyRef = useRef(false);
     const [busy, setBusy] = useState(false);
     const [playing, setPlaying] = useState(false);
-    const [progress, setProgress] = useState<number | null>(null);
     const [playback, setPlayback] = useState({ position: 0, duration: 0 });
     const [error, setError] = useState<string | null>(null);
     useEffect(() => {
@@ -36,21 +32,10 @@ export default function MeditationDetailScreen() {
         busyRef.current = false;
         setBusy(false);
         setPlaying(false);
-        setProgress(null);
         setError(null);
         setPlayback({ position: 0, duration: 0 });
         return () => {
             session.current += 1;
-            cancelDownloadWatchdog.current?.();
-            cancelDownloadWatchdog.current = null;
-            const task = download.current;
-            const partial = temporaryFile.current;
-            download.current = null;
-            temporaryFile.current = null;
-            void (async () => {
-                try { await task?.pauseAsync(); } catch {}
-                if (partial) await FileSystem.deleteAsync(partial, {idempotent:true}).catch(() => {});
-            })();
             const previous = sound.current;
             sound.current = null;
             void previous?.unloadAsync().catch(() => {});
@@ -63,7 +48,6 @@ export default function MeditationDetailScreen() {
         busyRef.current = true;
         setBusy(true);
         setError(null);
-        let partial: string | null = null;
         try {
             if (sound.current) {
                 const status = await sound.current.getStatusAsync();
@@ -79,51 +63,20 @@ export default function MeditationDetailScreen() {
                 await sound.current.unloadAsync();
                 sound.current = null;
             }
-            if (!FileSystem.cacheDirectory)
-                throw new Error("Audio storage unavailable");
-            const fileUri = FileSystem.cacheDirectory + encodeURIComponent(meditationCacheKey(meditation.id,meditation.audioUrl));
-            const info = await FileSystem.getInfoAsync(fileUri);
+            // Stream the dashboard audio immediately rather than waiting for the full WAV download.
+            // Reuse an existing local cache if a previous version downloaded the track.
+            let uri: string;
+            const fileUri = FileSystem.cacheDirectory
+                ? FileSystem.cacheDirectory + encodeURIComponent(meditationCacheKey(meditation.id, meditation.audioUrl))
+                : null;
+            const cached = fileUri ? await FileSystem.getInfoAsync(fileUri) : null;
             if (version !== session.current) return;
-            let uri = fileUri;
-            if (!info.exists) {
-                setProgress(0);
-                partial = `${fileUri}.download-${Date.now()}-${version}`;
-                temporaryFile.current = partial;
-                const mediaUrl = await meditationAudio(meditation.id,meditation.audioUrl);
-                if(version !== session.current) return;
-                let timer: ReturnType<typeof setTimeout> | undefined;
-                let rejectStall: (error: Error) => void = () => {};
-                let lastBytes = 0;
-                const stalled = new Promise<never>((_, reject) => { rejectStall = reject; });
-                const arm = () => { clearTimeout(timer); timer = setTimeout(() => rejectStall(new Error("Audio download stalled")), 30000); };
-                const cancel = () => { clearTimeout(timer); rejectStall(new Error("Audio download cancelled")); };
-                const task = FileSystem.createDownloadResumable(mediaUrl, partial, {}, p => {
-                    if (version === session.current && p.totalBytesWritten > lastBytes) { lastBytes = p.totalBytesWritten; arm(); }
-                    if (version === session.current)
-                        setProgress(p.totalBytesExpectedToWrite > 0 ? Math.min(100, Math.round(p.totalBytesWritten / p.totalBytesExpectedToWrite * 100)) : null);
-                });
-                download.current = task;
-                cancelDownloadWatchdog.current = cancel;
-                arm();
-                let result;
-                try { result = await Promise.race([task.downloadAsync(), stalled]); }
-                catch (e) { if (version === session.current) void task.pauseAsync().catch(() => {}); throw e; }
-                finally { clearTimeout(timer); if (cancelDownloadWatchdog.current === cancel) cancelDownloadWatchdog.current = null; }
-                if (version !== session.current)
-                    return;
-                download.current = null;
-                if (!result?.uri || result.status < 200 || result.status >= 300)
-                    throw new Error("Download incomplete");
-                await FileSystem.moveAsync({from:result.uri,to:fileUri});
-                temporaryFile.current = null;
-                partial = null;
-                uri = fileUri;
-            }
+            uri = cached?.exists && fileUri ? fileUri : await meditationAudio(meditation.id, meditation.audioUrl);
             if (version !== session.current)
                 return;
             await Audio.setAudioModeAsync({ allowsRecordingIOS: false, playsInSilentModeIOS: true, shouldDuckAndroid: true, staysActiveInBackground: false });
             if (version !== session.current) return;
-            const loaded = await Audio.Sound.createAsync({ uri }, { shouldPlay: true }, status => {
+            const loaded = await Audio.Sound.createAsync({ uri }, { shouldPlay: true, volume: 0.55, progressUpdateIntervalMillis: 500 }, status => {
                 if (version !== session.current)
                     return;
                 if (status.isLoaded) {
@@ -148,13 +101,9 @@ export default function MeditationDetailScreen() {
             }
         }
         finally {
-            if (partial) await FileSystem.deleteAsync(partial, {idempotent:true}).catch(() => {});
             if (version === session.current) {
-                temporaryFile.current = null;
-                download.current = null;
                 busyRef.current = false;
                 setBusy(false);
-                setProgress(null);
             }
         }
     }
@@ -171,7 +120,7 @@ export default function MeditationDetailScreen() {
         <View style={styles.controls}>
           <View style={styles.playerLabel}><Ionicons name="headset-outline" size={20} color={colors.gold}/><Text style={styles.playerTitle}>Your moment of stillness</Text></View>
           <Button onPress={() => void toggleAudio()} loading={busy} iconName={playing ? "pause-outline" : "play-outline"}>{playing ? "Pause meditation" : "Play meditation"}</Button>
-          <Text accessibilityLiveRegion="polite" style={styles.caption}>{busy ? (progress === null ? "Preparing your meditation…" : `Downloading audio · ${progress}%`) : playback.duration ? `${time(playback.position)} / ${time(playback.duration)}` : "Press play when you are ready."}</Text>
+          <Text accessibilityLiveRegion="polite" style={styles.caption}>{busy ? "Preparing your meditation…" : playback.duration ? `${time(playback.position)} / ${time(playback.duration)}` : "Press play when you are ready."}</Text>
           {error && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
         </View>
       </View>
