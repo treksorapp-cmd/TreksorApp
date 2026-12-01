@@ -6,5 +6,6 @@ export interface Article {
     body: string
     image: string
     date?: string
+    createdAt?: string
     isRead?: boolean
 }
