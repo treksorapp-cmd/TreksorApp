@@ -25,11 +25,12 @@ for(const marker of ['THIS WEEK\'S INVITATION','{communityQuestionForWeek(new Da
 const first="import {communityQuestionForWeek} from '@/lib/community-weekly-question';";
 const oldHead=' <View style={s.searchCard}><Text style={type.eyebrow}>WHERE WOULD YOU LIKE TO CONNECT?</Text><Text style={[type.card,{marginVertical:8}]}>Your city. Or your next destination.</Text>';
 const newHead=" <View style={s.searchCard}>\n  <Text style={type.eyebrow}>THIS WEEK'S INVITATION</Text>\n  <Text accessibilityRole=\"header\" style={s.weeklyQuestion}>{communityQuestionForWeek(new Date(now))}</Text>\n  <Text style={s.searchHint}>Choose your city or next destination to explore what is happening nearby.</Text>";
-const original=updated
- .replace(first+'\n','')
- .replace(newHead,oldHead)
- .replace('searchCard:{...surface.card,gap:6},weeklyQuestion:{...type.section,fontSize:21,lineHeight:29,marginTop:5,marginBottom:5},searchHint:{...type.caption,fontSize:12,lineHeight:19,marginBottom:12},card:{...surface.card,gap:10,marginVertical:12}',
- 'searchCard:{...surface.card,gap:6},card:{...surface.card,gap:10,marginVertical:12}');
+const currentStyle='searchCard:{...surface.card,gap:8,padding:16},weeklyQuestion:{...type.section,fontSize:21,lineHeight:26,marginTop:3,marginBottom:2},searchHint:{...type.caption,fontSize:14,lineHeight:19,marginBottom:7},card:{...surface.card,gap:8,marginVertical:9}';
+const oldStyle='searchCard:{...surface.card,gap:6},card:{...surface.card,gap:10,marginVertical:12}';
+const patchedStyle='searchCard:{...surface.card,gap:6},weeklyQuestion:{...type.section,fontSize:21,lineHeight:29,marginTop:5,marginBottom:5},searchHint:{...type.caption,fontSize:12,lineHeight:19,marginBottom:12},card:{...surface.card,gap:10,marginVertical:12}';
+assert(updated.includes(currentStyle),'Current Community styling changed; review fixture before updating');
+const original=updated.replace(first+'\\n','').replace(newHead,oldHead).replace(currentStyle,oldStyle);
+const expectedPatched=updated.replace(currentStyle,patchedStyle);
 assert(!original.includes('communityQuestionForWeek'),'Fixture must be old version');
 const parent=fs.mkdtempSync(path.join(os.tmpdir(),'treksor-community-weekly-')),root=path.join(parent,'TreksorApp');
 try{
@@ -50,7 +51,7 @@ try{
  assert.equal(fs.readFileSync(path.join(root,page),'utf8'),original,'Dry run never writes');
  assert.equal(fs.existsSync(path.join(root,helperPath)),false,'Dry run does not create modules');
  assert.match(run(),/COMMUNITY SEMANAL ACTUALIZADO/);
- assert.equal(fs.readFileSync(path.join(root,page),'utf8'),updated);
+ assert.equal(fs.readFileSync(path.join(root,page),'utf8'),expectedPatched,'Installer restores the historical approved layout without modifying the current Community styling');
  assert.equal(fs.readFileSync(path.join(root,helperPath),'utf8'),fs.readFileSync(helperPath,'utf8'));
  assert.match(run(),/PREGUNTA SEMANAL YA APLICADA/);
  assert.equal(fs.readdirSync(parent).filter(v=>v.startsWith('Treksor-community-backup-')).length,1);
