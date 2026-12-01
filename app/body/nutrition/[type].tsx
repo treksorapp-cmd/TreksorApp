@@ -16,4 +16,4 @@ export default function NutritionCategory(){
   </View>
 </TouchableOpacity>)}</View></ScrollView>;
 }
-const s=StyleSheet.create({screen:{flex:1,backgroundColor:colors.background},list:{gap:10,marginTop:15},card:{borderRadius:18,overflow:"hidden",backgroundColor:colors.surface,borderWidth:1,borderColor:colors.border},cardCopy:{backgroundColor:colors.surface,paddingHorizontal:16,paddingVertical:9,minHeight:65,flexDirection:"row",alignItems:"center",gap:12},eyebrow:{...typography.eyebrow,fontSize:9,lineHeight:15},title:{...typography.card,marginTop:7,fontSize:17,lineHeight:23},note:{...typography.caption,marginTop:7}});
+const s=StyleSheet.create({screen:{flex:1,backgroundColor:colors.background},list:{gap:10,marginTop:15},card:{borderRadius:18,overflow:"hidden",backgroundColor:colors.surface,borderWidth:1,borderColor:colors.border},cardCopy:{backgroundColor:colors.surface,paddingHorizontal:16,paddingVertical:9,minHeight:65,flexDirection:"row",alignItems:"center",gap:12},eyebrow:{...typography.eyebrow,fontSize:12,lineHeight:17},title:{...typography.card,marginTop:7,fontSize:18,lineHeight:24},note:{...typography.caption,marginTop:7}});
