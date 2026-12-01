@@ -186,8 +186,10 @@ export default function HomeScreen() {
                 <LinearGradient colors={[navyOverlay(0.04),navyOverlay(0.32),navyOverlay(0.98)]} locations={[0,0.32,1]} style={StyleSheet.absoluteFill}/>
                 <View style={styles.slideTop}>
                   <Text style={styles.slideNumber}>{pillar.index} / 04</Text>
-                  <View style={styles.pillarIcon}>{pillar.name==="Mind"?<Ionicons name="brain" color={colors.text} size={20}/>:<Ionicons name={pillar.icon as keyof typeof Ionicons.glyphMap} color={colors.text} size={20}/>}</View>
-                  {pillarCounts[pillar.name.toLowerCase() as keyof typeof pillarCounts]>0&&<View style={styles.slideUnread}><UnreadBadge count={pillarCounts[pillar.name.toLowerCase() as keyof typeof pillarCounts]}/></View>}
+                  <View style={styles.slideIconGroup}>
+                    <View style={styles.pillarIcon}>{pillar.name==="Mind"?<Ionicons name="brain" color={colors.text} size={20}/>:<Ionicons name={pillar.icon as keyof typeof Ionicons.glyphMap} color={colors.text} size={20}/>}</View>
+                    {pillarCounts[pillar.name.toLowerCase() as keyof typeof pillarCounts]>0&&<View style={styles.slideNew}><Text style={styles.slideNewText}>NEW</Text></View>}
+                  </View>
                 </View>
                 <View style={styles.slideBottom}>
                   <Text style={styles.slideTitle}>{pillar.name}</Text>
@@ -304,7 +306,9 @@ const styles = StyleSheet.create({
   todayShortcutEyebrow:{color:colors.gold,fontSize:13,lineHeight:16,fontWeight:"700",letterSpacing:.9},
   todayShortcutTitle:{color:colors.text,fontSize:21,lineHeight:24,fontWeight:"600",marginTop:2},
   todayShortcutHint:{color:colors.muted,fontSize:14,lineHeight:18,marginTop:2},
-  slideUnread:{position:"absolute",top:-5,right:-5},
+  slideIconGroup:{flexDirection:"row",alignItems:"center",gap:7},
+  slideNew:{backgroundColor:"#FF3B30",borderRadius:9,paddingHorizontal:9,minHeight:25,alignItems:"center",justifyContent:"center"},
+  slideNewText:{color:"#FFFFFF",fontSize:10,fontWeight:"900",letterSpacing:.7},
   thoughtSection: { marginTop: 18 },
   thoughtHeading: { flexDirection: "row", alignItems: "center", gap: 9, marginBottom: 10 },
   thoughtLabel: { color: GOLD, fontSize:13, lineHeight:16, fontWeight: "800", letterSpacing: 1.1 },
