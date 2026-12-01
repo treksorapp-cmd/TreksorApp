@@ -22,7 +22,7 @@ function LatestMindArticle(){
   {latest?<TouchableOpacity accessibilityRole="button" accessibilityLabel={`Read ${latest.title}`} activeOpacity={.88} onPress={()=>router.push({pathname:"/mental/articles/[id]",params:{id:latest._id,category:"Mind"}})} style={s.feature}>
     {latest.image?<Image source={{uri:latest.image}} contentFit="cover" style={StyleSheet.absoluteFill}/>:<Image source={require("@/assets/images/mental-home-bg.jpeg")} contentFit="cover" style={StyleSheet.absoluteFill}/>}
     <LinearGradient colors={[navyOverlay(.1),navyOverlay(.72),navyOverlay(.97)]} locations={[0,.42,1]} style={StyleSheet.absoluteFill}/>
-    <View style={s.imageLabel}><Text style={s.imageLabelText}>FEATURED READING</Text></View>
+    <View style={s.featureBadges}><View style={s.imageLabel}><Text style={s.imageLabelText}>FEATURED READING</Text></View>{!latest.isRead&&<View style={s.newBadge}><Text style={s.newText}>NEW</Text></View>}</View>
     <View style={s.featureCopy}><Text style={s.title} numberOfLines={2}>{latest.title}</Text>
      {!!(latest.description||latest.body)&&<Text style={s.excerpt} numberOfLines={3}>{(latest.description||latest.body).replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim()}</Text>}
      <View style={s.read}><Text style={s.readText}>READ ARTICLE</Text><Ionicons name="arrow-forward" color={colors.gold} size={17}/></View>
@@ -46,6 +46,9 @@ const s=StyleSheet.create({
  all:{flexDirection:"row",alignItems:"center",justifyContent:"center",gap:12,backgroundColor:colors.gold,borderRadius:12,minHeight:52,paddingVertical:14,paddingHorizontal:17},
  allText:{color:colors.background,fontSize:12,fontWeight:"800",letterSpacing:1.1},
  feature:{height:270,borderRadius:18,overflow:"hidden",backgroundColor:colors.surface,borderWidth:1,borderColor:"rgba(215,184,119,.3)",justifyContent:"space-between",padding:17},
+ featureBadges:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:8},
+ newBadge:{backgroundColor:"#FF3B30",borderRadius:8,paddingHorizontal:10,paddingVertical:7},
+ newText:{color:"#FFFFFF",fontSize:10,fontWeight:"900",letterSpacing:.7},
  imageLabel:{alignSelf:"flex-start",backgroundColor:navyOverlay(.8),borderRadius:7,paddingHorizontal:9,paddingVertical:7},
  imageLabelText:{color:colors.gold,fontSize:9,fontWeight:"800",letterSpacing:1.3},
  featureCopy:{gap:7},title:{color:colors.text,fontSize:23,lineHeight:28,fontWeight:"700"},
