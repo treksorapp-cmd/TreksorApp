@@ -66,8 +66,14 @@ export const useArticleStore = create<ArticleState>()(
             };
             const first = await loadPage(1);
             const records = Array.isArray(first.data) ? [...first.data] : [];
-            const pages = Number(first.totalPages);
-            if (Number.isFinite(pages) && pages > 1) {
+            const declaredPages = Number(first.totalPages);
+            const total = Number(first.total);
+            const pages = Number.isFinite(declaredPages) && declaredPages > 0
+              ? declaredPages
+              : Number.isFinite(total) && total > records.length && records.length > 0
+                ? Math.ceil(total / records.length)
+                : 1;
+            if (pages > 1) {
               for (let page=2;page<=pages;page++) {
                 if(version!==epoch)return records;
                 const result=await loadPage(page);
