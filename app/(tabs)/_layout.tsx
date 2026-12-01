@@ -31,10 +31,9 @@ export default function TabLayout() {
 
       {/* tabs */}
       <Tabs
-        key="treksor-static-tabs-v2"
-        detachInactiveScreens
         initialRouteName="home"
         screenOptions={{
+          animation: "shift",
           tabBarHideOnKeyboard: true,
           sceneStyle: {
             backgroundColor: colors.background,
