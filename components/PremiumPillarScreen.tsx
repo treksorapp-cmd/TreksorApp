@@ -26,7 +26,7 @@ export default function PremiumPillarScreen({ title, subtitle, image, actions, c
       <Text style={styles.membershipEyebrow}>TREKSOR MEMBERSHIP · PEOPLE HELPING PEOPLE</Text>
       <Text style={styles.membershipTitle}>Find a mentor. Become a mentor.</Text>
       <Text style={styles.membershipCopy}>Connect with people who can guide your next step — or share your experience to help someone else grow.</Text>
-      <View style={styles.membershipLink}><Text style={styles.membershipLinkText}>EXPLORE MENTORSHIP</Text><Ionicons name="arrow-forward" size={18} color={colors.gold}/></View>
+      <View style={styles.membershipLink}><View style={styles.membershipLinkIcon}><Ionicons name="people-outline" size={20} color="#20180B"/></View><Text style={styles.membershipLinkText}>EXPLORE MENTORSHIP</Text><Ionicons name="arrow-forward" size={21} color="#20180B"/></View>
     </TouchableOpacity> : <PillarUpdates pillar={title}/>}
     {actions.map(action => <Button borderless key={action.label} onPress={() => router.push(action.href)} iconName={action.icon}>{action.label}</Button>)}
     {title !== "Purpose" && <View style={styles.bridge}>
@@ -42,8 +42,9 @@ export default function PremiumPillarScreen({ title, subtitle, image, actions, c
 
 const styles = StyleSheet.create({
   membership: { backgroundColor: colors.surface, borderColor: colors.gold, borderWidth: 1, borderRadius: 16, paddingHorizontal: 22, paddingVertical: 26, gap: 11, marginTop: 20, marginBottom: 14 },
-  membershipLink: { flexDirection: "row", alignItems: "center", gap: 9, marginTop: 9 },
-  membershipLinkText: { color: colors.gold, fontSize: 11, fontWeight: "800", letterSpacing: 1.1 },
+  membershipLink: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 14, backgroundColor: colors.gold, borderRadius: 13, paddingVertical: 12, paddingHorizontal: 14, minHeight: 59 },
+  membershipLinkIcon: { width: 35, height: 35, borderRadius: 10, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(32,24,11,.09)" },
+  membershipLinkText: { color: "#20180B", fontSize: 12, fontWeight: "900", letterSpacing: 1, flex: 1 },
   membershipEyebrow: { color: colors.gold, fontSize: 10, fontWeight: "700", letterSpacing: 1.8 },
   membershipTitle: { color: colors.text, fontSize: 25, lineHeight: 31, fontWeight: "700" },
   membershipCopy: { color: colors.secondary, fontSize: 14, lineHeight: 21 },
