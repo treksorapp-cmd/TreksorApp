@@ -53,32 +53,44 @@ export const useArticleStore = create<ArticleState>()(
         const category = params.get("category") || "default";
         const key = category === "all" ? "All Articles" : category;
         try {
-          const results = await Promise.allSettled([
-            api.get<ArticleResponse>(`article?${query}&date=${new Date().toISOString().split("T")[0]}`, { timeout: 12000 }),
-            axios.get<ArticleResponse>(`${CONTENT_FEED}?type=articles`, { timeout: 12000 }),
-          ]);
-          const firstLegacy = results[0].status === "fulfilled" ? results[0].value.data : null;
-          const editorialPayload = results[1].status === "fulfilled" ? results[1].value.data : null;
-          if (!firstLegacy && !editorialPayload) throw new Error("Unable to load articles");
-          const editorial = Array.isArray(editorialPayload?.data) ? editorialPayload.data : [];
-          const legacy: Article[] = Array.isArray(firstLegacy?.data) ? [...firstLegacy.data] : [];
-          if (category === "all" && firstLegacy) {
-            // The legacy endpoint is paginated. All Articles must not stop at page one.
-            const firstPage = Number(params.get("page") || 1);
-            const totalPages = Number(firstLegacy.totalPages || 1);
-            if (firstPage === 1 && Number.isFinite(totalPages) && totalPages > 1) {
-              for (let page = 2; page <= totalPages; page++) {
-                if (version !== epoch) return;
-                try {
-                  const response = await api.get<ArticleResponse>(`article?category=all&page=${page}&date=${new Date().toISOString().split("T")[0]}`, { timeout: 12000 });
-                  if (!Array.isArray(response.data.data)) break;
-                  legacy.push(...response.data.data);
-                } catch (pageError) {
-                  console.warn("Could not load article page", page, pageError);
-                  break;
-                }
+          // The legacy API can return only a small subset for category=all.
+          // Collect every pillar separately, including their paginated results.
+          const sourceCategories = category === "all"
+            ? ["all", "Body", "Mental", "Mind", "Spiritual", "Balance", "Purpose"]
+            : [category];
+          const date = new Date().toISOString().slice(0,10);
+          const fetchLegacyCategory = async (sourceCategory: string): Promise<Article[]> => {
+            const loadPage = async (page: number) => {
+              const response = await api.get<ArticleResponse>(`article?category=${encodeURIComponent(sourceCategory)}&page=${page}&date=${date}`, {timeout:12000});
+              return response.data;
+            };
+            const first = await loadPage(1);
+            const records = Array.isArray(first.data) ? [...first.data] : [];
+            const pages = Number(first.totalPages);
+            if (Number.isFinite(pages) && pages > 1) {
+              for (let page=2;page<=pages;page++) {
+                if(version!==epoch)return records;
+                const result=await loadPage(page);
+                if(!Array.isArray(result.data)||result.data.length===0)break;
+                records.push(...result.data);
               }
             }
+            return records;
+          };
+          const results = await Promise.allSettled([
+            ...sourceCategories.map(fetchLegacyCategory),
+            axios.get<ArticleResponse>(`${CONTENT_FEED}?type=articles`, {timeout:12000}),
+          ]);
+          const legacy:Article[] = [];
+          for(const result of results.slice(0,sourceCategories.length)){
+            if(result.status==="fulfilled")legacy.push(...result.value);
+          }
+          const editorialResult=results[sourceCategories.length];
+          const editorialPayload=editorialResult.status==="fulfilled"?editorialResult.value.data:null;
+          const editorial=Array.isArray(editorialPayload?.data)?editorialPayload.data:[];
+          if(results.every(result=>result.status==="rejected"))throw new Error("Unable to load articles");
+          if(category==="all"&&results.slice(0,sourceCategories.length).some(result=>result.status==="rejected")){
+            console.warn("Some article categories could not be loaded; showing available content");
           }
           const unique = Array.from(new Map([...legacy, ...editorial].filter(article => article && typeof article._id === "string").map(article => [article._id, article])).values()).sort((a,b) => {
             const aDate = Date.parse(a.date || "") || 0;
