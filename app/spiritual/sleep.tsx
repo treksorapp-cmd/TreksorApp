@@ -29,7 +29,28 @@ export default function Sleep({embedded=false}:{embedded?:boolean}={}){
  </View>}
  {!!error&&<Text accessibilityRole="alert" style={{color:colors.danger}}>{error}</Text>}
  </View>
- <View style={{...surface.card,gap:14}}><Text style={type.section}>Last 7 nights</Text><Text style={type.caption}>{preview?"Preview of available data":own?`Last saved ${new Date(own.at).toLocaleString()}`:"No sleep data saved yet."}</Text><View style={{flexDirection:"row",flexWrap:"wrap",gap:8}}>{sources.map(r=><TouchableOpacity key={r.sourceId} onPress={()=>setSource(r.sourceId)} accessibilityRole="tab" accessibilityState={{selected:r.sourceId===selected}} style={{padding:12,minHeight:44,borderWidth:1,borderColor:r.sourceId===selected?colors.gold:colors.border,borderRadius:12}}><Text style={{color:colors.gold,fontSize:12}}>{r.sourceName}</Text></TouchableOpacity>)}</View><Text style={type.page}>{sleepDuration(overview.average)}</Text><Text style={type.caption}>Average sleep · {overview.nights}/7 nights</Text><View style={{height:105,flexDirection:"row",alignItems:"flex-end",gap:9}}>{overview.days.map(d=><View key={d.date} style={{flex:1,alignItems:"center",gap:6}}><View accessibilityLabel={`${d.date}: ${sleepDuration(d.minutes)}`} style={{height:d.minutes===null?3:Math.max(6,d.minutes/Math.max(...overview.days.map(x=>x.minutes||0),1)*80),width:"100%",borderRadius:4,backgroundColor:d.minutes===null?colors.border:colors.gold}}/><Text style={type.caption}>{d.date.slice(-2)}</Text></View>)}</View><View style={{gap:8,marginTop:8}}><Text style={type.eyebrow}>DAILY SLEEP</Text>{overview.days.map(d=><View key={d.date} style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between",paddingVertical:10,borderBottomWidth:1,borderBottomColor:colors.border,gap:10}}><Text style={[type.body,{flex:1}]}>{new Date(d.date+"T12:00:00").toLocaleDateString(undefined,{weekday:"short",day:"numeric"})}</Text><Text style={[type.caption,{flex:1,textAlign:"center"}]}>{sleepDuration(d.minutes)}</Text><Text style={[type.caption,{flex:1,textAlign:"right"}]}>Score —</Text></View>)}</View><Text style={type.caption}>Sleep scores are not supplied by the current Apple Health connection. Treksor will show a device score only when it can be imported reliably.</Text>{overview.change!==null&&<Text style={type.caption}>{Math.abs(overview.change)} min {overview.change>=0?"more":"less"} than the previous week</Text>}</View>
+ <View style={{...surface.card,gap:14}}>
+  <Text style={type.section}>Last 7 nights</Text>
+  <Text style={type.caption}>{preview?"Preview · not saved":own?"Your latest saved sleep records":"Connect Apple Health to see your sleep pattern."}</Text>
+  {sources.length>1&&<View style={{flexDirection:"row",flexWrap:"wrap",gap:8}}>{sources.map(r=><TouchableOpacity key={r.sourceId} onPress={()=>setSource(r.sourceId)} accessibilityRole="tab" accessibilityState={{selected:r.sourceId===selected}} style={{padding:10,minHeight:40,borderWidth:1,borderColor:r.sourceId===selected?colors.gold:colors.border,borderRadius:12}}><Text style={{color:colors.gold,fontSize:12}}>{r.sourceName}</Text></TouchableOpacity>)}</View>}
+  {overview.nights>0?<View style={{gap:4}}>
+   <Text style={[type.page,{color:colors.gold}]}>{sleepDuration(overview.average)}</Text>
+   <Text style={type.caption}>Average time asleep · {overview.nights} of 7 nights recorded</Text>
+  </View>:<Text style={type.caption}>No recorded sleep for these seven nights.</Text>}
+  <View style={{flexDirection:"row",alignItems:"flex-end",gap:7,height:158,paddingTop:12}}>
+   {overview.days.map(d=>{
+    const weekday=new Date(d.date+"T12:00:00").toLocaleDateString(undefined,{weekday:"short"});
+    const h=d.minutes===null?0:Math.min(100,Math.max(3,d.minutes/600*100));
+    return <View key={d.date} style={{flex:1,alignItems:"center",justifyContent:"flex-end",gap:8,height:"100%"}}>
+     <View style={{height:108,width:"100%",justifyContent:"flex-end",alignItems:"center",borderBottomWidth:1,borderBottomColor:colors.border}}>
+      {d.minutes===null?<View style={{width:"65%",height:3,borderRadius:3,backgroundColor:colors.border,marginBottom:2}}/>:<View accessibilityLabel={`${weekday}: ${sleepDuration(d.minutes)} asleep`} style={{width:"65%",height:`${h}%`,minHeight:4,borderTopLeftRadius:6,borderTopRightRadius:6,backgroundColor:colors.gold}}/>}
+     </View>
+     <Text style={[type.caption,{fontSize:11}]}>{weekday}</Text>
+    </View>
+   })}
+  </View>
+  <Text style={type.caption}>Gold = recorded sleep · Grey = no data. Bar height compares time asleep, up to 10 hours.</Text>
+ </View>
  {own&&<TouchableOpacity accessibilityRole="button" disabled={busy} onPress={()=>{if(!owner)return;Alert.alert("Delete your sleep import?","Remove the saved sleep totals from Treksor and the website. Originals in Apple Health stay unchanged. Revoke future reading in iPhone Health settings separately.",[{text:"Cancel",style:"cancel"},{text:"Delete",style:"destructive",onPress:()=>void action(async()=>{await deleteSleepSnapshot(owner);if(useAuthStore.getState().user?.id===owner){setDraft(null);setSaved(null)}})}])}} style={{alignSelf:"center",padding:12}}><Text style={type.caption}>Delete saved sleep data</Text></TouchableOpacity>}
 
  </View>;
