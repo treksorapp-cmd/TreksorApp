@@ -29,7 +29,7 @@ const currentStyle='searchCard:{...surface.card,gap:8,padding:16},weeklyQuestion
 const oldStyle='searchCard:{...surface.card,gap:6},card:{...surface.card,gap:10,marginVertical:12}';
 const patchedStyle='searchCard:{...surface.card,gap:6},weeklyQuestion:{...type.section,fontSize:21,lineHeight:29,marginTop:5,marginBottom:5},searchHint:{...type.caption,fontSize:12,lineHeight:19,marginBottom:12},card:{...surface.card,gap:10,marginVertical:12}';
 assert(updated.includes(currentStyle),'Current Community styling changed; review fixture before updating');
-const original=updated.replace(first+'\\n','').replace(newHead,oldHead).replace(currentStyle,oldStyle);
+const original=updated.replace(first+'\n','').replace(newHead,oldHead).replace(currentStyle,oldStyle);
 const expectedPatched=updated.replace(currentStyle,patchedStyle);
 assert(!original.includes('communityQuestionForWeek'),'Fixture must be old version');
 const parent=fs.mkdtempSync(path.join(os.tmpdir(),'treksor-community-weekly-')),root=path.join(parent,'TreksorApp');
