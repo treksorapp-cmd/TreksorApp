@@ -30,6 +30,7 @@ export default function AppFrame({children,enabled}:{children:ReactNode;enabled:
   const primaryRoutes=new Set(['home','chat','tracking','community','body','mental','spiritual','purpose']);
   const primaryScreen=routeSegments.length===1&&primaryRoutes.has(routeSegments[0]);
   const isHome=routeSegments.length===1&&routeSegments[0]==='home';
+  const hideHeaderBack=pathname.startsWith('/article')||pathname.includes('/articles')||pathname.startsWith('/mental/thoughts');
   const firstName=user?.name?.trim().split(' ')[0]||'Explorer';
   const avatar=user?.avatar?(user.avatar.startsWith('http')?user.avatar:`https://app.treksor.com/${user.avatar.replace(/^\//,'')}`):undefined;
   const navigate=(route:string)=>{setPicker(false);router.dismissTo(route as Href)};
@@ -41,7 +42,7 @@ export default function AppFrame({children,enabled}:{children:ReactNode;enabled:
         setHeaderHeight(previous=>previous===height?previous:height);
       }}>
         <View style={s.bar}>
-          {!primaryScreen&&<TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" style={s.back} onPress={()=>{if(picker)setPicker(false);else if(router.canGoBack())router.back();else navigate(trail.parent)}}><BrandIcon name="arrow-back" size={20} color={colors.text}/></TouchableOpacity>}
+          {!primaryScreen&&!hideHeaderBack&&<TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" style={s.back} onPress={()=>{if(picker)setPicker(false);else if(router.canGoBack())router.back();else navigate(trail.parent)}}><BrandIcon name="arrow-back" size={20} color={colors.text}/></TouchableOpacity>}
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go to Home" accessibilityHint="Opens the main Home screen" activeOpacity={0.82} style={[s.identity,s.mainIdentity]} onPress={goHome}>
             <Image source={require('@/assets/images/appicon-treksor.png')} style={s.logo} contentFit="contain" />
             <View style={s.brandText}><Text numberOfLines={1} style={s.brandName}>TREKSOR</Text><Text numberOfLines={1} style={s.brandCaption}>BUILT WITH PURPOSE</Text></View>
