@@ -52,7 +52,8 @@ export default function TrackingScreen() {
   const { articles } = useArticleStore();
   const [showRecorder,setShowRecorder]=useState(false);
   const [showAdvanced,setShowAdvanced]=useState(false);
-  const [period, setPeriod] = useState<7 | 30>(7);
+  const [period, setPeriod] = useState<7 | 30 | 180 | 365>(7);
+  const [periodOffset, setPeriodOffset] = useState(0);
   const [now, setNow] = useState(new Date());
   const [reload, setReload] = useState(0);
   const [extras, setExtras] = useState<{ owner?: string; ready: boolean; accountError: boolean; activityError:boolean; journalDates: string[]; journeyDates:string[]; sharedToday:boolean|null; momentDates:string[]; visionAnswers: unknown[] | null; journalLoading: boolean; visionLoading: boolean; journalError: boolean; visionError: boolean }>({ ready: false, accountError: false, activityError:false, journalDates: [], journeyDates:[], sharedToday:null, momentDates:[], visionAnswers: null, journalLoading: true, visionLoading: true, journalError: false, visionError: false });
@@ -98,11 +99,16 @@ export default function TrackingScreen() {
 
   const ownExtras = extras.owner === userId;
   const ownReady=ownExtras&&extras.ready;
-  const data = buildProgressOverview({ walks: walks.rows, dailyActivities: dailyWork.entries, checkIns:ownReady?checkIns:{}, gymSets:ownReady?gymSets:[], completedGymSessions:ownReady?completedGymSessions:[], reflections:ownReady?reflections:[], meditations:ownReady?meditations:[], articles:ownReady?articles:{}, trackers:ownReady?trackingData:[], journalDates: ownExtras ? extras.journalDates : [], dailyCheckInDates:ownExtras?extras.journeyDates:[], momentDates:ownExtras?extras.momentDates:[], visionAnswers: ownExtras ? extras.visionAnswers : null }, period === 30 ? now.getDate() : period, now);
+  const anchor = new Date(now.getFullYear(), now.getMonth() - (period === 7 ? 0 : periodOffset * (period === 30 ? 1 : period === 180 ? 6 : 12)), period === 7 ? now.getDate() - periodOffset * 7 : 1, 12);
+  const rangeEnd = period === 7 ? anchor : new Date(anchor.getFullYear(), anchor.getMonth() + (period === 180 ? 6 : period === 365 ? 12 : 1), 0, 12);
+  const end = rangeEnd > now ? now : rangeEnd;
+  const start = period === 7 ? new Date(end.getFullYear(), end.getMonth(), end.getDate() - 6, 12) : new Date(anchor.getFullYear(), anchor.getMonth(), 1, 12);
+  const dayCount = Math.round((Date.UTC(end.getFullYear(),end.getMonth(),end.getDate()) - Date.UTC(start.getFullYear(),start.getMonth(),start.getDate())) / 86400000) + 1;
+  const data = buildProgressOverview({ walks: walks.rows, dailyActivities: dailyWork.entries, checkIns:ownReady?checkIns:{}, gymSets:ownReady?gymSets:[], completedGymSessions:ownReady?completedGymSessions:[], reflections:ownReady?reflections:[], meditations:ownReady?meditations:[], articles:ownReady?articles:{}, trackers:ownReady?trackingData:[], journalDates: ownExtras ? extras.journalDates : [], dailyCheckInDates:ownExtras?extras.journeyDates:[], momentDates:ownExtras?extras.momentDates:[], visionAnswers: ownExtras ? extras.visionAnswers : null }, dayCount, end);
   const openLog = (date: string, trackerId?: string) => setLog({ date, trackerId });
   const today=dayKey(now);
   const statsLoading=(!ownReady && !extras.accountError)||dailyWork.loading||walks.loading||(ownReady&&extras.journalLoading);
-  const summary=buildProgressSummary(data,health.rows,health.sourceId,period === 30 ? now.getDate() : period,now);
+  const summary=buildProgressSummary(data,health.rows,health.sourceId,dayCount,end);
   const refresh=()=>{setReload(v=>v+1);void health.refresh();void dailyWork.reload();void walks.reload()};
   const openDetails=(tab:typeof detailTab)=>{setSelectedDay(null);setDetailTab(tab);setShowAdvanced(true);scroll.current?.scrollTo({y:0,animated:false})};
   const openDay=(date:string)=>{setSelectedDay(date);setDetailTab("activity");setShowAdvanced(true);scroll.current?.scrollTo({y:0,animated:false})};
@@ -125,7 +131,7 @@ export default function TrackingScreen() {
         <ProgressSummary summary={summary} period={period}
           loading={statsLoading} unavailable={!ownReady&&extras.accountError} error={extras.accountError||extras.activityError||extras.journalError||!!dailyWork.error||!!walks.error}
           onRetry={refresh} health={health}
-          onConnections={openConnections} onEvent={openEvent} onDetails={()=>openDetails("activity")} onPeriod={setPeriod} onDay={openDay}>
+          onConnections={openConnections} onEvent={openEvent} onDetails={()=>openDetails("activity")} onPeriod={value=>{setPeriod(value);setPeriodOffset(0)}} onNavigate={direction=>setPeriodOffset(value=>Math.max(0,value+direction))} periodOffset={periodOffset} onDay={openDay}>
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Log an activity" accessibilityState={{expanded:showRecorder}} onPress={()=>setShowRecorder(value=>!value)} style={styles.mainAction}>
             <Icon name={showRecorder?"close":"add"} size={22} color={colors.background}/><Text style={styles.mainText}>{showRecorder?"Close activity log":"Log activity"}</Text>
           </TouchableOpacity>
@@ -144,7 +150,7 @@ export default function TrackingScreen() {
         </> : <>
           <View style={styles.periodRow}>
             <View><Text style={styles.actionTitle}>Explore activity</Text><Text style={styles.caption}>{summary.activeDays} active days</Text></View>
-            <View style={styles.quickActions}>{([7,30] as const).map(value=><TouchableOpacity key={value} accessibilityRole="button" accessibilityState={{selected:period===value}} accessibilityLabel={'Show last '+value+' days'} onPress={()=>setPeriod(value)} style={[styles.periodButton,period===value&&styles.selected]}><Text style={[styles.label,period===value&&styles.link]}>{value}D</Text></TouchableOpacity>)}</View>
+            <View style={styles.quickActions}>{([7,30] as const).map(value=><TouchableOpacity key={value} accessibilityRole="button" accessibilityState={{selected:period===value}} accessibilityLabel={'Show last '+value+' days'} onPress={()=>{setPeriod(value);setPeriodOffset(0)}} style={[styles.periodButton,period===value&&styles.selected]}><Text style={[styles.label,period===value&&styles.link]}>{value}D</Text></TouchableOpacity>)}</View>
           </View>
           <View style={styles.calendarPanel}>
             {period === 30 && <View style={styles.calendarWeekdays}>{['M','T','W','T','F','S','S'].map((day,index)=><Text key={index} style={styles.calendarWeekday}>{day}</Text>)}</View>}
