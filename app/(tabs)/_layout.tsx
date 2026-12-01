@@ -17,7 +17,6 @@ export default function TabLayout() {
   const { isAuthenticated, isVerified, user } = useAuthStore();
   const inbox = useNotificationStore();
   const unread = inbox.ready && inbox.owner === user?.id ? inbox.items.filter(i=>!i.read) : [];
-  const contentCount = unread.filter(i=>i.kind === "thought" || i.kind === "article").length;
   const reminderCount = unread.filter(i=>i.kind === "reminder").length;
 
   if (!isAuthenticated || !isVerified) return <Redirect href="/(auth)" />;
@@ -64,8 +63,6 @@ export default function TabLayout() {
           name="home"
           options={{
             title: "Home",
-            tabBarBadge: contentCount || undefined,
-            tabBarBadgeStyle:{backgroundColor:colors.danger,color:colors.background},
             tabBarIcon: ({ color }) => (
               <View style={styles.iconContainer}><Ionicons name={HOME_ICON} size={23} color={color} /></View>
             ),
