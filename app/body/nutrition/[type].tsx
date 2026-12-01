@@ -9,11 +9,11 @@ import {colors,type as typography, layout } from "@/theme/architect";
 export default function NutritionCategory(){
  const {type}=useLocalSearchParams<{type:string}>(),insets=useSafeAreaInsets(),category=Nutritions[type==="supplements"?"supplements":"beverages"];
  return <ScrollView style={s.screen} contentContainerStyle={{padding:22,paddingTop:insets.top + layout.pageTop,paddingBottom:insets.bottom+40}}><BodyPageHeading title={category.headerTitle} trail="BODY / NUTRITION" subtitle={type==="supplements"?"Learn about your options, one at a time.":"A moment to prepare. A ritual to return to."} style={{paddingHorizontal:0}}/><View style={s.list}>{category.data.map((item,index)=><TouchableOpacity key={item.id} accessibilityRole="button" accessibilityLabel={`Open ${item.name}`} onPress={()=>router.push(`${category.route}?id=${encodeURIComponent(String(item.id))}` as Href)} activeOpacity={.86} style={s.card}>
-  <NutritionArtwork source={item.backgroundImage} label={item.name} height={196} cover/>
-  <View pointerEvents="none" style={s.cardCopy}>
+  <NutritionArtwork source={item.backgroundImage} label={item.name} height={195} cover/>
+  <View style={s.cardCopy}>
     <View style={{flex:1}}><Text style={s.eyebrow}>{type==="supplements"?"SUPPLEMENT":"RITUAL"} {String(index+1).padStart(2,"0")}</Text><Text style={s.title}>{item.name.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase())}</Text><Text style={s.note}>{"quantity" in item?item.quantity.replace(/[()]/g,""):"Overview & references"}</Text></View>
     <Ionicons name="arrow-forward" size={20} color={colors.gold}/>
   </View>
 </TouchableOpacity>)}</View></ScrollView>;
 }
-const s=StyleSheet.create({screen:{flex:1,backgroundColor:colors.background},list:{gap:12,marginTop:18},card:{borderRadius:18,overflow:"hidden",backgroundColor:colors.surface,borderWidth:1,borderColor:colors.border},cardCopy:{position:"absolute",left:0,right:0,bottom:0,backgroundColor:"rgba(2,5,12,.84)",paddingHorizontal:16,paddingVertical:13,minHeight:80,flexDirection:"row",alignItems:"center",gap:12},eyebrow:{...typography.eyebrow,fontSize:9,lineHeight:15},title:{...typography.card,marginTop:7,fontSize:17,lineHeight:23},note:{...typography.caption,marginTop:7}});
+const s=StyleSheet.create({screen:{flex:1,backgroundColor:colors.background},list:{gap:12,marginTop:18},card:{borderRadius:18,overflow:"hidden",backgroundColor:colors.surface,borderWidth:1,borderColor:colors.border},cardCopy:{backgroundColor:colors.surface,paddingHorizontal:16,paddingVertical:12,minHeight:82,flexDirection:"row",alignItems:"center",gap:12},eyebrow:{...typography.eyebrow,fontSize:9,lineHeight:15},title:{...typography.card,marginTop:7,fontSize:17,lineHeight:23},note:{...typography.caption,marginTop:7}});
