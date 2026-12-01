@@ -30,6 +30,8 @@ export default function AppFrame({children,enabled}:{children:ReactNode;enabled:
   const primaryRoutes=new Set(['home','chat','tracking','community','body','mental','spiritual','purpose']);
   const primaryScreen=routeSegments.length===1&&primaryRoutes.has(routeSegments[0]);
   const isHome=routeSegments.length===1&&routeSegments[0]==='home';
+  // Article routes use the page heading for context; never crowd the fixed Treksor brand.
+  const isArticleRoute=pathname.startsWith('/article')||pathname.includes('/articles');
   const firstName=user?.name?.trim().split(' ')[0]||'Explorer';
   const avatar=user?.avatar?(user.avatar.startsWith('http')?user.avatar:`https://app.treksor.com/${user.avatar.replace(/^\//,'')}`):undefined;
   const navigate=(route:string)=>{setPicker(false);router.dismissTo(route as Href)};
@@ -46,7 +48,7 @@ export default function AppFrame({children,enabled}:{children:ReactNode;enabled:
             <Image source={require('@/assets/images/appicon-treksor.png')} style={s.logo} contentFit="contain" />
             <View style={s.brandText}><Text numberOfLines={1} style={s.brandName}>TREKSOR</Text><Text numberOfLines={1} style={s.brandCaption}>BUILT WITH PURPOSE</Text></View>
           </TouchableOpacity>
-          {!primaryScreen&&<Text numberOfLines={1} accessibilityRole="header" accessibilityLabel={`Current location: ${trail.label}`} style={s.trail}>{trail.label}</Text>}
+          {!primaryScreen&&!isArticleRoute&&<Text numberOfLines={1} accessibilityRole="header" accessibilityLabel={`Current location: ${trail.label}`} style={s.trail}>{trail.label}</Text>}
           <View style={s.actions}>
             <TouchableOpacity accessibilityRole="button" accessibilityLabel="Choose a pillar" accessibilityState={{expanded:picker}} style={s.icon} onPress={()=>setPicker(value=>!value)}><BrandIcon name="grid-outline" size={22} color={colors.gold}/>{totalPillarUnread>0&&<View pointerEvents="none" style={s.pickerBadge}><UnreadBadge count={totalPillarUnread}/></View>}</TouchableOpacity>
             <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open profile" style={s.avatarButton} onPress={()=>navigate('/profile')}>{avatar?<Image source={{uri:avatar}} style={s.avatar} contentFit="cover" cachePolicy="memory-disk"/>:<Text style={s.avatarLetter}>{firstName.charAt(0).toUpperCase()}</Text>}</TouchableOpacity>
