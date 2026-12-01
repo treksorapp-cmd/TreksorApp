@@ -1,4 +1,4 @@
-import UnreadBadge from "@/components/UnreadBadge";
+
 import { Article } from "@/types/article";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
@@ -50,7 +50,7 @@ const ArticleCard = ({
             </View>
 
             <View style={styles.textContent}>
-              {!item.isRead && <UnreadBadge dot label="unread article"/>}
+              {!item.isRead && <View style={styles.newBadge}><Text style={styles.newText}>NEW</Text></View>}
               <Text style={styles.articleTitle}>
                 {item.title}
               </Text>
@@ -113,6 +113,8 @@ const styles = StyleSheet.create({
     paddingVertical:16,
     minWidth:0
   },
+  newBadge:{alignSelf:"flex-start",backgroundColor:"#FF3B30",borderRadius:8,paddingHorizontal:9,paddingVertical:5},
+  newText:{color:"#FFFFFF",fontSize:10,fontWeight:"900",letterSpacing:.7},
   articleTitle: {
     fontSize: 18,
     fontWeight: "600",
