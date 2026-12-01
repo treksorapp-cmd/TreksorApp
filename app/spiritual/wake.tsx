@@ -151,11 +151,10 @@ export default function WakeScreen() {
                 onChangeText={setMinute}
                 style={s.time}
               />
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Switch AM or PM, currently ${period}`} onPress={() => setPeriod(v => v === "AM" ? "PM" : "AM")} style={s.periodButton}>
+                <Text style={s.periodText}>{period}</Text>
+              </TouchableOpacity>
             </View>
-            <Text style={type.caption}>
-              24-hour time · Next occurrence only · Set in your current time
-              zone
-            </Text>
             <Text style={type.body}>
               {mode === "alarmkit"
                 ? "System alarm on this iPhone. Apple can forward the alert to a paired Apple Watch."
