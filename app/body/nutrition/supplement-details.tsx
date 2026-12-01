@@ -44,7 +44,7 @@ export default function SupplementDetails() {
       <ScrollView contentContainerStyle={{paddingTop:insets.top + layout.pageTop,paddingBottom:insets.bottom+40}} showsVerticalScrollIndicator={false}>
         <BodyPageHeading trail="BODY / NUTRITION / SUPPLEMENTS" title={supplement.name}/>
         <View style={{paddingHorizontal:22,marginTop:24}}>
-          <NutritionArtwork source={supplement.backgroundImage} label={supplement.name}/>
+          <NutritionArtwork source={supplement.backgroundImage} label={supplement.name} height={122} cover position="top"/>
           <View style={{height:22}}/>
           <View style={styles.glassCard}>
             <LinearGradient pointerEvents="none" colors={["rgba(255,255,255,0.10)", "rgba(255,255,255,0.025)"]} style={StyleSheet.absoluteFill} />
