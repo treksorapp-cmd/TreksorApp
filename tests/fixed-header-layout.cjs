@@ -9,7 +9,7 @@ assert(fixedFrame.includes('style={[s.pickerOverlay,{top:headerHeight}]}'),'Pick
 assert(fixedFrame.includes('chrome:{backgroundColor:colors.background,borderBottomWidth:1,borderBottomColor:colors.border,zIndex:40,elevation:40}'));
 const overlayStart='      {visible && picker && headerHeight > 0 && <View pointerEvents="box-none" style={[s.pickerOverlay,{top:headerHeight}]}>';
 const pickerStart='        <View style={s.picker}>';
-const closing='</View>\\n      </View>}';
+const closing='</View>\n      </View>}';
 const overlayAt=fixedFrame.indexOf(overlayStart);
 const pickerAt=overlayAt<0?-1:fixedFrame.indexOf(pickerStart,overlayAt+overlayStart.length);
 const closingAt=pickerAt<0?-1:fixedFrame.indexOf(closing,pickerAt+pickerStart.length);
