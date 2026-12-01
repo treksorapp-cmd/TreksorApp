@@ -1,5 +1,6 @@
 import { colors, navyOverlay, layout } from "@/theme/architect";
 import BodyPageHeading from "@/components/BodyPageHeading";
+import { recordArticleEngagement } from "@/lib/article-engagement";
 "use client";
 
 import { useArticleStore } from "@/store/article-store";
@@ -69,6 +70,7 @@ export default function ArticleDetailScreen({ mode = "stack" }: ArticlesDetailsS
   const handleMarkAsRead = () => {
     setIsRead(true)
     markArticleAsRead(category as string, id as string);
+    void recordArticleEngagement(id as string,"read");
   }
 
 const handleSpeak = async (title?: string, description?: string, body?: string) => {
