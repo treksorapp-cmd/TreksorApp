@@ -80,7 +80,11 @@ export const useArticleStore = create<ArticleState>()(
               }
             }
           }
-          const unique = Array.from(new Map([...legacy, ...editorial].filter(article => article && typeof article._id === "string").map(article => [article._id, article])).values()).sort((a,b) => {\n            const aDate = Date.parse(a.date || "") || 0;\n            const bDate = Date.parse(b.date || "") || 0;\n            return bDate - aDate;\n          });
+          const unique = Array.from(new Map([...legacy, ...editorial].filter(article => article && typeof article._id === "string").map(article => [article._id, article])).values()).sort((a,b) => {
+            const aDate = Date.parse(a.date || "") || 0;
+            const bDate = Date.parse(b.date || "") || 0;
+            return bDate - aDate;
+          });
           if(version !== epoch) return;
           set(state => {
             const records = unique.map(article => ({ ...article, isRead: Object.values(state.articles).flat().some(old => old._id === article._id && old.isRead) }));
