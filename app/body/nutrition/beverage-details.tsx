@@ -36,7 +36,7 @@ export default function BeverageDetails() {
     <StatusBar style="light"/>
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:insets.bottom+48}}>
       <BodyPageHeading trail="BODY / BEVERAGES" title={beverage.name} style={{paddingTop:insets.top + layout.pageTop,paddingBottom:24}} />
-      <View style={{paddingHorizontal:22,marginBottom:22}}><NutritionArtwork source={beverage.backgroundImage} label={beverage.name} height={310} cover/></View>
+      <View style={{marginBottom:16}}><NutritionArtwork source={beverage.backgroundImage} label={beverage.name} height={245} cover/></View>
       <View style={styles.content}>
         <View style={styles.descriptionCard}>
           <Text style={styles.sectionEyebrow}>THE RITUAL</Text>
@@ -83,7 +83,7 @@ const styles=StyleSheet.create({
   heroTitle: { ...type.page, marginTop: 9 },
   heroCaption:{color:"#D8D6D2",fontSize:11,letterSpacing:1.7,marginTop:9,fontWeight:"600"},
   content:{paddingHorizontal:20},
-  descriptionCard:{borderRadius:20,backgroundColor:GLASS,borderWidth:1,borderColor:BORDER,padding:20,marginBottom:28},
+  descriptionCard:{borderRadius:17,backgroundColor:GLASS,borderWidth:1,borderColor:BORDER,padding:17,marginBottom:22},
   sectionEyebrow:{color:"#D7B877",fontSize:10,fontWeight:"700",letterSpacing:1.5},
   description:{fontSize:14,color:"#C8CCD0",lineHeight:22,marginTop:10},
   lead:{fontSize:16,color:"#FFFFFF",fontWeight:"600",lineHeight:24},
