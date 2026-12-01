@@ -59,6 +59,7 @@ const ArticleCard = ({
               </Text>
             </View>
           </View>
+          {!item.isRead && <View pointerEvents="none" style={styles.unreadCount}><Text style={styles.unreadCountText}>1</Text></View>}
         </LinearGradient>
       </LinearGradient>
     </TouchableOpacity>
@@ -86,6 +87,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     borderRadius: 17, // Slightly smaller than outer radius
+    position: "relative",
   },
   cardContent: {
     flexDirection: "row",
@@ -113,6 +115,8 @@ const styles = StyleSheet.create({
     paddingVertical:16,
     minWidth:0
   },
+  unreadCount:{position:"absolute",top:9,right:9,minWidth:24,height:24,borderRadius:12,backgroundColor:"#FF3B30",borderWidth:2,borderColor:"#10151D",alignItems:"center",justifyContent:"center",paddingHorizontal:4,zIndex:2},
+  unreadCountText:{color:"#FFFFFF",fontSize:11,fontWeight:"900"},
   newBadge:{alignSelf:"flex-start",backgroundColor:"#FF3B30",borderRadius:8,paddingHorizontal:9,paddingVertical:5},
   newText:{color:"#FFFFFF",fontSize:10,fontWeight:"900",letterSpacing:.7},
   articleTitle: {
