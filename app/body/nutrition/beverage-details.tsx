@@ -36,7 +36,7 @@ export default function BeverageDetails() {
     <StatusBar style="light"/>
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:insets.bottom+48}}>
       <BodyPageHeading trail="BODY / BEVERAGES" title={beverage.name} style={{paddingTop:insets.top + layout.pageTop,paddingBottom:24}} />
-      <View style={{marginBottom:16}}><NutritionArtwork source={beverage.backgroundImage} label={beverage.name} height={245} cover/></View>
+      <View style={{marginBottom:16}}><NutritionArtwork source={beverage.backgroundImage} label={beverage.name} height={245} cover position="center 12%" brighten/></View>
       <View style={styles.content}>
         <View style={styles.descriptionCard}>
           <Text style={styles.sectionEyebrow}>THE RITUAL</Text>
