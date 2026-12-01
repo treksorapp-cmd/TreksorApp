@@ -20,6 +20,18 @@ try {
   cp.execFileSync('git',['init',project],{stdio:'ignore'});
   fs.symlinkSync(path.resolve('node_modules'),path.join(project,'node_modules'),'dir');
   const dest=path.join(project,file);fs.mkdirSync(path.dirname(dest),{recursive:true});
+  // Later approved typography refinements are separate from the historical patch.
+  // Verify those refinements in the real Home, and test the patch against its own output.
+  const refinements=[
+    ['slideTitle:{color:colors.text,fontSize:26,lineHeight:29,fontWeight:"600",letterSpacing:-0.5}','slideTitle:{color:colors.text,fontSize:26,lineHeight:32,fontWeight:"600",letterSpacing:-0.5}'],
+    ['slideCaption:{color:"#E5DED2",fontSize:15,lineHeight:18,marginTop:2}','slideCaption:{color:"#E5DED2",fontSize:12,lineHeight:17,marginTop:3}'],
+    ['slideAction:{marginTop:7,paddingTop:7,borderTopWidth:1,borderTopColor:colors.border,flexDirection:"row",alignItems:"center",justifyContent:"space-between"}','slideAction:{marginTop:9,paddingTop:9,borderTopWidth:1,borderTopColor:colors.border,flexDirection:"row",alignItems:"center",justifyContent:"space-between"}']
+  ];
+  let patchExpected=source;
+  for(const [approved,patchOutput] of refinements){
+    assert(source.includes(approved),'Approved Home typography missing: '+approved);
+    patchExpected=patchExpected.replace(approved,patchOutput);
+  }
   // Rebuild the historical portrait fixture from every current landscape rule.
   // The patch must then reproduce the approved Home exactly, without changing it.
   const reverse=[
@@ -34,7 +46,7 @@ try {
     ['slideAction:{marginTop:9,paddingTop:9,borderTopWidth:1,borderTopColor:colors.border,flexDirection:"row",alignItems:"center",justifyContent:"space-between"}','slideAction:{marginTop:20,paddingTop:16,borderTopWidth:1,borderTopColor:colors.border,flexDirection:"row",alignItems:"center",justifyContent:"space-between"}'],
     ['sectionHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end", marginBottom: 12 }','sectionHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end", marginBottom: 17 }']
   ];
-  let old=source;
+  let old=patchExpected;
   for(const [current,previous] of reverse){
     assert(old.includes(current),'Approved landscape rule missing: '+current);
     old=old.replace(current,previous);
@@ -50,7 +62,7 @@ try {
   assert.match(run('--check'),/COMPATIBLE/);
   assert.equal(fs.readFileSync(dest,'utf8'),old,'Dry run must never modify file');
   assert.match(run(),/TARJETAS HORIZONTALES APLICADAS/);
-  assert.equal(fs.readFileSync(dest,'utf8'),source,'Patch should reconstruct exact landscape UI');
+  assert.equal(fs.readFileSync(dest,'utf8'),patchExpected,'Patch should reconstruct its original landscape UI; later approved refinements stay intact in Home');
   assert.match(run(),/TARJETAS HORIZONTALES YA APLICADAS/);
   assert.equal(fs.readdirSync(parent).filter(x=>x.startsWith('Treksor-cards-backup-')).length,1);
   console.log('PASS: landscape cards, content and snap retained, Windows patch reversible/idempotent');
