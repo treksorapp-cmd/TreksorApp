@@ -20,7 +20,7 @@ type Props = {
 export default function PremiumPillarScreen({ title, subtitle, image, actions }: Props) {
     const trail = title === "Body" ? "YOUR FOUNDATION" : title === "Mind" ? "CLARITY & GROWTH" : title === "Balance" ? "STILLNESS & PRESENCE" : "DIRECTION & INTENTION";
     return <PillarMenuScreen title={title} trail={trail} image={image} subtitle={subtitle} compactHeader>
-    <PillarUpdates pillar={title}/>
+    <View style={title === "Purpose" ? { marginTop: 10 } : undefined}><PillarUpdates pillar={title}/></View>
     {actions.map(action => <Button borderless key={action.label} onPress={() => router.push(action.href)} iconName={action.icon}>{action.label}</Button>)}
     <View style={styles.bridge}>
       <Text style={styles.eyebrow}>PART OF YOUR DAILY PRACTICE</Text>
