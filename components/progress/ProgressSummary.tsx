@@ -90,7 +90,6 @@ export default function ProgressSummary({ children, unavailable=false, summary, 
   const imported = at && Number.isFinite(+at) ? at.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : null;
   const healthLabel = health.loading ? 'Apple Health · Syncing' : health.error ? 'Apple Health · Retry' : health.hasSnapshot ? 'Apple Health · ' + (imported || 'Connected') : 'Connect Apple Health';
   return <>
-    <View style={s.actions}>{children}</View>
     <View style={s.summary}>
       <View style={s.periodHeader}><Text style={s.eyebrow}>ACTIVITY</Text></View>
       <View style={s.periodOptions}>{([7,30,180,365] as const).map(value => <TouchableOpacity key={value} accessibilityRole="button" accessibilityLabel={value===7?'Last seven days':value===30?'Calendar month':value===180?'Six months':'Year'} accessibilityState={{selected:period===value}} onPress={()=>onPeriod(value)} style={[s.periodOption,period===value&&s.periodSelected]}><Text style={[s.periodText,period===value&&s.periodTextSelected]}>{value===7?'7D':value===30?'MONTH':value===180?'6 MONTH':'YEAR'}</Text></TouchableOpacity>)}</View>
@@ -153,6 +152,7 @@ export default function ProgressSummary({ children, unavailable=false, summary, 
         {(error || health.error) && <TouchableOpacity accessibilityRole="button" accessibilityLabel="Retry progress sync" onPress={onRetry} style={s.retry}><Icon name="refresh-outline" size={15} color={colors.gold}/><Text style={s.retryText}>Retry sync</Text></TouchableOpacity>}
       </View>}
     </View>
+    <View style={s.actions}>{children}</View>
     <TouchableOpacity accessibilityRole="button" accessibilityLabel="Explore activity calendar and daily details" onPress={onDetails} style={s.detailsLink}><View style={s.flex}><Text style={s.detailsTitle}>Explore activity</Text></View><Icon name="chevron-forward" color={colors.gold} size={19}/></TouchableOpacity>
     <TouchableOpacity accessibilityRole="button" accessibilityLabel="Review saved workouts and Apple Health import settings" onPress={onConnections} style={s.connection}><Icon name="watch-outline" color={colors.muted} size={20}/><Text accessibilityLiveRegion="polite" style={s.healthStatus}>{healthLabel}</Text><Icon name="chevron-forward" color={colors.muted} size={17}/></TouchableOpacity>
     <Modal visible={insightsOpen} transparent animationType="slide" onRequestClose={() => setInsightsOpen(false)}>
@@ -260,7 +260,7 @@ const s = StyleSheet.create({
   dayMarker: { width: 4, height: 4, borderRadius: 2, backgroundColor: 'transparent' },
   dayMarkerActive: { backgroundColor: colors.gold },
   caption: { color: colors.muted, fontSize: 13, lineHeight: 17, flexShrink: 1 },
-  actions: { marginTop: 6 },
+  actions: { marginTop: 12, marginBottom: 2 },
   healthStatus: { color: colors.muted, fontSize: 14, lineHeight: 18, flexShrink: 1 },
   connection: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', gap: 9, minHeight: 44, marginTop: 3, paddingHorizontal: 7 },
   link: { color: colors.gold, fontSize: 14, fontWeight: '600', lineHeight: 21 }, flex: { flex: 1, minWidth: 0 },
