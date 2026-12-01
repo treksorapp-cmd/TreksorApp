@@ -20,6 +20,7 @@ export default function MeditationDetailScreen() {
     const locked = useMediationStore(s => s.locked.includes(id));
     const markComplete = useMediationStore(s => s.markMediationAsRead);
     const sound = useRef<Audio.Sound | null>(null);
+    const downloading = useRef<FileSystem.DownloadResumable | null>(null);
     const session = useRef(0);
     const busyRef = useRef(false);
     const [busy, setBusy] = useState(false);
@@ -35,6 +36,8 @@ export default function MeditationDetailScreen() {
         setPlayback({ position: 0, duration: 0 });
         return () => {
             session.current += 1;
+            void downloading.current?.pauseAsync().catch(() => {});
+            downloading.current = null;
             const previous = sound.current;
             sound.current = null;
             void previous?.unloadAsync().catch(() => {});
@@ -62,15 +65,30 @@ export default function MeditationDetailScreen() {
                 await sound.current.unloadAsync();
                 sound.current = null;
             }
-            // Stream the dashboard audio immediately rather than waiting for the full WAV download.
-            // Reuse an existing local cache if a previous version downloaded the track.
-            let uri: string;
-            const fileUri = FileSystem.cacheDirectory
-                ? FileSystem.cacheDirectory + encodeURIComponent(meditationCacheKey(meditation.id, meditation.audioUrl))
-                : null;
-            const cached = fileUri ? await FileSystem.getInfoAsync(fileUri) : null;
+            // WAV playback from a signed remote URL is unreliable on some iOS builds.
+            // Store the exact dashboard recording in the device cache, then play the local file.
+            if (!FileSystem.cacheDirectory) throw new Error("Audio cache unavailable");
+            const fileUri = FileSystem.cacheDirectory + encodeURIComponent(meditationCacheKey(meditation.id, meditation.audioUrl));
+            const cached = await FileSystem.getInfoAsync(fileUri);
             if (version !== session.current) return;
-            uri = cached?.exists && fileUri ? fileUri : await meditationAudio(meditation.id, meditation.audioUrl);
+            let uri = fileUri;
+            if (!cached.exists || (cached.size ?? 0) < 1024) {
+                const mediaUrl = await meditationAudio(meditation.id, meditation.audioUrl);
+                if (version !== session.current) return;
+                const tempUri = fileUri + ".partial";
+                const task = FileSystem.createDownloadResumable(mediaUrl, tempUri);
+                downloading.current = task;
+                const result = await task.downloadAsync();
+                downloading.current = null;
+                if (version !== session.current) {
+                    await FileSystem.deleteAsync(tempUri,{idempotent:true}).catch(()=>{});
+                    return;
+                }
+                if (!result?.uri || result.status < 200 || result.status >= 300)
+                    throw new Error("Audio download failed");
+                await FileSystem.moveAsync({from:result.uri,to:fileUri});
+                uri = fileUri;
+            }
             if (version !== session.current)
                 return;
             await Audio.setAudioModeAsync({ allowsRecordingIOS: false, playsInSilentModeIOS: true, shouldDuckAndroid: true, staysActiveInBackground: false });
@@ -93,10 +111,11 @@ export default function MeditationDetailScreen() {
             }
             sound.current = loaded.sound;
         }
-        catch {
+        catch (cause) {
+            console.warn("Meditation playback error", meditation.id, cause);
             if (version === session.current) {
                 setPlaying(false);
-                setError("Unable to play this meditation. Check your connection and try again.");
+                setError("Audio could not load. Check your connection and try again.");
             }
         }
         finally {
