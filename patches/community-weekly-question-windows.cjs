@@ -17,6 +17,24 @@ const original=fs.readFileSync(page),raw=original.toString('utf8'),eol=raw.inclu
 let next=raw.replace(/\r\n/g,'\n');
 if(!next.includes('setInterval(()=>setNow(Date.now()),60000)')||!next.includes('accessibilityLabel="City and country"'))
  abort('La pantalla Community es diferente.');
+// An already-installed weekly invitation is a valid no-op, even when the
+// current Community layout differs from the historical installer fixture.
+const installedMarkers=[
+ "import {communityQuestionForWeek} from '@/lib/community-weekly-question';",
+ "THIS WEEK'S INVITATION",
+ '{communityQuestionForWeek(new Date(now))}',
+ 'accessibilityLabel="City and country"',
+ 'onSubmitEditing={search}'
+];
+if(installedMarkers.every(marker=>next.includes(marker))){
+ const existing=fs.existsSync(helper)?fs.readFileSync(helper,'utf8'):null;
+ if(existing===null||existing.replace(/\\r\\n/g,'\\n').trimEnd()!==moduleSource.trimEnd())
+  abort('El modulo semanal falta o es distinto.');
+ console.log('Community: pregunta semanal ya instalada; interfaz conservada.');
+ if(process.argv.includes('--check'))console.log('COMPATIBLE. No se modifico nada.');
+ else console.log('PREGUNTA SEMANAL YA APLICADA.');
+ process.exit(0);
+}
 const substitutions=[
   [
     "import {cleanPlace,localActivityUrl,upcomingEvents,communityRoute} from '@/lib/community-location';",
