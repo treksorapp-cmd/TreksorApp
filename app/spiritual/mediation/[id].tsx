@@ -1,12 +1,11 @@
-import {meditationAudio,meditationCacheKey} from "@/lib/balance/audio";
-import {recordPractice,dateKey} from "@/lib/balance/practice";
+import {cachedMeditationAudio} from "@/lib/balance/audio";
+import {recordPractice} from "@/lib/balance/practice";
 import {useAuthStore} from "@/store/auth-store";
 import React, { useEffect, useRef, useState } from "react";
 import { Image, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Audio } from "expo-av";
-import * as FileSystem from "expo-file-system";
 import { useMediationStore } from "@/store/mediation-store";
 import BodyPageHeading from "@/components/BodyPageHeading";
 import Button from "@/components/ui/Button";
@@ -17,27 +16,28 @@ export default function MeditationDetailScreen() {
     }>();
     const insets = useSafeAreaInsets();
     const meditation = useMediationStore(s => s.mediation.find(item => item.id === id));
-    const locked = useMediationStore(s => s.locked.includes(id));
     const markComplete = useMediationStore(s => s.markMediationAsRead);
     const sound = useRef<Audio.Sound | null>(null);
-    const downloading = useRef<FileSystem.DownloadResumable | null>(null);
     const session = useRef(0);
     const busyRef = useRef(false);
     const [busy, setBusy] = useState(false);
     const [playing, setPlaying] = useState(false);
     const [playback, setPlayback] = useState({ position: 0, duration: 0 });
     const [error, setError] = useState<string | null>(null);
+    const [saving,setSaving]=useState(false);
+    const [saved,setSaved]=useState(false);
+    const startedPlayback=useRef(false);
     useEffect(() => {
         session.current += 1;
         busyRef.current = false;
         setBusy(false);
         setPlaying(false);
         setError(null);
+        setSaved(false);
+        startedPlayback.current=false;
         setPlayback({ position: 0, duration: 0 });
         return () => {
             session.current += 1;
-            void downloading.current?.pauseAsync().catch(() => {});
-            downloading.current = null;
             const previous = sound.current;
             sound.current = null;
             void previous?.unloadAsync().catch(() => {});
@@ -65,30 +65,7 @@ export default function MeditationDetailScreen() {
                 await sound.current.unloadAsync();
                 sound.current = null;
             }
-            // WAV playback from a signed remote URL is unreliable on some iOS builds.
-            // Store the exact dashboard recording in the device cache, then play the local file.
-            if (!FileSystem.cacheDirectory) throw new Error("Audio cache unavailable");
-            const fileUri = FileSystem.cacheDirectory + encodeURIComponent(meditationCacheKey(meditation.id, meditation.audioUrl));
-            const cached = await FileSystem.getInfoAsync(fileUri);
-            if (version !== session.current) return;
-            let uri = fileUri;
-            if (!cached.exists || (cached.size ?? 0) < 1024) {
-                const mediaUrl = await meditationAudio(meditation.id, meditation.audioUrl);
-                if (version !== session.current) return;
-                const tempUri = fileUri + ".partial";
-                const task = FileSystem.createDownloadResumable(mediaUrl, tempUri);
-                downloading.current = task;
-                const result = await task.downloadAsync();
-                downloading.current = null;
-                if (version !== session.current) {
-                    await FileSystem.deleteAsync(tempUri,{idempotent:true}).catch(()=>{});
-                    return;
-                }
-                if (!result?.uri || result.status < 200 || result.status >= 300)
-                    throw new Error("Audio download failed");
-                await FileSystem.moveAsync({from:result.uri,to:fileUri});
-                uri = fileUri;
-            }
+            const uri = await cachedMeditationAudio(meditation.id,meditation.audioUrl);
             if (version !== session.current)
                 return;
             await Audio.setAudioModeAsync({ allowsRecordingIOS: false, playsInSilentModeIOS: true, shouldDuckAndroid: true, staysActiveInBackground: false });
@@ -98,6 +75,7 @@ export default function MeditationDetailScreen() {
                     return;
                 if (status.isLoaded) {
                     setPlaying(status.isPlaying);
+                    if(status.isPlaying)startedPlayback.current=true;
                     setPlayback({ position: status.positionMillis, duration: status.durationMillis || 0 });
                 }
                 else if (status.error) {
@@ -125,6 +103,18 @@ export default function MeditationDetailScreen() {
             }
         }
     }
+    async function saveMeditation(){
+        const owner=useAuthStore.getState().user?.id;
+        if(!owner||saving||saved||!startedPlayback.current)return;
+        setSaving(true);
+        try{
+            const position=playback.position;
+            await recordPractice(owner,{id:"guided-"+meditation!.id+"-"+Date.now(),practiceId:meditation!.id,completedAt:new Date().toISOString(),seconds:Math.min(7200,Math.floor(position/1000)),method:"self-report"});
+            markComplete(meditation!.id);
+            setSaved(true);
+        }catch{setError("Could not save your meditation. Please try again.")}
+        finally{setSaving(false)}
+    }
     const time = (ms: number) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, "0")}`;
     if (!meditation)
         return <ScrollView style={styles.screen} contentContainerStyle={{ paddingTop: insets.top + layout.pageTop }}><BodyPageHeading title="Meditation unavailable" trail="BALANCE" subtitle="Return to Balance to choose another practice."/></ScrollView>;
@@ -146,7 +136,7 @@ export default function MeditationDetailScreen() {
         </View>
         <Text style={styles.description}>{meditation.content.description.replace(/<[^>]*>/g, "")}</Text>
         <View style={styles.completion}>
-          <Button disabled={locked} iconName="checkmark-circle-outline" onPress={() => {markComplete(meditation.id);const owner=useAuthStore.getState().user?.id;if(owner)void recordPractice(owner,{id:"guided-"+meditation.id+"-"+dateKey(new Date()),practiceId:meditation.id,completedAt:new Date().toISOString(),seconds:0,method:"self-report"}).catch(()=>setError("Completion was marked, but your practice history could not be saved."))}}>{meditation.isRead ? "Log practice again" : locked ? "Complete previous level first" : "Mark as complete"}</Button>
+          <Button disabled={saving||saved||!startedPlayback.current} loading={saving} iconName="checkmark-circle-outline" onPress={() => void saveMeditation()}>{saved ? "Meditation saved" : saving ? "Saving…" : "Save meditation"}</Button>
           <Text style={styles.caption}>Return whenever you need.</Text>
         </View>
       </View>
