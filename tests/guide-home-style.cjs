@@ -32,8 +32,8 @@ assert(nav.includes('onPress={goHome}'));
 assert(nav.includes('if(isHome)return;'));
 assert(nav.includes('headerHeight > 0 && <View pointerEvents="box-none"'));
 assert(home.includes('content: { paddingHorizontal: 20, paddingTop: 0, paddingBottom: 28 }'));
-assert(home.includes('top: { height: 74, flexDirection: "row"'));
-assert(home.includes('hero: { minHeight: 328, marginHorizontal: -20, marginTop: 0, marginBottom: 18'));
+assert(home.includes('pillarRail:{paddingLeft:PILLAR_INSET}'));
+assert(home.includes('hero: { minHeight: 234, marginHorizontal: -20, marginTop: 0, marginBottom: 10'));
 // The legacy Guide installer targets an older AppFrame and must not be replayed
 // against the current fixed-header architecture. Its separate historical fixture
 // is intentionally excluded from this current-layout regression test.
