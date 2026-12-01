@@ -21,6 +21,11 @@ export default function PremiumPillarScreen({ title, subtitle, image, actions }:
     const trail = title === "Body" ? "YOUR FOUNDATION" : title === "Mind" ? "CLARITY & GROWTH" : title === "Balance" ? "STILLNESS & PRESENCE" : "DIRECTION & INTENTION";
     return <PillarMenuScreen title={title} trail={trail} image={image} subtitle={subtitle} compactHeader>
     <View style={title === "Purpose" ? { marginTop: 10 } : undefined}><PillarUpdates pillar={title}/></View>
+    {title === "Purpose" && <View style={styles.membership}>
+      <Text style={styles.membershipEyebrow}>TREKSOR MEMBERSHIP</Text>
+      <Text style={styles.membershipTitle}>People helping people.</Text>
+      <Text style={styles.membershipCopy}>A community built on shared purpose, genuine support and growing together.</Text>
+    </View>}
     {actions.map(action => <Button borderless key={action.label} onPress={() => router.push(action.href)} iconName={action.icon}>{action.label}</Button>)}
     <View style={styles.bridge}>
       <Text style={styles.eyebrow}>PART OF YOUR DAILY PRACTICE</Text>
@@ -38,6 +43,10 @@ export default function PremiumPillarScreen({ title, subtitle, image, actions }:
 }
 
 const styles = StyleSheet.create({
+  membership: { backgroundColor: colors.surface, borderColor: colors.gold, borderWidth: 1, borderRadius: 16, paddingHorizontal: 22, paddingVertical: 26, gap: 11, marginTop: 12, marginBottom: 8 },
+  membershipEyebrow: { color: colors.gold, fontSize: 10, fontWeight: "700", letterSpacing: 1.8 },
+  membershipTitle: { color: colors.text, fontSize: 25, lineHeight: 31, fontWeight: "700" },
+  membershipCopy: { color: colors.secondary, fontSize: 14, lineHeight: 21 },
   bridge: { marginTop: 16, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 17, paddingBottom: 12, gap: 9 },
   eyebrow: { color: colors.gold, fontSize: 10, fontWeight: "700", letterSpacing: 1.5 },
   copy: { color: colors.secondary, fontSize: 13, lineHeight: 20 },
