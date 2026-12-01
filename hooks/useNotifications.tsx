@@ -1,7 +1,7 @@
 import Constants from 'expo-constants';
 import * as Notifications from 'expo-notifications';
 import { useEffect, useRef, useState } from 'react';
-import { Platform } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import { useNotificationInbox } from './useNotificationInbox';
 
 export function useNotifications() {
@@ -38,24 +38,23 @@ export function useNotifications() {
                     });
                 }
                 // Check existing permissions
-                const { status: existingStatus } = await Notifications.getPermissionsAsync();
-                let finalStatus = existingStatus;
+                const existingPermission = await Notifications.getPermissionsAsync();
+                let permission = existingPermission;
 
                 // Request permissions if not granted
-                if (existingStatus !== 'granted') {
-                    const { status } = await Notifications.requestPermissionsAsync({ios:{allowAlert:true,allowSound:true,allowBadge:true}});
-                    finalStatus = status;
+                if (!existingPermission.granted && existingPermission.ios?.status !== Notifications.IosAuthorizationStatus.PROVISIONAL) {
+                    permission = await Notifications.requestPermissionsAsync({ios:{allowAlert:true,allowSound:true,allowBadge:true}});
                 }
 
                 // If permission is still not granted, return null
-                if (finalStatus !== 'granted') {
+                if (!permission.granted && permission.ios?.status !== Notifications.IosAuthorizationStatus.PROVISIONAL) {
                     console.warn("Push notification permission not granted");
                     return null;
                 }
 
                 // Get the push token
                 const token = await Notifications.getExpoPushTokenAsync({
-                    projectId: Constants.expoConfig?.extra?.eas?.projectId,
+                    projectId: Constants.easConfig?.projectId ?? Constants.expoConfig?.extra?.eas?.projectId,
                 });
 
 
@@ -67,19 +66,27 @@ export function useNotifications() {
             }
         }
 
-        // Register for push notifications
-        registerForPushNotification()
-            .then((token) => {
-                if (token) {
-
+        // Retry when the app returns to the foreground; permissions or connectivity may have changed.
+        let active = true;
+        let registering = false;
+        let lastToken = "";
+        const register = async () => {
+            if (registering || !active) return;
+            registering = true;
+            try {
+                const token = await registerForPushNotification();
+                if (active && token && token.data !== lastToken) {
+                    lastToken = token.data;
                     setPushToken(token);
-                } else {
-                    console.warn("Failed to get push token");
                 }
-            })
-            .catch((error) => {
-                console.error("Error getting push token:", error);
-            });
+            } finally {
+                registering = false;
+            }
+        };
+        void register();
+        const appStateSubscription = AppState.addEventListener("change", state => {
+            if (state === "active") void register();
+        });
 
         // Set up notification listeners
         notificationListener.current = Notifications.addNotificationReceivedListener((notification) => {
@@ -92,6 +99,8 @@ export function useNotifications() {
 
         // Cleanup
         return () => {
+            active = false;
+            appStateSubscription.remove();
             if (notificationListener.current) {
                 notificationListener.current.remove();
             }
