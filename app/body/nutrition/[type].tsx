@@ -9,7 +9,7 @@ import {colors,type as typography, layout } from "@/theme/architect";
 export default function NutritionCategory(){
  const {type}=useLocalSearchParams<{type:string}>(),insets=useSafeAreaInsets(),category=Nutritions[type==="supplements"?"supplements":"beverages"];
  return <ScrollView style={s.screen} contentContainerStyle={{padding:22,paddingTop:insets.top + layout.pageTop,paddingBottom:insets.bottom+40}}><BodyPageHeading title={category.headerTitle} trail="BODY / NUTRITION" subtitle={type==="supplements"?"Learn about your options, one at a time.":"A moment to prepare. A ritual to return to."} style={{paddingHorizontal:0}}/><View style={s.list}>{category.data.map((item,index)=><TouchableOpacity key={item.id} accessibilityRole="button" accessibilityLabel={`Open ${item.name}`} onPress={()=>router.push(`${category.route}?id=${encodeURIComponent(String(item.id))}` as Href)} activeOpacity={.86} style={s.card}>
-  <NutritionArtwork source={item.backgroundImage} label={item.name} height={122} cover/>
+  <NutritionArtwork source={item.backgroundImage} label={item.name} height={122} cover position={type==="beverages"?"center 12%":"center 19%"} brighten={type==="beverages"}/>
   <View style={s.cardCopy}>
     <View style={{flex:1}}><Text style={s.eyebrow}>{type==="supplements"?"SUPPLEMENT":"RITUAL"} {String(index+1).padStart(2,"0")}</Text><Text style={s.title}>{item.name.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase())}</Text><Text style={s.note}>{"quantity" in item?item.quantity.replace(/[()]/g,""):"Overview & references"}</Text></View>
     <Ionicons name="arrow-forward" size={20} color={colors.gold}/>
