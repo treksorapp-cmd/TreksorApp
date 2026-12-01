@@ -4,13 +4,14 @@ import BodyPageHeading from "@/components/BodyPageHeading";
 "use client";
 
 import ArticleCard from "@/components/ArticleCard";
+import { fetchArticlePopularity, recordArticleEngagement } from "@/lib/article-engagement";
 import CategoryFilter from "@/components/ui/CategoryFilter";
 import { useArticleStore } from "@/store/article-store";
 import { Article } from "@/types/article";
 import Ionicons from '@/components/ui/BrandIcon';
 import { router, type Href } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Dimensions,
@@ -41,6 +42,16 @@ export default function ArticlesScreen({ mode = "tab", category = "All Articles"
   const [totalPages, setTotalPages] = useState(1);
   const [loadingMore, setLoadingMore] = useState(false);
   const [activeTab, setActiveTab] = useState<TabType>("newest");
+  const [popularity,setPopularity]=useState<Record<string,{opens:number;reads:number}>>({});
+  useEffect(()=>{fetchArticlePopularity().then(setPopularity)},[activeTab]);
+  const sortedArticles=useMemo(()=>[...(articles[activeCategory]||[])].sort((a,b)=>{
+    const date=(item:Article)=>Date.parse(item.createdAt||item.date||"")||0;
+    if(activeTab==="popular"){
+      const score=(item:Article)=>{const stats=popularity[item._id];return (stats?.reads||0)*3+(stats?.opens||0)};
+      return score(b)-score(a)||date(b)-date(a)||a._id.localeCompare(b._id);
+    }
+    return date(b)-date(a)||a._id.localeCompare(b._id);
+  }),[articles,activeCategory,activeTab,popularity]);
   const categories = ["All Articles", "Body", "Mind", "Balance", "Purpose"]
 
   const fetchArticlesMethod = async (pageNum = 1, refresh = false, category?: string) => {
@@ -101,6 +112,7 @@ export default function ArticlesScreen({ mode = "tab", category = "All Articles"
 
   const handleArticlePress = (article: Article) => {
     const path = mode === "stack" ? `/${category === "Body" ? "body" : category === "Spiritual" ? "spiritual" : "mental"}/articles/${article._id}?category=${activeCategory}` : `/(tabs)/articles/${article._id}?category=${activeCategory}`;
+    void recordArticleEngagement(article._id,"open");
     router.push(path as Href);
   };
 
@@ -180,7 +192,7 @@ export default function ArticlesScreen({ mode = "tab", category = "All Articles"
           </View>
         ) : (
           <FlatList
-            data={articles[activeCategory]}
+            data={sortedArticles}
             renderItem={renderArticleCard}
             keyExtractor={(item) => item._id}
             contentContainerStyle={styles.listContainer}
