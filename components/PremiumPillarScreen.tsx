@@ -27,7 +27,7 @@ export default function PremiumPillarScreen({ title, subtitle, image, actions, c
       <Text style={styles.membershipTitle}>Find a mentor. Become a mentor.</Text>
       <Text style={styles.membershipCopy}>Connect with people who can guide your next step — or share your experience to help someone else grow.</Text>
       <View style={styles.membershipLink}><View style={styles.membershipLinkIcon}><Ionicons name="people-outline" size={20} color="#20180B"/></View><Text style={styles.membershipLinkText}>EXPLORE MENTORSHIP</Text><Ionicons name="arrow-forward" size={21} color="#20180B"/></View>
-    </TouchableOpacity> : <PillarUpdates pillar={title}/>}
+    </TouchableOpacity> : title === "Mind" ? null : <PillarUpdates pillar={title}/>}
     {actions.map(action => <Button borderless key={action.label} onPress={() => router.push(action.href)} iconName={action.icon}>{action.label}</Button>)}
     {title !== "Purpose" && <View style={styles.bridge}>
       <Text style={styles.eyebrow}>PART OF YOUR DAILY PRACTICE</Text>
