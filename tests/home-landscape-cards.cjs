@@ -52,10 +52,10 @@ try {
     assert(old.includes(current),'Approved landscape rule missing: '+current);
     old=old.replace(current,previous);
   }
-  const declaration='  // Panoramic editorial cards: keep the entire pillar identity visible without\\n'+
-    '  // making visitors scroll through a tall portrait card.\\n'+
-    '  // Additional height preserves readability at larger accessibility text sizes.\\n'+
-    '  const pillarCardHeight=Math.max(204,Math.round(pillarCardWidth*0.60))+Math.max(0,Math.ceil((fontScale-1)*88));\\n';
+  const declaration='  // Panoramic editorial cards: keep the entire pillar identity visible without\n'+
+    '  // making visitors scroll through a tall portrait card.\n'+
+    '  // Additional height preserves readability at larger accessibility text sizes.\n'+
+    '  const pillarCardHeight=Math.max(204,Math.round(pillarCardWidth*0.60))+Math.max(0,Math.ceil((fontScale-1)*88));\n';
   assert(old.includes(declaration),'Approved height declaration missing');
   old=old.replace(declaration,'');
   fs.writeFileSync(dest,old);
