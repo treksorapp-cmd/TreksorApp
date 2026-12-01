@@ -1,3 +1,4 @@
+import {readBalance,practiceStats} from "@/lib/balance/practice";
 import ProgressGuide, { useProgressGuide } from "@/components/progress/ProgressGuide";
 import ProgressSummary from "@/components/progress/ProgressSummary";
 import { useProgressHealth } from "@/hooks/useProgressHealth";
@@ -61,6 +62,7 @@ export default function TrackingScreen() {
   const [periodOffset, setPeriodOffset] = useState(0);
   const [now, setNow] = useState(new Date());
   const [reload, setReload] = useState(0);
+  const [balanceStats,setBalanceStats]=useState<{sessions:number;streak:number}|null>(null);
   const [extras, setExtras] = useState<{ owner?: string; ready: boolean; accountError: boolean; activityError:boolean; journalDates: string[]; journeyDates:string[]; sharedToday:boolean|null; momentDates:string[]; visionAnswers: unknown[] | null; journalLoading: boolean; visionLoading: boolean; journalError: boolean; visionError: boolean }>({ ready: false, accountError: false, activityError:false, journalDates: [], journeyDates:[], sharedToday:null, momentDates:[], visionAnswers: null, journalLoading: true, visionLoading: true, journalError: false, visionError: false });
   const [showAddTracker, setShowAddTracker] = useState(false);
   const [showCalendar, setShowCalendar] = useState(false);
@@ -73,6 +75,7 @@ export default function TrackingScreen() {
   };
   const [log, setLog] = useState<{ date: string; trackerId?: string } | null>(null);
 
+  useFocusEffect(useCallback(()=>{let active=true;setBalanceStats(null);if(userId)void readBalance(userId).then(data=>{if(active){const stats=practiceStats(data);setBalanceStats({sessions:stats.sessions,streak:stats.streak})}}).catch(()=>{});return()=>{active=false}},[userId,reload]));
   useFocusEffect(useCallback(() => {
     let active = true;
     setNow(new Date());
@@ -133,6 +136,7 @@ export default function TrackingScreen() {
     <StatusBar style="light"/>
     <ScrollView ref={scroll} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" contentContainerStyle={[styles.content,{paddingBottom: Math.max(180,tabBarHeight + insets.bottom + 90)}]} showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={statsLoading} onRefresh={refresh} tintColor={colors.gold}/>}>
       <BodyPageHeading trail="YOUR JOURNEY" title="Progress" goldTitle style={styles.heading}/>
+      {balanceStats&&<TouchableOpacity accessibilityRole="button" onPress={()=>router.push("/spiritual")} style={{backgroundColor:colors.surface,borderWidth:1,borderColor:colors.border,borderRadius:16,padding:16,marginBottom:14,gap:6}}><Text style={type.eyebrow}>BALANCE · MEDITATION</Text><Text style={type.section}>{balanceStats.sessions} saved sessions · {balanceStats.streak} day streak</Text><Text style={type.caption}>View your meditation history in My Balance</Text></TouchableOpacity>}
       {guide.firstWeek && !showAdvanced && <TouchableOpacity accessibilityRole="button" accessibilityLabel="Replay Progress guide" onPress={()=>guide.setOpen(true)} style={styles.guideShortcut}><Icon name="help-circle-outline" size={16} color={colors.gold}/><Text style={styles.guideText}>How it works</Text></TouchableOpacity>}
       {!showAdvanced ? <>
         <ProgressSummary summary={summary} period={period}
