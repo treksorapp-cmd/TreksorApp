@@ -233,6 +233,7 @@ export default function HomeScreen() {
             <View style={styles.thoughtFooter}>
               <TouchableOpacity accessibilityRole="button" onPress={() => router.push("/mental/thoughts")} style={styles.thoughtExplore}>
                 <Text style={styles.thoughtLink}>EXPLORE THOUGHTS</Text>
+                {unreadThoughtCount>0&&<View style={styles.thoughtNew}><Text style={styles.thoughtNewText}>NEW</Text></View>}
                 <Ionicons name="arrow-forward" size={16} color={GOLD}/>
               </TouchableOpacity>
               <TouchableOpacity disabled={!todayThought || !!todayThought.isRead} accessibilityRole="checkbox" accessibilityState={{checked:!!todayThought?.isRead}} onPress={completeThought} style={[styles.thoughtRead,(!todayThought || todayThought.isRead)&&styles.thoughtReadDone]}>
@@ -317,6 +318,8 @@ const styles = StyleSheet.create({
   thoughtText: { color: "#F4EEE5", fontSize: 19, lineHeight: 23, fontWeight: "500", marginTop: 0 },
   thoughtFooter: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10, marginTop: 14, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.border },
   thoughtExplore:{flexDirection:"row",alignItems:"center",justifyContent:"center",gap:8,minHeight:44,backgroundColor:GOLD,borderRadius:11,paddingHorizontal:12,paddingVertical:9},
+  thoughtNew:{backgroundColor:"#FF3B30",borderRadius:7,paddingHorizontal:7,minHeight:20,alignItems:"center",justifyContent:"center"},
+  thoughtNewText:{color:"#FFFFFF",fontSize:9,fontWeight:"900",letterSpacing:.6},
   thoughtCount:{minWidth:20,height:20,borderRadius:10,backgroundColor:"#C93E3E",alignItems:"center",justifyContent:"center",paddingHorizontal:5},
   thoughtCountText:{color:"#FFFFFF",fontSize:11,fontWeight:"900"},
   thoughtRead:{flexDirection:"row",alignItems:"center",gap:7,backgroundColor:colors.goldSoft,paddingHorizontal:12,minHeight:42,borderRadius:12},
