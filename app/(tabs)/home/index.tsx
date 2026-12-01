@@ -226,14 +226,14 @@ export default function HomeScreen() {
           <View style={styles.thoughtHeading}>
             <Ionicons name="sunny-outline" color={GOLD} size={19}/>
             <Text style={styles.thoughtLabel}>POWER THOUGHT</Text>
+            {unreadThoughtCount>0&&<View style={styles.thoughtNew}><Text style={styles.thoughtNewText}>NEW</Text></View>}
             {todayThought && !todayThought.isRead && <UnreadBadge dot label="unread Power Thought"/>}
           </View>
           <View style={styles.thoughtCard}>
             <Text style={styles.thoughtText}>{thought}</Text>
             <View style={styles.thoughtFooter}>
               <TouchableOpacity accessibilityRole="button" onPress={() => router.push("/mental/thoughts")} style={styles.thoughtExplore}>
-                <Text style={styles.thoughtLink}>EXPLORE THOUGHTS</Text>
-                {unreadThoughtCount>0&&<View style={styles.thoughtNew}><Text style={styles.thoughtNewText}>NEW</Text></View>}
+                <Text style={styles.thoughtLink}>EXPLORE</Text>
                 <Ionicons name="arrow-forward" size={16} color={GOLD}/>
               </TouchableOpacity>
               <TouchableOpacity disabled={!todayThought || !!todayThought.isRead} accessibilityRole="checkbox" accessibilityState={{checked:!!todayThought?.isRead}} onPress={completeThought} style={[styles.thoughtRead,(!todayThought || todayThought.isRead)&&styles.thoughtReadDone]}>
@@ -316,15 +316,15 @@ const styles = StyleSheet.create({
   thoughtCard: { borderRadius: 19, backgroundColor: colors.surface, borderWidth: 1, borderColor: "rgba(215,184,119,0.28)", padding: 16 },
   quoteMark: { color: GOLD, fontSize: 42, fontWeight: "700", height: 38 },
   thoughtText: { color: "#F4EEE5", fontSize: 19, lineHeight: 23, fontWeight: "500", marginTop: 0 },
-  thoughtFooter: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10, marginTop: 14, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.border },
-  thoughtExplore:{flexDirection:"row",alignItems:"center",justifyContent:"center",gap:8,minHeight:44,backgroundColor:GOLD,borderRadius:11,paddingHorizontal:12,paddingVertical:9},
+  thoughtFooter: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8, marginTop: 14, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.border },
+  thoughtExplore:{flex:1,flexDirection:"row",alignItems:"center",justifyContent:"center",gap:6,minHeight:44,backgroundColor:GOLD,borderRadius:11,paddingHorizontal:12,paddingVertical:9},
   thoughtNew:{backgroundColor:"#FF3B30",borderRadius:7,paddingHorizontal:7,minHeight:20,alignItems:"center",justifyContent:"center"},
   thoughtNewText:{color:"#FFFFFF",fontSize:9,fontWeight:"900",letterSpacing:.6},
   thoughtCount:{minWidth:20,height:20,borderRadius:10,backgroundColor:"#C93E3E",alignItems:"center",justifyContent:"center",paddingHorizontal:5},
   thoughtCountText:{color:"#FFFFFF",fontSize:11,fontWeight:"900"},
-  thoughtRead:{flexDirection:"row",alignItems:"center",gap:7,backgroundColor:colors.goldSoft,paddingHorizontal:12,minHeight:42,borderRadius:12},
+  thoughtRead:{flex:1,flexDirection:"row",alignItems:"center",justifyContent:"center",gap:6,backgroundColor:colors.goldSoft,paddingHorizontal:12,minHeight:42,borderRadius:12},
   thoughtReadDone:{opacity:0.65},
-  thoughtReadText:{color:GOLD,fontSize:12,fontWeight:"800",letterSpacing:0.2},
+  thoughtReadText:{color:GOLD,fontSize:11,fontWeight:"800",letterSpacing:0.2},
   thoughtLink: { color: colors.background, fontSize: 11, lineHeight:15, fontWeight: "800", letterSpacing: .45 },
   footer: { color: "#A99D88", textAlign: "center", marginTop: 24, fontSize: 12, lineHeight:16, fontWeight: "700", letterSpacing: 1.2 },
 });
