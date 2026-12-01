@@ -100,7 +100,6 @@ export default function ProgressSummary({ children, unavailable=false, summary, 
       </View>
       {unavailable ? <Text style={s.caption}>Progress unavailable</Text> : loading ? <View style={s.loading}><ActivityIndicator color={colors.gold}/><Text style={s.caption}>Loading…</Text></View> : <>
         <View accessible accessibilityLabel={summary.activeDays + ' of ' + summary.days.length + ' elapsed days with recorded activity'} style={s.scoreRow}><Text style={s.score}>{summary.activeDays}<Text style={s.denominator}> / {summary.days.length}</Text></Text><Text style={s.scoreLabel}>active days</Text></View>
-        <ActivityTrend days={summary.days} period={period}/>
         {period >= 180 ? (
           <View style={s.monthlyPanel}>
             <Text style={s.trendTitle}>ACTIVE DAYS BY MONTH</Text>
@@ -142,6 +141,7 @@ export default function ProgressSummary({ children, unavailable=false, summary, 
             })() : <View style={s.days}>{summary.days.map(day=><CalendarDay key={day.date} day={day} period={period} isToday={day.date===summary.days[summary.days.length-1]?.date && periodOffset===0} onDay={onDay}/>)}</View>}
           </View>
         )}
+        <ActivityTrend days={summary.days} period={period}/>
       </>}
       {!loading && !unavailable && <TouchableOpacity accessibilityRole="button" accessibilityLabel="View progress insights" onPress={() => setInsightsOpen(true)} activeOpacity={0.84} style={s.insightCard}>
         <View style={s.flex}><Text style={s.insightWin} numberOfLines={2}>{wins}</Text><Text style={s.insightHint}>View insights</Text></View>
@@ -208,7 +208,7 @@ const s = StyleSheet.create({
   insightFootnote: { color: colors.muted, fontSize: 13, lineHeight: 17 },
   insightDone: { backgroundColor: colors.gold, padding: 15, borderRadius: 12, alignItems: 'center', marginTop: 6 },
   insightDoneText: { color: colors.background, fontSize: 14, fontWeight: '700' },
-  summary: { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: 18, paddingHorizontal: 15, paddingTop: 11, paddingBottom: 12, gap: 8 },
+  summary: { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: 18, paddingHorizontal: 15, paddingTop: 9, paddingBottom: 11, gap: 6 },
   eyebrow: { ...type.eyebrow, fontSize: 12 },
   importStatus: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 9, flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: 12, rowGap: 4, justifyContent: 'space-between' },
   importInfo: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 28, flexShrink: 1 },
@@ -232,10 +232,10 @@ const s = StyleSheet.create({
   monthTrack: { height: 72, width: '75%', maxWidth: 24, backgroundColor: colors.border, borderRadius: 5, overflow: 'hidden', justifyContent: 'flex-end' },
   monthFill: { backgroundColor: colors.gold, width: '100%', borderRadius: 5 },
   monthLabel: { color: colors.muted, fontSize: 9, fontWeight: '600' },
-  scoreRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', gap: 8, marginTop: -3, marginBottom: 1 },
-  score: { color: colors.gold, fontSize: 43, lineHeight: 46, fontWeight: '600', fontVariant: ['tabular-nums'] },
-  denominator: { fontSize: 21, color: colors.muted, fontWeight: '400' }, scoreLabel: { color: colors.secondary, fontSize: 16, lineHeight: 20 },
-  calendar: { backgroundColor: colors.surfaceRaised, borderRadius: 15, paddingHorizontal: 10, paddingTop: 9, paddingBottom: 9, gap: 7 },
+  scoreRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', gap: 7, marginTop: -4, marginBottom: -3 },
+  score: { color: colors.gold, fontSize: 34, lineHeight: 38, fontWeight: '600', fontVariant: ['tabular-nums'] },
+  denominator: { fontSize: 18, color: colors.muted, fontWeight: '400' }, scoreLabel: { color: colors.secondary, fontSize: 13, lineHeight: 18 },
+  calendar: { backgroundColor: colors.surfaceRaised, borderRadius: 15, paddingHorizontal: 10, paddingTop: 8, paddingBottom: 8, gap: 5 },
   calendarTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingHorizontal: 3 },
   calendarTitle: { color: colors.text, fontSize: 13, lineHeight: 18, fontWeight: '600' },
   rangeLabel: { color: colors.secondary, fontSize: 11, lineHeight: 16, paddingHorizontal: 3 },
