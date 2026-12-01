@@ -48,14 +48,33 @@ export default function BodyScreen(){
        <Ionicons name="chevron-forward" color={GOLD} size={18}/>
      </TouchableOpacity>
    </View>
-   <View style={{backgroundColor:PANEL,borderRadius:17,borderWidth:1,borderColor:BORDER,padding:16,marginBottom:15}}>
-     <View style={{flexDirection:"row",justifyContent:"space-between",alignItems:"center",marginBottom:13}}>
-       <Text style={{color:GOLD,fontSize:11,fontWeight:"800",letterSpacing:1.5}}>YOUR WEEK IN MOTION</Text>
-       <Text style={{color:"#BDB9B2",fontSize:11}}>THIS WEEK</Text>
+   <View style={{backgroundColor:"rgba(10,15,21,.95)",borderRadius:19,borderWidth:1,borderColor:"rgba(215,184,119,.24)",paddingHorizontal:17,paddingVertical:17,marginBottom:15}}>
+     <View style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:10}}>
+       <View style={{flex:1}}><Text style={{color:GOLD,fontSize:11,fontWeight:"800",letterSpacing:1.5}}>YOUR WEEK IN MOTION</Text><Text style={{color:"#B7B7B3",fontSize:12,marginTop:5}}>Monday – Sunday</Text></View>
+       <View style={{width:39,height:39,borderRadius:13,backgroundColor:"rgba(215,184,119,.1)",alignItems:"center",justifyContent:"center"}}><Ionicons name="fitness-outline" size={21} color={GOLD}/></View>
      </View>
-     <View style={{flexDirection:"row",alignItems:"baseline",gap:7}}><Text style={{color:"white",fontSize:31,fontWeight:"700"}}>{workouts}</Text><Text style={{color:"#BDB9B2",fontSize:14}}>of {plan?.days||4} planned workouts</Text></View>
-     <View style={{height:6,backgroundColor:"#19212C",borderRadius:4,marginTop:12,overflow:"hidden"}}><View style={{height:"100%",width:`${Math.min(100,100*workouts/(plan?.days||4))}%`,backgroundColor:GOLD,borderRadius:4}}/></View>
-     <Text style={{color:"#BDB9B2",fontSize:12,marginTop:9}}>{workouts===0?"Your next session starts the momentum.":workouts>=(plan?.days||4)?"Your planned sessions are complete.":"Every session moves you forward."}</Text>
+     <View style={{flexDirection:"row",alignItems:"baseline",gap:8,marginTop:13}}>
+       <Text style={{color:"#F8F5EF",fontSize:37,lineHeight:43,fontWeight:"800"}}>{workouts}</Text>
+       <Text style={{color:"#C7C0B3",fontSize:14}}> {workouts===1?"workout":"workouts"} completed</Text>
+       {plan&&<Text style={{color:GOLD,fontSize:12,fontWeight:"700",marginLeft:"auto"}}>{Math.min(100,Math.round(workouts/plan.days*100))}% of goal</Text>}
+     </View>
+     <View style={{flexDirection:"row",gap:5,marginTop:14}}>
+       {Array.from({length:7},(_,i)=>{
+         const today=(new Date().getDay()+6)%7;
+         const isToday=i===today;
+         const date=new Date(startOfWeek());date.setDate(date.getDate()+i);
+         const count=sessions.filter(session=>{const timestamp=Date.parse(session.date);return Number.isFinite(timestamp)&&new Date(timestamp).toDateString()===date.toDateString()}).length;
+         return <View key={i} style={{flex:1,alignItems:"center",gap:7}}>
+           <View style={{width:"100%",height:7,borderRadius:5,backgroundColor:count>0?GOLD:isToday?"rgba(215,184,119,.32)":"#26303B",borderWidth:isToday&&count===0?1:0,borderColor:GOLD}}/>
+           <Text style={{color:isToday?GOLD:"#858D96",fontSize:10,fontWeight:isToday?"800":"600"}}>{["M","T","W","T","F","S","S"][i]}</Text>
+         </View>;
+       })}
+     </View>
+     <View style={{height:1,backgroundColor:"rgba(255,255,255,.09)",marginTop:15,marginBottom:12}}/>
+     <View style={{flexDirection:"row",alignItems:"center",gap:8}}>
+       <Ionicons name={plan&&workouts>=plan.days?"checkmark-circle-outline":"trending-up-outline"} size={16} color={GOLD}/>
+       <Text style={{color:"#C2C1BD",fontSize:12,flex:1,lineHeight:17}}>{!plan?"Set a weekly goal in Workout plans.":workouts>=plan.days?"Weekly goal reached. Keep your rhythm.":`${Math.max(0,plan.days-workouts)} ${plan.days-workouts===1?"session":"sessions"} to reach your weekly goal.`}</Text>
+     </View>
    </View>
    <TouchableOpacity accessibilityRole="button" onPress={()=>router.push("/(tabs)/progress")} style={{backgroundColor:PANEL,borderRadius:15,borderWidth:1,borderColor:BORDER,padding:16,flexDirection:"row",alignItems:"center",gap:13}}>
      <Ionicons name="watch-outline" size={25} color={GOLD}/><View style={{flex:1}}><Text style={{color:"white",fontSize:16,fontWeight:"700"}}>Connected devices</Text><Text style={{color:"#BDB9B2",fontSize:13,marginTop:4}}>Review saved activity and availability</Text></View><Ionicons name="chevron-forward" size={19} color={GOLD}/>
