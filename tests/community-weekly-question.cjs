@@ -31,9 +31,11 @@ const patchedStyle='searchCard:{...surface.card,gap:6},weeklyQuestion:{...type.s
 assert(updated.includes(currentStyle),'Current Community styling changed; review fixture before updating');
 assert(updated.includes(first),'Current Community helper import missing');
 assert(updated.includes(newHead),'Current Community invitation markup differs from test fixture');
-const original=updated.replace(first+'\n','').replace(newHead,oldHead).replace(currentStyle,oldStyle).replace('setInterval(()=>setNow(Date.now()),60000)','');
+const original=updated.replace(first+'\n','').replace(newHead,oldHead).replace(currentStyle,oldStyle);
 const expectedPatched=updated.replace(currentStyle,patchedStyle);
-assert(!original.includes('communityQuestionForWeek'),'Fixture must be old version');
+assert(!original.includes(first),'Old fixture must not import weekly helper');
+assert(!original.includes('{communityQuestionForWeek(new Date(now))}'),'Old fixture must not render weekly question');
+assert(original.includes(oldHead),'Old fixture must restore original Community heading');
 const parent=fs.mkdtempSync(path.join(os.tmpdir(),'treksor-community-weekly-')),root=path.join(parent,'TreksorApp');
 try{
  fs.mkdirSync(root);cp.execFileSync('git',['init',root],{stdio:'ignore'});
