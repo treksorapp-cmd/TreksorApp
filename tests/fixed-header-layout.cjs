@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),cp=require('node:child_process');
-const fixedFrame=fs.readFileSync('components/AppFrame.tsx','utf8');
+const fixedFrame=fs.readFileSync('components/AppFrame.tsx','utf8').replace(/\r\n/g,'\n');
 const fixedHome=fs.readFileSync('app/(tabs)/home/index.tsx','utf8');
 const patch=path.resolve('patches/fix-home-header-and-pillar-menu-windows.cjs');
 assert(fixedHome.includes('edges={hasFixedHeader ? [] : ["top"]}'),'Home must avoid duplicate top inset');
