@@ -53,7 +53,7 @@ export default function TabLayout() {
           tabBarActiveTintColor: "#D7B877",
           tabBarInactiveTintColor: "#BABABA",
           tabBarLabelStyle: { fontSize: 11, fontWeight: "600", marginTop: 2 },
-          tabBarItemStyle: { paddingVertical: 3 },
+          tabBarItemStyle: { paddingTop: 0, paddingBottom: 13 },
           headerShown: false,
         }}
       >
