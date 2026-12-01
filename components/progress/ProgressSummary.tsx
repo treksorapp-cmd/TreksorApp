@@ -108,7 +108,7 @@ export default function ProgressSummary({ children, unavailable=false, summary, 
                 <View key={month.key} style={s.monthBucket}>
                   <Text style={s.monthCount}>{month.active}</Text>
                   <View style={s.monthTrack}>
-                    <View style={[s.monthFill,{height: (month.total ? month.active / month.total : 0) * 100 + '%'}]}/>
+                    <View style={[s.monthFill,{height: `${(month.total ? month.active / month.total : 0) * 100}%` as `${number}%`}]}/>
                   </View>
                   <Text style={s.monthLabel}>{month.label}</Text>
                 </View>
