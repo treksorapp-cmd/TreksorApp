@@ -8,6 +8,8 @@ import WeeklyHabits from "@/components/WeeklyHabits";
 import Ionicons from "@/components/ui/BrandIcon";
 import {useAuthStore} from "@/store/auth-store";
 import {colors,layout} from "@/theme/architect";
+import {HabitPlan,parsePlan,localDay} from "@/lib/weekly-habits";
+import {useTrackingStore} from "@/store/tracking-store";
 
 type Goal={id:string;title:string;done:boolean;createdAt:string};
 const card={backgroundColor:colors.surface,borderColor:colors.border,borderWidth:1 as const,borderRadius:17,padding:17};
@@ -18,9 +20,27 @@ export default function HabitsGoals(){
  useFocusEffect(useCallback(()=>{let active=true;setReady(false);setGoals([]);if(!key){setReady(true);return()=>{active=false}};void AsyncStorage.getItem(key).then(raw=>{if(!active)return;const parsed=raw?JSON.parse(raw):[];setGoals(Array.isArray(parsed)?parsed.filter(x=>x&&typeof x.id==="string"&&typeof x.title==="string").map(x=>({...x,done:!!x.done})):[])}).catch(()=>{if(active)setError("Unable to load goals.")}).finally(()=>{if(active)setReady(true)});return()=>{active=false}},[key]));
  const persist=async(next:Goal[])=>{if(!key)return;try{await AsyncStorage.setItem(key,JSON.stringify(next));setGoals(next);setError("")}catch{setError("Unable to save. Please try again.")}};
  const add=()=>{const title=newGoal.trim().slice(0,90);if(!title||!ready)return;void persist([{id:Date.now().toString(36)+Math.random().toString(36).slice(2),title,done:false,createdAt:new Date().toISOString()},...goals]);setNewGoal("");setAdding(false)};
+ const [monthOffset,setMonthOffset]=useState(0),[selectedDay,setSelectedDay]=useState(localDay()),[habitPlan,setHabitPlan]=useState<HabitPlan>({version:1,habits:[],entries:[]});
+ const trackers=useTrackingStore(s=>s.trackingData);
+ useFocusEffect(useCallback(()=>{let active=true;if(userId)void AsyncStorage.getItem("treksor.weekly-habits.v1."+userId).then(raw=>{if(active)setHabitPlan(parsePlan(raw))}).catch(()=>{});return()=>{active=false}},[userId]));
+ const now=new Date(),month=new Date(now.getFullYear(),now.getMonth()+monthOffset,1,12),today=localDay(now);
+ const first=(month.getDay()+6)%7,daysInMonth=new Date(month.getFullYear(),month.getMonth()+1,0).getDate();
+ const monthDays=Array.from({length:daysInMonth},(_,i)=>localDay(new Date(month.getFullYear(),month.getMonth(),i+1,12)));
+ const entriesFor=(date:string)=>{
+  const habits=habitPlan.entries.filter(e=>e.date===date).map(e=>({id:"weekly:"+e.habitId,title:habitPlan.habits.find(h=>h.id===e.habitId)?.title||"Habit completed",source:"Weekly habit"}));
+  const tracked=trackers.filter(t=>t.custom).flatMap(t=>t.items.filter(item=>item.record?.[date]===true).map(item=>({id:"tracker:"+t.id+":"+item.id,title:item.label,source:t.title})));
+  return [...habits,...tracked];
+ };
+ const selectedEntries=entriesFor(selectedDay);
  const complete=goals.filter(g=>g.done).length;
  return <ScrollView keyboardShouldPersistTaps="handled" style={{flex:1,backgroundColor:colors.background}} contentContainerStyle={{paddingHorizontal:20,paddingTop:insets.top+layout.pageTop,paddingBottom:insets.bottom+55}}>
   <BodyPageHeading title="Habits & goals" trail="PURPOSE" subtitle="Small actions. Meaningful direction." style={{paddingHorizontal:0}}/>
+  <View style={{...card,marginTop:19,gap:13}}>
+   <View style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between"}}><View><Text style={{color:colors.gold,fontSize:10,fontWeight:"800",letterSpacing:1.4}}>YOUR HABIT HISTORY</Text><Text style={{color:colors.text,fontSize:21,fontWeight:"700",marginTop:4}}>{month.toLocaleDateString("en-US",{month:"long",year:"numeric"})}</Text></View><View style={{flexDirection:"row",gap:8}}><TouchableOpacity accessibilityRole="button" accessibilityLabel="Previous month" onPress={()=>setMonthOffset(v=>v-1)} style={{padding:9}}><Ionicons name="chevron-back" size={20} color={colors.gold}/></TouchableOpacity><TouchableOpacity accessibilityRole="button" accessibilityLabel="Next month" disabled={monthOffset>=0} onPress={()=>setMonthOffset(v=>Math.min(0,v+1))} style={{padding:9,opacity:monthOffset>=0?0.3:1}}><Ionicons name="chevron-forward" size={20} color={colors.gold}/></TouchableOpacity></View></View>
+   <View style={{flexDirection:"row"}}>{["M","T","W","T","F","S","S"].map((d,i)=><Text key={i} style={{width:"14.2857%",textAlign:"center",color:colors.muted,fontSize:11}}>{d}</Text>)}</View>
+   <View style={{flexDirection:"row",flexWrap:"wrap",rowGap:7}}>{Array.from({length:first},(_,i)=><View key={"blank"+i} style={{width:"14.2857%"}}/>)}{monthDays.map(date=>{const count=entriesFor(date).length,selected=selectedDay===date;return <TouchableOpacity key={date} accessibilityRole="button" accessibilityLabel={date+": "+count+" records"} onPress={()=>setSelectedDay(date)} style={{width:"14.2857%",alignItems:"center",gap:3,paddingVertical:2}}><View style={{width:36,height:36,borderRadius:11,alignItems:"center",justifyContent:"center",borderWidth:selected?1.5:date===today?1:0,borderColor:selected?colors.gold:colors.secondary,backgroundColor:selected?colors.gold:count?colors.surfaceRaised:"transparent"}}><Text style={{color:selected?colors.background:count?colors.gold:colors.secondary,fontSize:13,fontWeight:count?"800":"500"}}>{Number(date.slice(-2))}</Text></View><View style={{width:4,height:4,borderRadius:2,backgroundColor:count?colors.gold:"transparent"}}/></TouchableOpacity>})}</View>
+   <View style={{borderTopWidth:1,borderTopColor:colors.border,paddingTop:13,gap:9}}><Text style={{color:colors.text,fontSize:15,fontWeight:"700"}}>{new Date(selectedDay+"T12:00:00").toLocaleDateString("en-US",{weekday:"long",day:"numeric",month:"long"})}</Text>{selectedEntries.length?selectedEntries.map(e=><View key={e.id} style={{flexDirection:"row",gap:10,alignItems:"center",paddingVertical:5}}><Ionicons name="checkmark-circle" color={colors.gold} size={19}/><View style={{flex:1}}><Text style={{color:colors.text,fontSize:14}}>{e.title}</Text><Text style={{color:colors.muted,fontSize:12,marginTop:2}}>{e.source}</Text></View></View>):<Text style={{color:colors.muted,fontSize:13}}>No saved habit records for this day.</Text>}</View>
+  </View>
   <View style={{...card,marginTop:19,borderColor:"rgba(215,184,119,.4)",gap:12}}>
    <Text style={{color:colors.gold,fontSize:10,fontWeight:"800",letterSpacing:1.6}}>YOUR DIRECTION</Text>
    <View style={{flexDirection:"row",alignItems:"baseline",gap:8}}><Text style={{color:colors.text,fontSize:35,fontWeight:"700"}}>{complete}<Text style={{fontSize:19,color:colors.secondary}}> / {goals.length}</Text></Text><Text style={{color:colors.secondary,fontSize:13}}>goals completed</Text></View>
