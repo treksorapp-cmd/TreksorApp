@@ -8,16 +8,16 @@ import { colors, type } from '@/theme/architect';
 
 type Props = {
   children?: React.ReactNode; unavailable?: boolean;
-  summary: ReturnType<typeof buildProgressSummary>; period: 7 | 30;
+  summary: ReturnType<typeof buildProgressSummary>; period: 7 | 30 | 180 | 365; periodOffset: number; onNavigate: (direction: number) => void;
   loading: boolean; error: boolean; onRetry: () => void;
   health: { loading: boolean; error: boolean; hasSnapshot: boolean; savedAt: string | null };
   onConnections: () => void; onEvent: (event: RecentProgress) => void; onDetails: () => void;
-  onPeriod: (period: 7 | 30) => void; onDay: (date: string) => void;
+  onPeriod: (period: 7 | 30 | 180 | 365) => void; onDay: (date: string) => void;
 };
 
 // Each plotted point is the cumulative number of active calendar days in the selected window.
 // Flat segments mean no recorded activity; rises correspond exactly to highlighted calendar dates.
-function ActivityTrend({ days, period }: { days: { date: string; active: boolean }[]; period: 7 | 30 }) {
+function ActivityTrend({ days, period }: { days: { date: string; active: boolean }[]; period: 7 | 30 | 180 | 365 }) {
   const left = 9, right = 311, top = 11, bottom = 65;
   const total = days.filter(day => day.active).length;
   let running = 0;
@@ -47,7 +47,7 @@ function ActivityTrend({ days, period }: { days: { date: string; active: boolean
 }
 
 function CalendarDay({ day, period, isToday, onDay }: {
-  day: { date: string; active: boolean }; period: 7 | 30; isToday: boolean; onDay: (date: string) => void;
+  day: { date: string; active: boolean }; period: 7 | 30 | 180 | 365; isToday: boolean; onDay: (date: string) => void;
 }) {
   const date = dayDate(day.date);
   return <TouchableOpacity onPress={() => onDay(day.date)} accessibilityRole="button" style={s.day}
@@ -58,7 +58,7 @@ function CalendarDay({ day, period, isToday, onDay }: {
   </TouchableOpacity>;
 }
 
-export default function ProgressSummary({ children, unavailable=false, summary, period, loading, error, onRetry, health, onConnections, onEvent, onDetails, onPeriod, onDay }: Props) {
+export default function ProgressSummary({ children, unavailable=false, summary, period, periodOffset, onNavigate, loading, error, onRetry, health, onConnections, onEvent, onDetails, onPeriod, onDay }: Props) {
   const [insightsOpen, setInsightsOpen] = useState(false);
   const active = summary.activeDays;
   const recorded = summary.recent.length;
@@ -75,22 +75,36 @@ export default function ProgressSummary({ children, unavailable=false, summary, 
     ? 'Record one action today.'
     : active === elapsedDays
       ? 'Protect your momentum with time to recover.'
-      : 'Try adding one more active day this ' + (period === 7 ? 'week.' : 'month.');
-  const periodName = period === 7 ? 'LAST 7 DAYS' : 'THIS MONTH';
+      : 'Try adding one more active day this ' + (period === 7 ? 'week.' : period === 30 ? 'month.' : 'period.');
+  const periodName = period === 7 ? 'LAST 7 DAYS' : period === 30 ? 'MONTH' : period === 180 ? 'SIX MONTHS' : 'YEAR';
+  const firstDate = dayDate(summary.days[0]?.date ?? '') ?? new Date();
+  const lastDate = dayDate(summary.days[summary.days.length-1]?.date ?? '') ?? new Date();
+  const monthBuckets = Array.from({length: period === 180 ? 6 : 12}, (_, i) => {
+    const start = new Date(firstDate.getFullYear(), firstDate.getMonth() + i, 1, 12);
+    const key = start.getFullYear() + '-' + String(start.getMonth()+1).padStart(2,'0');
+    const days = summary.days.filter(day => day.date.startsWith(key));
+    return { key, label: start.toLocaleDateString(undefined,{month:'short'}), active: days.filter(day=>day.active).length, total: days.length };
+  });
   const dataCaution = error || health.error || health.loading;
   const at = health.savedAt ? new Date(health.savedAt) : null;
   const imported = at && Number.isFinite(+at) ? at.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : null;
   const healthLabel = health.loading ? 'Apple Health · Syncing' : health.error ? 'Apple Health · Retry' : health.hasSnapshot ? 'Apple Health · ' + (imported || 'Connected') : 'Connect Apple Health';
   return <>
     <View style={s.summary}>
-      <View style={s.periodHeader}><Text style={s.eyebrow}>ACTIVITY</Text><View style={s.periodOptions}>{([7, 30] as const).map(value => <TouchableOpacity key={value} accessibilityRole="button" accessibilityLabel={value === 7 ? 'Show last 7 days' : 'Show current calendar month'} accessibilityState={{selected: period === value}} onPress={() => onPeriod(value)} style={[s.periodOption, period === value && s.periodSelected]}><Text style={[s.periodText, period === value && s.periodTextSelected]}>{value === 7 ? '7D' : 'MONTH'}</Text></TouchableOpacity>)}</View></View>
+      <View style={s.periodHeader}><Text style={s.eyebrow}>ACTIVITY</Text></View>
+      <View style={s.periodOptions}>{([7,30,180,365] as const).map(value => <TouchableOpacity key={value} accessibilityRole="button" accessibilityLabel={value===7?'Last seven days':value===30?'Calendar month':value===180?'Six months':'Year'} accessibilityState={{selected:period===value}} onPress={()=>onPeriod(value)} style={[s.periodOption,period===value&&s.periodSelected]}><Text style={[s.periodText,period===value&&s.periodTextSelected]}>{value===7?'7D':value===30?'MONTH':value===180?'6 MONTH':'YEAR'}</Text></TouchableOpacity>)}</View>
+      <View style={s.rangeNav}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Previous period" onPress={()=>onNavigate(1)} style={s.navButton}><Icon name="chevron-back" size={19} color={colors.gold}/></TouchableOpacity>
+        <Text style={s.rangeText}>{period===30?firstDate.toLocaleDateString(undefined,{month:'long',year:'numeric'}):firstDate.toLocaleDateString(undefined,{month:'short',year:'numeric'})+' – '+lastDate.toLocaleDateString(undefined,{month:'short',year:'numeric'})}</Text>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Next period" disabled={periodOffset===0} onPress={()=>onNavigate(-1)} style={[s.navButton,periodOffset===0&&s.navDisabled]}><Icon name="chevron-forward" size={19} color={periodOffset===0?colors.muted:colors.gold}/></TouchableOpacity>
+      </View>
       {unavailable ? <Text style={s.caption}>Progress unavailable</Text> : loading ? <View style={s.loading}><ActivityIndicator color={colors.gold}/><Text style={s.caption}>Loading…</Text></View> : <>
         <View accessible accessibilityLabel={summary.activeDays + ' of ' + summary.days.length + ' elapsed days with recorded activity'} style={s.scoreRow}><Text style={s.score}>{summary.activeDays}<Text style={s.denominator}> / {summary.days.length}</Text></Text><Text style={s.scoreLabel}>active days</Text></View>
         <ActivityTrend days={summary.days} period={period}/>
-        <View style={s.calendar}>
-          <View style={s.calendarTop}><Text style={s.calendarTitle}>{period === 7 ? 'Last 7 days' : (dayDate(summary.days[summary.days.length - 1]?.date ?? '') ?? new Date()).toLocaleDateString(undefined,{month:'long',year:'numeric'})}</Text><View style={s.legendCompact}><View style={s.legendDot}/><Text style={s.legendText}>Recorded</Text></View></View>
+NaN
+          <View style={s.calendarTop}><Text style={s.calendarTitle}>{period === 7 ? 'Last 7 days' : firstDate.toLocaleDateString(undefined,{month:'long',year:'numeric'})}</Text><View style={s.legendCompact}><View style={s.legendDot}/><Text style={s.legendText}>Recorded</Text></View></View>
           {period === 30 ? (() => {
-            const today = dayDate(summary.days[summary.days.length - 1]?.date ?? '') ?? new Date();
+            const today = firstDate;
             const daysInMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
             const offset = (new Date(today.getFullYear(), today.getMonth(), 1).getDay() + 6) % 7;
             const byDate = new Map(summary.days.map(day => [day.date, day]));
@@ -103,7 +117,7 @@ export default function ProgressSummary({ children, unavailable=false, summary, 
                   const key = date.getFullYear() + '-' + String(date.getMonth()+1).padStart(2,'0') + '-' + String(date.getDate()).padStart(2,'0');
                   const day = byDate.get(key);
                   return day
-                    ? <CalendarDay key={key} day={day} period={30} isToday={index+1===today.getDate()} onDay={onDay}/>
+                    ? <CalendarDay key={key} day={day} period={30} isToday={key === summary.days[summary.days.length-1]?.date && periodOffset===0} onDay={onDay}/>
                     : <View key={key} style={s.day}><View style={s.dayFuture}><Text style={s.futureNumber}>{index+1}</Text></View></View>;
                 })}
               </View>
@@ -184,11 +198,22 @@ const s = StyleSheet.create({
   watchSummary: { flexDirection: 'row', alignItems: 'center', gap: 9, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 10 },
   watchTitle: { color: colors.secondary, fontSize: 13, lineHeight: 18, fontWeight: '500' },
   periodHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 30 },
-  periodOptions: { flexDirection: 'row', gap: 6 },
-  periodOption: { minWidth: 44, minHeight: 34, justifyContent: 'center', alignItems: 'center', borderRadius: 12, borderWidth: 1, borderColor: colors.border },
+  periodOptions: { flexDirection: 'row', gap: 7, width: '100%' },
+  periodOption: { flex: 1, minWidth: 0, minHeight: 43, paddingHorizontal: 3, justifyContent: 'center', alignItems: 'center', borderRadius: 12, borderWidth: 1, borderColor: colors.border },
   periodSelected: { borderColor: colors.gold, backgroundColor: colors.surfaceRaised },
-  periodText: { color: colors.muted, fontSize: 13, fontWeight: '600' },
+  periodText: { color: colors.muted, fontSize: 11, fontWeight: '700', letterSpacing: 0.2 },
   periodTextSelected: { color: colors.gold },
+  rangeNav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  rangeText: { color: colors.secondary, fontSize: 13, fontWeight: '600', textAlign: 'center', flex: 1 },
+  navButton: { width: 40, height: 36, borderRadius: 10, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+  navDisabled: { opacity: 0.35 },
+  monthlyPanel: { backgroundColor: colors.surfaceRaised, borderRadius: 15, padding: 12, gap: 12 },
+  monthlyGrid: { flexDirection: 'row', alignItems: 'flex-end', gap: 5, minHeight: 112 },
+  monthBucket: { flex: 1, minWidth: 0, alignItems: 'center', gap: 5 },
+  monthCount: { color: colors.gold, fontSize: 10, fontWeight: '600' },
+  monthTrack: { height: 72, width: '75%', maxWidth: 24, backgroundColor: colors.border, borderRadius: 5, overflow: 'hidden', justifyContent: 'flex-end' },
+  monthFill: { backgroundColor: colors.gold, width: '100%', borderRadius: 5 },
+  monthLabel: { color: colors.muted, fontSize: 9, fontWeight: '600' },
   scoreRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', gap: 8, marginTop: -3, marginBottom: 1 },
   score: { color: colors.gold, fontSize: 43, lineHeight: 46, fontWeight: '600', fontVariant: ['tabular-nums'] },
   denominator: { fontSize: 21, color: colors.muted, fontWeight: '400' }, scoreLabel: { color: colors.secondary, fontSize: 16, lineHeight: 20 },
