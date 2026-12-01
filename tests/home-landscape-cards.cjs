@@ -25,7 +25,8 @@ try {
   const refinements=[
     ['slideTitle:{color:colors.text,fontSize:26,lineHeight:29,fontWeight:"600",letterSpacing:-0.5}','slideTitle:{color:colors.text,fontSize:26,lineHeight:32,fontWeight:"600",letterSpacing:-0.5}'],
     ['slideCaption:{color:"#E5DED2",fontSize:15,lineHeight:18,marginTop:2}','slideCaption:{color:"#E5DED2",fontSize:12,lineHeight:17,marginTop:3}'],
-    ['slideAction:{marginTop:7,paddingTop:7,borderTopWidth:1,borderTopColor:colors.border,flexDirection:"row",alignItems:"center",justifyContent:"space-between"}','slideAction:{marginTop:9,paddingTop:9,borderTopWidth:1,borderTopColor:colors.border,flexDirection:"row",alignItems:"center",justifyContent:"space-between"}']
+    ['slideAction:{marginTop:7,paddingTop:7,borderTopWidth:1,borderTopColor:colors.border,flexDirection:"row",alignItems:"center",justifyContent:"space-between"}','slideAction:{marginTop:9,paddingTop:9,borderTopWidth:1,borderTopColor:colors.border,flexDirection:"row",alignItems:"center",justifyContent:"space-between"}'],
+    ['sectionHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end", marginBottom: 8 }','sectionHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end", marginBottom: 12 }']
   ];
   let patchExpected=source;
   for(const [approved,patchOutput] of refinements){
