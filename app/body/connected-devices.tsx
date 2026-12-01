@@ -1,6 +1,5 @@
 import React,{useState} from "react";
 import {Alert,ScrollView,Text,TouchableOpacity,View} from "react-native";
-import {router} from "expo-router";
 import {useSafeAreaInsets} from "react-native-safe-area-context";
 import Ionicons from "@/components/ui/BrandIcon";
 import {colors,surface,type,layout} from "@/theme/architect";
@@ -26,7 +25,7 @@ export default function ConnectedDevices(){
    Alert.alert("Apple Health access checked",successful===2?"Treksor can request workout and sleep records. To import them into your account, use the review and save options in Progress and Balance → Sleep.":"At least one Health data category is available. Check Health permissions for any missing category. Review and save records from Progress or Balance → Sleep.");
   }catch(e){Alert.alert("Health access",e instanceof Error?e.message:"Unable to check Apple Health access.")}finally{setBusy(false)}
  }
- function unavailable(name:string){Alert.alert(`${name} · Coming soon`,"Direct account linking is not yet available in Treksor. This requires a secure provider authorization and sync service; opening the provider website would not connect your account.",[{text:"OK"}])}
+ function unavailable(name:string){Alert.alert(`Connect ${name}`,"Treksor needs a secure authorization connection with this provider before your account can be linked. No connection has been made.",[{text:"OK"}])}
  return <ScrollView style={{flex:1,backgroundColor:colors.background}} contentContainerStyle={{paddingTop:insets.top+layout.pageTop,paddingHorizontal:22,paddingBottom:insets.bottom+42,gap:14}}>
   <Text style={type.page}>Connected devices</Text>
   <Text style={type.caption}>Manage the health and activity sources you use with Treksor.</Text>
@@ -35,10 +34,9 @@ export default function ConnectedDevices(){
    <Text style={type.caption}>Access Apple Health workouts and sleep recorded by compatible devices. Review before saving to Treksor.</Text>
    <Text style={{color:colors.gold,fontSize:11,fontWeight:"800",letterSpacing:1}}>{busy?"CHECKING ACCESS…":"CHECK HEALTH ACCESS"}</Text>
   </TouchableOpacity>
-  {providers.map(item=><TouchableOpacity key={item.name} accessibilityRole="button" accessibilityLabel={`${item.name}, connection not yet available`} onPress={()=>unavailable(item.name)} style={{...surface.card,padding:17,gap:8}}>
+  {providers.map(item=><TouchableOpacity key={item.name} accessibilityRole="button" accessibilityLabel={`Connect ${item.name}`} onPress={()=>unavailable(item.name)} style={{...surface.card,padding:17,gap:8}}>
    <View style={{flexDirection:"row",alignItems:"center",gap:12}}><View style={{width:42,height:42,borderRadius:13,backgroundColor:colors.goldSoft,alignItems:"center",justifyContent:"center"}}><Ionicons name={item.icon} color={colors.gold} size={22}/></View><View style={{flex:1}}><Text style={type.card}>{item.name}</Text><Text style={[type.caption,{marginTop:3}]}>{item.description}</Text></View><Ionicons name="chevron-forward" color={colors.gold} size={18}/></View>
-   <Text style={[type.caption,{color:colors.gold}]}>Direct connection · Coming soon</Text>
+   <Text style={[type.caption,{color:colors.gold}]}>CONNECT ACCOUNT</Text>
   </TouchableOpacity>)}
-  <TouchableOpacity accessibilityRole="button" onPress={()=>router.push("/spiritual/sleep")} style={{paddingVertical:13,alignSelf:"flex-start"}}><Text style={{color:colors.gold,fontSize:12,fontWeight:"700"}}>REVIEW SLEEP DATA  →</Text></TouchableOpacity>
  </ScrollView>;
 }
