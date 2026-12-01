@@ -1,202 +1,66 @@
-import UnreadBadge from "@/components/UnreadBadge";
-import { colors, layout, type } from "@/theme/architect";
-import { useContentRefresh } from "@/hooks/useContentRefresh";
+import React from "react";
+import {Alert,RefreshControl,ScrollView,Share,StyleSheet,Text,TouchableOpacity,View} from "react-native";
+import {useSafeAreaInsets} from "react-native-safe-area-context";
+import {StatusBar} from "expo-status-bar";
+import {LinearGradient} from "expo-linear-gradient";
 import BodyPageHeading from "@/components/BodyPageHeading";
-"use client";
+import Ionicons from "@/components/ui/BrandIcon";
+import {colors,layout} from "@/theme/architect";
+import {useContentRefresh} from "@/hooks/useContentRefresh";
+import {usePowerThoughtStore} from "@/store/thought-store";
+import type {PowerThought} from "@/types/powerThought";
 
-import { usePowerThoughtStore } from "@/store/thought-store";
-import { PowerThought } from "@/types/powerThought";
-import Ionicons from '@/components/ui/BrandIcon';
-import { LinearGradient } from "expo-linear-gradient";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { router } from "expo-router";
-import { StatusBar } from "expo-status-bar";
-import {
-  Alert,
-  Dimensions,
-  RefreshControl,
-  ScrollView,
-  Share,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
-
-const { width } = Dimensions.get("window");
-
-export default function PowerThoughtsScreen() {
-  const { powerThoughts, loading, error, fetchPowerThoughts, markPowerThoughtAsRead } = usePowerThoughtStore();
-  useContentRefresh(fetchPowerThoughts);
-  const insets = useSafeAreaInsets();
-  const handleBackPress = () => {
-    router.back();
-  };
-
-  const handleShare = async (thought: PowerThought) => {
-    try {
-      await Share.share({
-        message: `${thought.thought}\n\n- Power Thought from Treksor`,
-        title: "Power Thought",
-      });
-    } catch (error) {
-      console.error("Error sharing:", error);
-      Alert.alert("Error", "Unable to share this thought. Please try again.");
-    }
-  };
-
-  const renderThoughtCard = (thought: PowerThought, index: number) => {
-    return (
-      <View key={thought._id} style={styles.thoughtCard}>
-        {/* Outer LinearGradient for the border */}
-        <LinearGradient
-          colors={[colors.goldSoft, colors.surface]}
-          start={{ x: 0.2, y: 0 }}
-          end={{ x: 0.8, y: 1 }}
-          style={styles.borderGradient}
-        >
-          {/* Inner LinearGradient for the button background */}
-          <LinearGradient
-            colors={[colors.surfaceRaised, colors.surface]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={styles.innerGradient}
-          >
-            <View style={styles.card}>
-              <View style={styles.cardHeader}>
-                {!thought.isRead && <UnreadBadge dot label="unread Power Thought"/>}
-                {thought?.isToday ? 
-                <Text style={[styles.dateText,thought.isToday && {textAlign: "center"}]}>TODAY'S THOUGHT</Text>:
-                <Text style={[styles.dateText,thought.isToday && {textAlign: "center"}]}>{thought.date}</Text>}
-              </View>
-
-              <Text style={[styles.thoughtText,thought.isToday && {textAlign: "center"}]}>{thought.thought}</Text>
-              <View style={styles.cardFooter}>
-              <TouchableOpacity accessibilityRole="checkbox" accessibilityState={{checked:!!thought.isRead}} accessibilityLabel="Mark Power Thought as read" disabled={!!thought.isRead} onPress={()=>markPowerThoughtAsRead(thought._id)} style={{padding:12}}><Text style={{color:colors.gold,fontWeight:"700",fontSize:12}}>{thought.isRead ? "READ ✓" : "MARK AS READ"}</Text></TouchableOpacity>
-              <TouchableOpacity
-                  style={styles.shareButton}
-                  onPress={() => handleShare(thought)}
-                  activeOpacity={0.7}
-                >
-                  <Ionicons name="share-outline" size={20} color="#FFFFFF" />
-                </TouchableOpacity>
-              </View>
-            </View>
-          </LinearGradient>
-        </LinearGradient>
-      </View>
-    );
-  };
-
-  return (
-    <View style={[styles.container]}>
-      <StatusBar style="light" />
-
-      {/* Header */}
-      {/* <View style={styles.header}>
-        <TouchableOpacity style={styles.backButton} onPress={handleBackPress}>
-          <Ionicons name="arrow-back" size={24} color="#FFFFFF" />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>Power Thought</Text>
-        <View style={styles.headerSpacer} />
-      </View> */}
-
-      <BodyPageHeading trail="MIND" title="Power thoughts" style={{paddingTop:insets.top + layout.pageTop,paddingBottom:20}} />
-      {/* Thoughts List */}
-      <ScrollView
-        refreshControl={<RefreshControl refreshing={loading} onRefresh={fetchPowerThoughts} tintColor="#D7B877" />}
-        style={styles.content}
-        contentContainerStyle={{
-          paddingHorizontal: 20,
-          paddingVertical: 10,
-          gap: 16,
-        }}
-        showsVerticalScrollIndicator={false}
-        // showsVerticalScrollIndicator={false}
-      >
-        {error && <TouchableOpacity onPress={fetchPowerThoughts} accessibilityRole="button"><Text style={styles.dateText}>{error}. Tap to retry.</Text></TouchableOpacity>}
-        {!loading && !error && powerThoughts.length === 0 && <Text style={styles.thoughtText}>Your next moment of inspiration is on its way.</Text>}
-        {powerThoughts.map((thought, index) =>
-          renderThoughtCard(thought, index)
-        )}
-      </ScrollView>
-    </View>
-  );
+export default function PowerThoughtsScreen(){
+ const {powerThoughts,loading,error,fetchPowerThoughts,markPowerThoughtAsRead}=usePowerThoughtStore();
+ useContentRefresh(fetchPowerThoughts);
+ const insets=useSafeAreaInsets();
+ const featured=powerThoughts.find(t=>t.isToday)||powerThoughts[0];
+ const remaining=powerThoughts.filter(t=>t._id!==featured?._id);
+ const share=async(thought:PowerThought)=>{try{await Share.share({message:thought.thought+"\\n\\n— Power Thought from Treksor",title:"Power Thought"})}catch{Alert.alert("Unable to share","Please try again.")}};
+ const card=(thought:PowerThought,hero=false)=><View key={thought._id} style={[styles.card,hero&&styles.hero]}>
+  {hero&&<LinearGradient colors={["rgba(215,184,119,.12)","rgba(215,184,119,0)"]} style={StyleSheet.absoluteFill}/>}
+  <View style={styles.cardTop}>
+   <View style={styles.meta}><Ionicons name={hero?"sparkles-outline":"bulb-outline"} color={colors.gold} size={16}/><Text style={styles.kicker}>{thought.isToday?"TODAY":thought.date||"POWER THOUGHT"}</Text></View>
+   {thought.isRead?<View style={styles.readBadge}><Ionicons name="checkmark" color={colors.secondary} size={13}/><Text style={styles.readLabel}>READ</Text></View>:<View style={styles.newDot}/>}
+  </View>
+  <Text style={[styles.quote,hero&&styles.heroQuote]}>{thought.thought}</Text>
+  <View style={styles.cardActions}>
+   <TouchableOpacity accessibilityRole="button" accessibilityLabel={thought.isRead?"Thought already read":"Mark thought as read"} accessibilityState={{disabled:!!thought.isRead}} disabled={!!thought.isRead} onPress={()=>markPowerThoughtAsRead(thought._id)} style={[styles.markButton,thought.isRead&&styles.markDone]}><Ionicons name={thought.isRead?"checkmark-circle-outline":"checkmark-circle"} size={18} color={thought.isRead?colors.secondary:colors.background}/><Text style={[styles.markText,thought.isRead&&{color:colors.secondary}]}>{thought.isRead?"Completed":"Mark as read"}</Text></TouchableOpacity>
+   <TouchableOpacity accessibilityRole="button" accessibilityLabel="Share thought" onPress={()=>void share(thought)} style={styles.share}><Ionicons name="share-outline" size={19} color={colors.gold}/></TouchableOpacity>
+  </View>
+ </View>;
+ return <View style={styles.screen}><StatusBar style="light"/>
+  <BodyPageHeading trail="MIND" title="Power thoughts" style={{paddingTop:insets.top+layout.pageTop,paddingBottom:9}}/>
+  <ScrollView style={{flex:1}} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={loading} onRefresh={fetchPowerThoughts} tintColor={colors.gold}/>}>
+   {!!error&&<TouchableOpacity accessibilityRole="button" onPress={fetchPowerThoughts} style={styles.message}><Text style={styles.muted}>{error} · Tap to retry</Text></TouchableOpacity>}
+   {!loading&&!error&&!featured&&<View style={styles.message}><Ionicons name="sparkles-outline" color={colors.gold} size={24}/><Text style={styles.muted}>Your next thought is on its way.</Text></View>}
+   {!!featured&&<><View style={styles.sectionTitle}><Text style={styles.label}>A MOMENT TO REFLECT</Text></View>{card(featured,true)}</>}
+   {remaining.length>0&&<><View style={[styles.sectionTitle,{marginTop:13}]}><Text style={styles.sectionHeading}>More thoughts</Text><Text style={styles.count}>{remaining.length}</Text></View>{remaining.map(t=>card(t))}</>}
+  </ScrollView>
+ </View>;
 }
-
-const styles = StyleSheet.create({
-  titleArea:{paddingHorizontal:22,paddingBottom:22},
-  eyebrow:{color:"#D7B877",fontSize:11,fontWeight:"700",letterSpacing:1.7},
-  heroTitle: { ...type.page, marginTop: 9 },
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 20,
-    paddingVertical: 15,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  backButton: {
-    padding: 5,
-  },
-  headerTitle: {
-    fontSize: 22,
-    fontWeight: "600",
-    color: "#F5F4F1", lineHeight: 29, letterSpacing: -0.2, includeFontPadding: false, },
-  headerSpacer: {
-    width: 34,
-  },
-  content: {
-    flex: 1,
-    paddingTop: 10,
-  },
-  cardHeader: {
-    marginBottom: 16,
-  },
-  cardFooter: {
-    flexDirection:"row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginTop: 8,
-  },
-  dateText: {
-    fontSize: 16,
-    fontWeight: "600",
-    color: "#D7B877",
-  },
-  shareButton: {
-    padding: 4,
-    borderRadius: 8,
-    backgroundColor: "rgba(255, 255, 255, 0.05)",
-  },
-  thoughtText: {
-    fontSize: 19,
-    fontWeight: "600",
-    color: "#FFFFFF",
-    lineHeight: 29,
-    textAlign: "left",
-  },
-  borderGradient: {
-    borderRadius: 19,
-    padding: 1,
-  },
-  innerGradient: {
-    borderRadius: 18,
-    minHeight: 120, // Add minimum height
-  },
-  thoughtCard: {
-    width: width - 40, // Account for horizontal padding
-    borderRadius: 12,
-    overflow: "hidden",
-    // marginVertical: 8,
-  },
-  card: {
-    width: "100%",
-    padding: 20, // Add padding back
-  },
+const styles=StyleSheet.create({
+ screen:{flex:1,backgroundColor:colors.background},
+ content:{paddingHorizontal:20,paddingTop:8,paddingBottom:50,gap:12},
+ sectionTitle:{flexDirection:"row",justifyContent:"space-between",alignItems:"center",marginBottom:1},
+ label:{color:colors.gold,fontSize:10,fontWeight:"800",letterSpacing:1.6},
+ sectionHeading:{color:colors.text,fontSize:19,fontWeight:"700"},
+ count:{color:colors.muted,fontSize:12},
+ card:{borderWidth:1,borderColor:colors.border,backgroundColor:colors.surface,borderRadius:17,padding:18,overflow:"hidden",gap:17},
+ hero:{borderColor:"rgba(215,184,119,.45)",padding:22,gap:22},
+ cardTop:{flexDirection:"row",alignItems:"center",justifyContent:"space-between"},
+ meta:{flexDirection:"row",alignItems:"center",gap:8},
+ kicker:{color:colors.gold,fontSize:10,fontWeight:"800",letterSpacing:1.2,textTransform:"uppercase"},
+ newDot:{width:6,height:6,borderRadius:3,backgroundColor:colors.gold},
+ readBadge:{flexDirection:"row",alignItems:"center",gap:4},
+ readLabel:{color:colors.secondary,fontSize:10,fontWeight:"700",letterSpacing:1},
+ quote:{color:colors.text,fontSize:17,lineHeight:26,fontWeight:"500"},
+ heroQuote:{fontSize:24,lineHeight:34,fontWeight:"600",letterSpacing:-.4},
+ cardActions:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:12},
+ markButton:{flexDirection:"row",alignItems:"center",justifyContent:"center",gap:8,backgroundColor:colors.gold,borderRadius:11,paddingHorizontal:15,minHeight:43},
+ markDone:{backgroundColor:colors.surfaceRaised,borderWidth:1,borderColor:colors.border},
+ markText:{color:colors.background,fontSize:12,fontWeight:"800"},
+ share:{width:43,height:43,borderRadius:11,borderWidth:1,borderColor:colors.border,alignItems:"center",justifyContent:"center"},
+ message:{borderWidth:1,borderColor:colors.border,backgroundColor:colors.surface,borderRadius:15,padding:22,alignItems:"center",gap:12},
+ muted:{color:colors.secondary,fontSize:13,textAlign:"center"}
 });
