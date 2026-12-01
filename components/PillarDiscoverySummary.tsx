@@ -34,25 +34,37 @@ export default function PillarDiscoverySummary({pillar}:{pillar:string}){
   groups.push({label,route,icon:"sparkles-outline",items});
  }
  return <View style={s.shell}>
-  <View style={s.header}><View style={{flex:1}}><Text style={s.eyebrow}>NEW TO EXPLORE</Text><Text style={s.title}>{unread.length} {unread.length===1?"new discovery":"new discoveries"}</Text></View><View style={s.total}><Text style={s.totalText}>{unread.length>99?"99+":unread.length}</Text></View></View>
-  {groups.filter(group=>group.items.length>0).map(group=><TouchableOpacity key={group.route} accessibilityRole="button" accessibilityLabel={group.label+", "+group.items.length+" unread"} activeOpacity={.85} onPress={()=>router.push(group.route as any)} style={s.row}>
-   <View style={s.icon}><Ionicons name={group.icon} size={20} color={colors.gold}/></View>
-   <Text style={s.label}>{group.label}</Text>
-   <View style={s.badge}><Text style={s.badgeText}>{group.items.length>99?"99+":group.items.length}</Text></View>
-   <Ionicons name="chevron-forward" size={17} color={colors.secondary}/>
-  </TouchableOpacity>)}
+  <View style={s.accent}/>
+  <View style={s.header}>
+   <View style={s.headerCopy}><Text style={s.eyebrow}>NEW TO EXPLORE</Text><Text style={s.title}>Your latest discoveries</Text><Text style={s.subtitle}>{unread.length} {unread.length===1?"update is":"updates are"} waiting for you</Text></View>
+   <View style={s.total}><Text style={s.totalText}>{unread.length>99?"99+":unread.length}</Text></View>
+  </View>
+  <View style={s.items}>
+   {groups.filter(group=>group.items.length>0).map(group=><TouchableOpacity key={group.route} accessibilityRole="button" accessibilityLabel={group.label+", "+group.items.length+" unread"} activeOpacity={.85} onPress={()=>router.push(group.route as any)} style={s.row}>
+    <View style={s.icon}><Ionicons name={group.icon} size={19} color={colors.gold}/></View>
+    <View style={s.rowCopy}><Text style={s.label}>{group.label}</Text><Text style={s.rowHint}>{group.items.length===1?"1 new item":group.items.length+" new items"}</Text></View>
+    <View style={s.badge}><Text style={s.badgeText}>{group.items.length>99?"99+":group.items.length}</Text></View>
+    <Ionicons name="chevron-forward" size={16} color={colors.secondary}/>
+   </TouchableOpacity>)}
+  </View>
  </View>;
 }
 const s=StyleSheet.create({
- shell:{backgroundColor:colors.surface,borderRadius:17,borderWidth:1,borderColor:colors.border,padding:15,marginBottom:16},
- header:{flexDirection:"row",alignItems:"center",gap:12,marginBottom:8},
- eyebrow:{color:colors.gold,fontSize:10,fontWeight:"800",letterSpacing:1.4},
- title:{color:colors.text,fontSize:19,fontWeight:"700",marginTop:5},
- total:{backgroundColor:"#FF3B30",borderRadius:14,minWidth:27,height:27,paddingHorizontal:6,alignItems:"center",justifyContent:"center"},
+ shell:{backgroundColor:colors.surface,borderRadius:19,borderWidth:1,borderColor:colors.border,marginBottom:16,overflow:"hidden"},
+ accent:{height:2,backgroundColor:colors.gold,opacity:.75},
+ header:{flexDirection:"row",alignItems:"center",gap:12,paddingHorizontal:17,paddingTop:17,paddingBottom:15},
+ headerCopy:{flex:1,minWidth:0},
+ eyebrow:{color:colors.gold,fontSize:10,fontWeight:"800",letterSpacing:1.7},
+ title:{color:colors.text,fontSize:19,fontWeight:"700",letterSpacing:-.35,marginTop:7},
+ subtitle:{color:colors.secondary,fontSize:12,marginTop:5},
+ total:{backgroundColor:"#FF3B30",borderRadius:15,minWidth:30,height:30,paddingHorizontal:7,alignItems:"center",justifyContent:"center"},
  totalText:{color:"#FFFFFF",fontWeight:"900",fontSize:12},
- row:{flexDirection:"row",alignItems:"center",gap:12,minHeight:54,borderTopWidth:1,borderTopColor:colors.border,paddingVertical:8},
- icon:{width:35,height:35,borderRadius:11,backgroundColor:colors.goldSoft,alignItems:"center",justifyContent:"center"},
- label:{color:colors.text,fontSize:14,fontWeight:"600",flex:1},
- badge:{backgroundColor:"#FF3B30",borderRadius:11,minWidth:22,height:22,paddingHorizontal:5,alignItems:"center",justifyContent:"center"},
+ items:{marginHorizontal:11,marginBottom:11,borderRadius:13,overflow:"hidden",backgroundColor:colors.background},
+ row:{flexDirection:"row",alignItems:"center",gap:11,minHeight:62,paddingHorizontal:12,paddingVertical:10,borderBottomWidth:1,borderBottomColor:colors.border},
+ icon:{width:36,height:36,borderRadius:11,backgroundColor:colors.goldSoft,alignItems:"center",justifyContent:"center"},
+ rowCopy:{flex:1,minWidth:0,gap:3},
+ label:{color:colors.text,fontSize:14,fontWeight:"700"},
+ rowHint:{color:colors.secondary,fontSize:11},
+ badge:{backgroundColor:"#FF3B30",borderRadius:11,minWidth:23,height:23,paddingHorizontal:6,alignItems:"center",justifyContent:"center"},
  badgeText:{color:"#FFFFFF",fontSize:11,fontWeight:"900"}
 });
