@@ -7,11 +7,10 @@ import { useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Audio } from "expo-av";
 import * as FileSystem from "expo-file-system";
-import Ionicons from '@/components/ui/BrandIcon';
 import { useMediationStore } from "@/store/mediation-store";
 import BodyPageHeading from "@/components/BodyPageHeading";
 import Button from "@/components/ui/Button";
-import { colors, surface, type, layout } from "@/theme/architect";
+import { colors, type, layout } from "@/theme/architect";
 export default function MeditationDetailScreen() {
     const { id } = useLocalSearchParams<{
         id: string;
@@ -111,30 +110,43 @@ export default function MeditationDetailScreen() {
     if (!meditation)
         return <ScrollView style={styles.screen} contentContainerStyle={{ paddingTop: insets.top + layout.pageTop }}><BodyPageHeading title="Meditation unavailable" trail="BALANCE" subtitle="Return to Balance to choose another practice."/></ScrollView>;
     const image = meditation.id === "beginner" ? require("@/assets/images/meditation-beginner.png") : meditation.id === "intermediate" ? require("@/assets/images/meditation-intermediate.png") : require("@/assets/images/meditation-advanced.png");
-    return <ScrollView style={styles.screen} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: insets.top + layout.pageTop, paddingBottom: insets.bottom + 32 }}>
-    <BodyPageHeading title={meditation.title} trail="BALANCE / MEDITATION"/>
-    <View style={styles.content}>
-      <Text style={styles.description}>{meditation.content.description.replace(/<[^>]*>/g, "")}</Text>
-      <View style={styles.player}>
-        <Image source={image} resizeMode="cover" style={styles.image} accessibilityLabel={meditation.title}/>
-        <View style={styles.controls}>
-          <View style={styles.playerLabel}><Ionicons name="headset-outline" size={20} color={colors.gold}/><Text style={styles.playerTitle}>Your moment of stillness</Text></View>
-          <Button onPress={() => void toggleAudio()} loading={busy} iconName={playing ? "pause-outline" : "play-outline"}>{playing ? "Pause meditation" : "Play meditation"}</Button>
-          <Text accessibilityLiveRegion="polite" style={styles.caption}>{busy ? "Preparing your meditation…" : playback.duration ? `${time(playback.position)} / ${time(playback.duration)}` : "Press play when you are ready."}</Text>
-          {error && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
+    return <ScrollView style={styles.screen} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: insets.top + layout.pageTop, paddingBottom: insets.bottom + 36 }}>
+      <BodyPageHeading title={meditation.title} trail="BALANCE / PRACTICES" subtitle="Guided meditation"/>
+      <View style={styles.content}>
+        <View style={styles.player}>
+          <View style={styles.artwork}><Image source={image} resizeMode="contain" style={styles.image} accessibilityLabel={meditation.title}/></View>
+          <View style={styles.controls}>
+            <Text style={styles.eyebrow}>GUIDED MEDITATION · {meditation.id.toUpperCase()}</Text>
+            <Text style={styles.playerTitle}>A moment to reconnect.</Text>
+            <Text style={styles.caption}>Listen at your own pace.</Text>
+            <View style={styles.track}><View style={[styles.fill,{width: playback.duration ? String(Math.min(100,playback.position / playback.duration * 100)) + "%" : "0%"}]}/></View>
+            <View style={styles.timeRow}><Text style={styles.caption}>{time(playback.position)}</Text><Text style={styles.caption}>{playback.duration ? time(playback.duration) : "—:——"}</Text></View>
+            <Button onPress={() => void toggleAudio()} loading={busy} iconName={playing ? "pause-outline" : "play-outline"}>{playing ? "Pause meditation" : busy ? "Preparing audio…" : "Play meditation"}</Button>
+            {error && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
+          </View>
+        </View>
+        <Text style={styles.description}>{meditation.content.description.replace(/<[^>]*>/g, "")}</Text>
+        <View style={styles.completion}>
+          <Button disabled={locked} iconName="checkmark-circle-outline" onPress={() => {markComplete(meditation.id);const owner=useAuthStore.getState().user?.id;if(owner)void recordPractice(owner,{id:"guided-"+meditation.id+"-"+dateKey(new Date()),practiceId:meditation.id,completedAt:new Date().toISOString(),seconds:0,method:"self-report"}).catch(()=>setError("Completion was marked, but your practice history could not be saved."))}}>{meditation.isRead ? "Log practice again" : locked ? "Complete previous level first" : "Mark as complete"}</Button>
+          <Text style={styles.caption}>Return whenever you need.</Text>
         </View>
       </View>
-      <View style={styles.experience}><Text style={styles.section}>What you’ll experience</Text>{meditation.content.experience.map((item, index) => <View key={index} style={styles.bullet}><View style={styles.dot}/><Text style={styles.body}>{item}</Text></View>)}</View>
-      {meditation.tip ? <View style={styles.tip}><Text style={styles.eyebrow}>A GENTLE REMINDER</Text><Text style={styles.body}>{meditation.tip}</Text></View> : null}
-      <Button disabled={locked} iconName="checkmark-circle-outline" onPress={() => {markComplete(meditation.id);const owner=useAuthStore.getState().user?.id;if(owner)void recordPractice(owner,{id:`guided-${meditation.id}-${dateKey(new Date())}`,practiceId:meditation.id,completedAt:new Date().toISOString(),seconds:0,method:"self-report"}).catch(()=>setError("Completion was marked, but your practice history could not be saved."))}}>{meditation.isRead ? "Log this practice again" : locked ? "Complete the previous level first" : "Mark practice complete"}</Button>
-      <Text style={styles.caption}>Practices for relaxation and mindfulness. If you have health concerns, consult your healthcare professional.</Text>
-    </View>
-  </ScrollView>;
+    </ScrollView>;
 }
-const styles = StyleSheet.create({
-    screen: { flex: 1, backgroundColor: colors.background }, content: { paddingHorizontal: 22 }, description: { ...type.body, marginTop: 16, marginBottom: 24 },
-    player: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 20, overflow: "hidden" }, image: { width: "100%", aspectRatio: 1.5 }, controls: { padding: 18 },
-    playerLabel: { flexDirection: "row", gap: 10, alignItems: "center" }, playerTitle: { ...type.card, flex: 1 }, caption: type.caption, error: { ...type.body, color: colors.danger, marginTop: 12 },
-    experience: { marginTop: 28, gap: 12 }, section: type.section, body: { ...type.body, flexShrink: 1 }, bullet: { flexDirection: "row", alignItems: "flex-start", gap: 12 }, dot: { width: 5, height: 5, borderRadius: 3, backgroundColor: colors.gold, marginTop: 9 },
-    tip: { ...surface.card, marginVertical: 24, gap: 8 }, eyebrow: type.eyebrow,
+const styles=StyleSheet.create({
+ screen:{flex:1,backgroundColor:colors.background},
+ content:{paddingHorizontal:22,gap:22},
+ player:{backgroundColor:colors.surface,borderWidth:1,borderColor:colors.border,borderRadius:20,overflow:"hidden"},
+ artwork:{height:220,backgroundColor:colors.background,justifyContent:"center",alignItems:"center",padding:8},
+ image:{width:"100%",height:"100%"},
+ controls:{padding:22,gap:14},
+ eyebrow:{...type.eyebrow,color:colors.gold},
+ playerTitle:{...type.section},
+ caption:type.caption,
+ track:{height:3,borderRadius:3,backgroundColor:colors.border,overflow:"hidden",marginTop:8},
+ fill:{height:"100%",backgroundColor:colors.gold,borderRadius:3},
+ timeRow:{flexDirection:"row",justifyContent:"space-between",marginTop:-8},
+ error:{...type.body,color:colors.danger},
+ description:{...type.body,lineHeight:24},
+ completion:{gap:12},
 });
