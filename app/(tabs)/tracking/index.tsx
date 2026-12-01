@@ -99,7 +99,7 @@ export default function TrackingScreen() {
 
   const ownExtras = extras.owner === userId;
   const ownReady=ownExtras&&extras.ready;
-  const anchor = new Date(now.getFullYear(), now.getMonth() - (period === 7 ? 0 : periodOffset * (period === 30 ? 1 : period === 180 ? 6 : 12)), period === 7 ? now.getDate() - periodOffset * 7 : 1, 12);
+  const anchor = new Date(now.getFullYear(), now.getMonth() - (period === 180 ? 5 : period === 365 ? 11 : 0) - periodOffset * (period === 7 ? 0 : period === 30 ? 1 : period === 180 ? 6 : 12), period === 7 ? now.getDate() - periodOffset * 7 : 1, 12);
   const rangeEnd = period === 7 ? anchor : new Date(anchor.getFullYear(), anchor.getMonth() + (period === 180 ? 6 : period === 365 ? 12 : 1), 0, 12);
   const end = rangeEnd > now ? now : rangeEnd;
   const start = period === 7 ? new Date(end.getFullYear(), end.getMonth(), end.getDate() - 6, 12) : new Date(anchor.getFullYear(), anchor.getMonth(), 1, 12);
