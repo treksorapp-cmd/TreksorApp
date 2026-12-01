@@ -39,12 +39,14 @@ export default function Balance(){
   <View style={{gap:16}}>{!!error&&<Text style={{color:colors.danger}}>{error}</Text>}
    {tab==="Today"&&<LinearGradient colors={[colors.surfaceRaised,colors.surface]} style={s.hero}><Text style={type.eyebrow}>YOUR NEXT QUIET MOMENT</Text><Text style={[type.page,{marginTop:12}]}>{recommended.title}</Text><Text style={[type.body,{marginTop:10}]}>{recommended.description}</Text><TouchableOpacity accessibilityRole="button" onPress={()=>router.push({pathname:"/spiritual/practice",params:{id:recommended.id}})} style={s.button}><Text style={s.buttonText}>BEGIN · {recommended.minutes} MIN</Text><Ionicons name="play" color="#17120B" size={18}/></TouchableOpacity><TouchableOpacity onPress={()=>setSettings(true)} style={s.textButton}><Text style={s.link}>Your intention: {own?.goal||"Begin"} · Edit routine</Text></TouchableOpacity></LinearGradient>}
    {summary}
-   {tab==="Sleep"&&<View style={{gap:12}}>
-    <TouchableOpacity accessibilityRole="button" onPress={()=>router.push("/spiritual/sleep")} style={[s.card,{paddingVertical:19,paddingHorizontal:20}]}>
-     <View style={s.between}><Ionicons name="moon-outline" size={26} color={colors.gold}/><View style={{flex:1,gap:4}}><Text style={type.section}>Sleep journal</Text><Text style={type.caption}>Your sleep, at a glance.</Text></View><Ionicons name="chevron-forward" size={20} color={colors.gold}/></View>
+   {tab==="Sleep"&&<View style={{gap:14}}>
+    <TouchableOpacity accessibilityRole="button" onPress={()=>router.push("/spiritual/sleep")} style={[s.card,{minHeight:160,padding:23,justifyContent:"space-between",borderColor:"#59533F"}]}>
+      <View style={s.between}><Ionicons name="moon-outline" size={29} color={colors.gold}/><Ionicons name="chevron-forward" size={21} color={colors.gold}/></View>
+      <View style={{gap:6}}><Text style={type.section}>Sleep journal</Text><Text style={type.body}>Track your nights and how rested you feel.</Text></View>
     </TouchableOpacity>
-    <TouchableOpacity accessibilityRole="button" onPress={()=>router.push("/spiritual/wake")} style={[s.card,{paddingVertical:19,paddingHorizontal:20}]}>
-     <View style={s.between}><Ionicons name="sunny-outline" size={26} color={colors.gold}/><View style={{flex:1,gap:4}}><Text style={type.section}>Wake gently</Text><Text style={type.caption}>Set your morning alarm.</Text></View><Ionicons name="chevron-forward" size={20} color={colors.gold}/></View>
+    <TouchableOpacity accessibilityRole="button" onPress={()=>router.push("/spiritual/wake")} style={[s.card,{minHeight:160,padding:23,justifyContent:"space-between"}]}>
+      <View style={s.between}><Ionicons name="sunny-outline" size={29} color={colors.gold}/><Ionicons name="chevron-forward" size={21} color={colors.gold}/></View>
+      <View style={{gap:6}}><Text style={type.section}>Wake gently</Text><Text style={type.body}>Choose your alarm and wake-up sound.</Text></View>
     </TouchableOpacity>
    </View>}
    {tab==="My Balance"&&<View style={s.card}><Text style={type.section}>Meditation history</Text><Text style={type.caption}>{(own?.sessions||[]).filter(item=>["beginner","intermediate","advanced"].includes(item.practiceId)).length} guided sessions saved</Text>{(own?.sessions||[]).filter(item=>["beginner","intermediate","advanced"].includes(item.practiceId)).slice(-5).reverse().map(item=><View key={item.id} style={s.between}><Text style={type.body}>{item.practiceId.charAt(0).toUpperCase()+item.practiceId.slice(1)}</Text><Text style={type.caption}>{new Date(item.completedAt).toLocaleDateString()}</Text></View>)}</View>}
