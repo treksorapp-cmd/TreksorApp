@@ -22,5 +22,5 @@ export async function previewHealthWorkouts() {
 
 export async function previewHealthSleep(){
  if(!native?.requestSleepAccess||!native.readSleep||healthAvailability()!=="ready")throw Error("Install the Sleep-enabled iPhone build first.");
- await native.requestSleepAccess();return native.readSleep();
+ const granted=await native.requestSleepAccess();if(!granted)throw Error("Sleep access was not granted. Check Apple Health permissions for Treksor.");return native.readSleep();
 }
