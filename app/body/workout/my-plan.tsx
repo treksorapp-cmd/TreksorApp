@@ -39,6 +39,11 @@ export default function MyPlan(){
   }
   return <ScrollView style={{flex:1,backgroundColor:colors.background}} contentContainerStyle={{padding:20,paddingTop:insets.top + layout.pageTop,paddingBottom:insets.bottom+100}}>
     <BodyPageHeading trail="BODY / GYM" title="My plan" style={{marginHorizontal:-20}} />
+    <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open the complete exercise library" onPress={()=>router.push("/body/workout/library")} activeOpacity={0.85} style={{backgroundColor:GOLD,borderRadius:17,paddingHorizontal:17,paddingVertical:17,marginTop:14,marginBottom:10,flexDirection:"row",alignItems:"center",gap:13,minHeight:86}}>
+      <View style={{width:44,height:44,borderRadius:13,backgroundColor:"rgba(20,18,13,0.12)",alignItems:"center",justifyContent:"center"}}><Ionicons name="barbell-outline" size={24} color="#1A1710"/></View>
+      <View style={{flex:1,minWidth:0}}><Text style={{color:"#1A1710",fontSize:17,fontWeight:"800"}}>Exercise library</Text><Text style={{color:"#383023",fontSize:12,lineHeight:18,marginTop:3}}>Explore all exercises, techniques and videos</Text></View>
+      <Ionicons name="arrow-forward" size={21} color="#1A1710"/>
+    </TouchableOpacity>
     {!plan?<View style={{paddingTop:24}}><Text style={{color:"#D5D1C9",lineHeight:21}}>Build a routine around your schedule, goal and experience.</Text><Button borderless iconName="options-outline" onPress={()=>router.push("/body/workout/guide")}>BUILD MY PLAN</Button></View>:<>
       <Text style={{color:"#C9C5BC",marginTop:10}}>{plan.days} training days per week · {plan.location}{plan.goal?` · ${plan.goal}`:""}</Text>
       <TouchableOpacity onPress={()=>router.push("/body/workout/progress")} style={{flexDirection:"row",alignItems:"center",gap:10,marginTop:18,padding:15,backgroundColor:GLASS,borderRadius:16}}><Ionicons name="stats-chart-outline" size={20} color={GOLD}/><Text style={{color:GOLD,fontWeight:"800",flex:1}}>Gym progress</Text><Text style={{color:"white",fontWeight:"700"}}>{done}/{plan.days} this week</Text><Ionicons name="chevron-forward" size={18} color={GOLD}/></TouchableOpacity>
