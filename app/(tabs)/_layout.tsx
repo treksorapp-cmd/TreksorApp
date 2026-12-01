@@ -42,8 +42,8 @@ export default function TabLayout() {
           tabBarStyle: Platform.select({
             ios: {
               position: "relative",
-              height: 104,
-              paddingBottom: 24,
+              height: 94,
+              paddingBottom: 17,
               paddingTop: 4,
               backgroundColor: colors.background,
               borderTopWidth: 0,
