@@ -15,17 +15,26 @@ const sections: Record<string, { title: string; description: string; action: str
   community: { title: 'Your community', description: 'Discover people, conversations and shared experiences.', action: 'Explore the sections available here.', icon: 'people-outline' },
   chat: { title: 'Your guide', description: 'Ask questions and get help navigating your Treksor journey.', action: 'Start with a question.', icon: 'chatbubble-outline' },
   profile: { title: 'Your account', description: 'Manage your personal information and app settings.', action: 'Return here anytime to review your guides.', icon: 'person-outline' },
-  today: { title: 'Your day', description: 'Review and record the activities that matter today.', action: 'Choose an activity to record.', icon: 'today-outline' },
+  balance: { title: 'Find your balance', description: 'Explore sleep, recovery and moments of stillness.', action: 'Choose what you need today.', icon: 'leaf-outline' },
+  purpose: { title: 'Live with purpose', description: 'Find direction, reflect on goals and connect through mentorship.', action: 'Explore your next step.', icon: 'compass-outline' },
 };
-const humanize = (s: string) => s.replace(/[-_]/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+// Only the top-level destinations have discovery tutorials. Never infer a tutorial
+// from the last URL segment: nested routes are intentionally self-explanatory.
+const primaryTutorials: Record<string, keyof typeof sections> = {
+  '/home': 'home',
+  '/body': 'body',
+  '/mental': 'mind',
+  '/spiritual': 'balance',
+  '/purpose': 'purpose',
+  '/community': 'community',
+  '/chat': 'chat',
+  '/tracking': 'tracking',
+  '/progress': 'progress',
+};
 function pageInfo(path: string) {
-  const segments = path.split('/').filter(Boolean).filter(s => !/^\(.*\)$/.test(s));
-  if (!segments.length || segments.some(s => ['auth','login','register','signup','verify-otp','reset-password'].includes(s))) return null;
-  if (segments[0] === 'tracking' && segments.length === 1) return null; // Existing detailed Progress guide
-  const last = segments[segments.length - 1] === 'index' ? segments[segments.length - 2] : segments[segments.length - 1];
-  if (!last || /^\[/.test(last)) return null;
-  const info = sections[last] || sections[segments[0]];
-  return { title: info?.title || humanize(last), description: info?.description || 'Explore the tools and records available in this section.', action: info?.action || 'Select an option to continue.', icon: info?.icon || 'compass-outline' };
+  const normalized = '/' + path.split('/').filter(part => part && !/^\\(.*\\)$/.test(part)).join('/');
+  const section = primaryTutorials[normalized];
+  return section ? sections[section] : null;
 }
 export default function ScreenTutorial() {
   const pathname = usePathname();
