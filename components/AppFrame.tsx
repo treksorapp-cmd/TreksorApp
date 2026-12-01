@@ -1,4 +1,7 @@
 import NotificationBell from "@/components/NotificationBell";
+import UnreadBadge from "@/components/UnreadBadge";
+import { useNotificationStore } from "@/store/notification-store";
+import { pillarUnreadCounts } from "@/lib/pillar-navigation";
 import { ReactNode, useEffect, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Image } from 'expo-image';
@@ -18,6 +21,9 @@ export default function AppFrame({children,enabled}:{children:ReactNode;enabled:
   // always opens immediately BELOW it (never over the route or iPhone status bar).
   const [headerHeight,setHeaderHeight]=useState(0);
   const user=useAuthStore(state=>state.user);
+  const inbox=useNotificationStore();
+  const pillarCounts=pillarUnreadCounts(inbox.ready && inbox.owner===user?.id ? inbox.items : []);
+  const totalPillarUnread=Object.values(pillarCounts).reduce((sum,count)=>sum+count,0);
   useEffect(()=>setPicker(false),[pathname]);
   const visible=enabled&&trail.visible;
   // Main destinations share the brand identity and never show a back control.
@@ -44,13 +50,13 @@ export default function AppFrame({children,enabled}:{children:ReactNode;enabled:
           {!primaryScreen&&<Text numberOfLines={1} accessibilityRole="header" accessibilityLabel={`Current location: ${trail.label}`} style={s.trail}>{trail.label}</Text>}
           <View style={s.actions}>
             <NotificationBell/>
-            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Choose a pillar" accessibilityState={{expanded:picker}} style={s.icon} onPress={()=>setPicker(value=>!value)}><BrandIcon name="grid-outline" size={22} color={colors.gold}/></TouchableOpacity>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Choose a pillar" accessibilityState={{expanded:picker}} style={s.icon} onPress={()=>setPicker(value=>!value)}><BrandIcon name="grid-outline" size={22} color={colors.gold}/>{totalPillarUnread>0&&<View pointerEvents="none" style={s.pickerBadge}><UnreadBadge count={totalPillarUnread}/></View>}</TouchableOpacity>
             <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open profile" style={s.avatarButton} onPress={()=>navigate('/profile')}>{avatar?<Image source={{uri:avatar}} style={s.avatar} contentFit="cover" cachePolicy="memory-disk"/>:<Text style={s.avatarLetter}>{firstName.charAt(0).toUpperCase()}</Text>}</TouchableOpacity>
           </View>
         </View>
       </SafeAreaView>}
       {visible && picker && headerHeight > 0 && <View pointerEvents="box-none" style={[s.pickerOverlay,{top:headerHeight}]}>
-        <View style={s.picker}>{(Object.keys(pillars) as PillarKey[]).map(key=><TouchableOpacity key={key} accessibilityRole="button" accessibilityLabel={`Open ${pillars[key].name}`} onPress={()=>navigate(pillars[key].route)} style={s.choice}><BrandIcon name={pillars[key].icon} size={22} color={colors.gold}/><Text style={type.caption}>{pillars[key].name}</Text></TouchableOpacity>)}</View>
+        <View style={s.picker}>{(Object.keys(pillars) as PillarKey[]).map(key=><TouchableOpacity key={key} accessibilityRole="button" accessibilityLabel={`Open ${pillars[key].name}`} onPress={()=>navigate(pillars[key].route)} style={s.choice}><BrandIcon name={pillars[key].icon} size={22} color={colors.gold}/><Text style={type.caption}>{pillars[key].name}</Text>{pillarCounts[key]>0&&<View pointerEvents="none" style={s.choiceBadge}><UnreadBadge count={pillarCounts[key]}/></View>}</TouchableOpacity>)}</View>
       </View>}
       <SafeAreaInsetsContext.Provider value={visible?{...insets,top:0}:insets}>
         <View style={s.content}>{children}</View>
@@ -69,4 +75,5 @@ const s=StyleSheet.create({
   pickerOverlay:{position:'absolute',left:0,right:0,zIndex:30,elevation:30,paddingHorizontal:12},
   picker:{flexDirection:'row',padding:10,gap:8,backgroundColor:colors.background,borderWidth:1,borderColor:colors.border,borderRadius:14},
   choice:{flex:1,minHeight:66,alignItems:'center',justifyContent:'center',gap:7,backgroundColor:colors.surface,borderWidth:1,borderColor:colors.border,borderRadius:13},
+  pickerBadge:{position:'absolute',top:-4,right:-4},choiceBadge:{position:'absolute',top:4,right:4},
 });
