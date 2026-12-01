@@ -24,7 +24,7 @@ export default function PillarDiscoverySummary({pillar}:{pillar:string}){
  if(!key||!inbox.ready||inbox.owner!==account)return null;
  const unread=inbox.items.filter(n=>!n.read&&belonging(n,key));
  if(!unread.length)return null;
- const groups=[...categories[key].map(category=>({...category,items:unread.filter(category.match)}))];
+ const groups: {label:string;route:string;icon:React.ComponentProps<typeof Ionicons>["name"];items:Notice[]}[] = [...categories[key].map(category=>({...category,items:unread.filter(category.match)}))];
  const assigned=new Set(groups.flatMap(g=>g.items.map(n=>n.id)));
  const rest=unread.filter(n=>!assigned.has(n.id));
  const byRoute=new Map<string,Notice[]>();

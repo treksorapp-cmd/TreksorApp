@@ -128,7 +128,7 @@ export default function MeditationDetailScreen() {
             <Text style={styles.eyebrow}>GUIDED MEDITATION · {meditation.id.toUpperCase()}</Text>
             <Text style={styles.playerTitle}>A moment to reconnect.</Text>
             <Text style={styles.caption}>Listen at your own pace.</Text>
-            <View style={styles.track}><View style={[styles.fill,{width: playback.duration ? String(Math.min(100,playback.position / playback.duration * 100)) + "%" : "0%"}]}/></View>
+            <View style={styles.track}><View style={[styles.fill,{width: playback.duration ? `${Math.min(100,playback.position / playback.duration * 100)}%` as `${number}%` : "0%"}]}/></View>
             <View style={styles.timeRow}><Text style={styles.caption}>{time(playback.position)}</Text><Text style={styles.caption}>{playback.duration ? time(playback.duration) : "—:——"}</Text></View>
             <Button onPress={() => void toggleAudio()} loading={busy} iconName={playing ? "pause-outline" : "play-outline"}>{playing ? "Pause meditation" : busy ? "Preparing audio…" : "Play meditation"}</Button>
             {error && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}

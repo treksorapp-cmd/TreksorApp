@@ -1,14 +1,19 @@
 'use strict';
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),cp=require('node:child_process');
-const fixedFrame=fs.readFileSync('components/AppFrame.tsx','utf8');
+const fixedFrame=fs.readFileSync('components/AppFrame.tsx','utf8').replace(/\r\n/g,'\n');
 const fixedHome=fs.readFileSync('app/(tabs)/home/index.tsx','utf8');
 const patch=path.resolve('patches/fix-home-header-and-pillar-menu-windows.cjs');
 assert(fixedHome.includes('edges={hasFixedHeader ? [] : ["top"]}'),'Home must avoid duplicate top inset');
 assert(fixedFrame.includes('style={[s.pickerOverlay,{top:headerHeight}]}'),'Picker must use header measured position');
 assert(fixedFrame.includes('chrome:{backgroundColor:colors.background,borderBottomWidth:1,borderBottomColor:colors.border,zIndex:40,elevation:40}'));
-const overlay=/      \{visible && picker && headerHeight > 0 && <View pointerEvents="box-none" style=\{\[s\.pickerOverlay,\{top:headerHeight\}\]\}>\n        <View style=\{s\.picker\}>([^\n]+)<\/View>\n      <\/View>\}/;
-const menu=fixedFrame.match(overlay);
+const overlayStart='      {visible && picker && headerHeight > 0 && <View pointerEvents="box-none" style={[s.pickerOverlay,{top:headerHeight}]}>';
+const pickerStart='        <View style={s.picker}>';
+const closing='</View>\n      </View>}';
+const overlayAt=fixedFrame.indexOf(overlayStart);
+const pickerAt=overlayAt<0?-1:fixedFrame.indexOf(pickerStart,overlayAt+overlayStart.length);
+const closingAt=pickerAt<0?-1:fixedFrame.indexOf(closing,pickerAt+pickerStart.length);
+const menu=overlayAt>=0&&pickerAt>=0&&closingAt>=0 ? [fixedFrame.slice(overlayAt,closingAt+closing.length),fixedFrame.slice(pickerAt+pickerStart.length,closingAt)] : null;
 assert(menu,'Picker markup missing or moved under chrome');
 assert(fixedFrame.indexOf('</SafeAreaView>}')<fixedFrame.indexOf('pointerEvents="box-none"'),'Menu must be a sibling after header');
 for(const variant of ['floating','row']){

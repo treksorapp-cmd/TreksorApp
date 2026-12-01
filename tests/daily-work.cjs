@@ -70,9 +70,9 @@ function load(file){
   progressScreen=fs.readFileSync('app/(tabs)/tracking/index.tsx','utf8'),
   dailyUI=fs.readFileSync('components/DailyWork.tsx','utf8');
  assert(todayScreen.includes('Redirect href="/(tabs)/tracking"'),'Legacy Today route must redirect to the unified Progress tab');
- assert(progressScreen.includes('<DailyWork embedded/>'),'Daily Work logger must be reachable inside Progress');
+ assert(progressScreen.includes('showRecorder&&<DailyWork embedded') && progressScreen.includes('onPress={()=>setShowRecorder(value=>!value)}'),'Daily Work logger must be reachable inside Progress');
  assert(progressScreen.includes('dailyActivities: dailyWork.entries'));
- assert(progressScreen.includes('data.dailyWorkCount'));
+ assert(progressScreen.includes('buildProgressSummary(data,health.rows,health.sourceId,dayCount,end)'),'Daily Work metrics must flow into Progress summary');
  assert(dailyUI.includes('saveWalk(owner,'),'Walk button reuses Body walks');
  assert(dailyUI.includes('saveDailyActivity(owner,'),'Other activities save in Daily Work');
  assert(dailyUI.includes('Add your own'));

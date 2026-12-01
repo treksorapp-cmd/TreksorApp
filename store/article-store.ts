@@ -89,11 +89,11 @@ export const useArticleStore = create<ArticleState>()(
           ]);
           const legacy:Article[] = [];
           for(const result of results.slice(0,sourceCategories.length)){
-            if(result.status==="fulfilled")legacy.push(...result.value);
+            if(result.status==="fulfilled" && Array.isArray(result.value))legacy.push(...result.value);
           }
           const editorialResult=results[sourceCategories.length];
-          const editorialPayload=editorialResult.status==="fulfilled"?editorialResult.value.data:null;
-          const editorial=Array.isArray(editorialPayload?.data)?editorialPayload.data:[];
+          const editorialPayload=editorialResult.status==="fulfilled" && !Array.isArray(editorialResult.value) ? editorialResult.value.data : null;
+          const editorial:Article[]=Array.isArray(editorialPayload?.data)?editorialPayload.data:[];
           if(results.every(result=>result.status==="rejected"))throw new Error("Unable to load articles");
           if(category==="all"&&results.slice(0,sourceCategories.length).some(result=>result.status==="rejected")){
             console.warn("Some article categories could not be loaded; showing available content");

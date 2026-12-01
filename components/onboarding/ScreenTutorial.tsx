@@ -61,7 +61,7 @@ export default function ScreenTutorial() {
   return <Modal visible={visible && readyPath === pathname} transparent animationType="fade" statusBarTranslucent onRequestClose={close}>
     <View style={s.backdrop}><View style={s.panel}>
       <View style={s.top}><Text style={s.eyebrow}>TREKSOR  /  DISCOVER</Text><TouchableOpacity accessibilityRole="button" accessibilityLabel="Close tutorial" onPress={close} style={s.close}><Icon name="close" color={colors.secondary} size={20}/></TouchableOpacity></View>
-      <View style={s.visual}><View style={s.visualRing}><Icon name={info.icon} color={colors.gold} size={44}/></View><View style={s.rule}/></View>
+      <View style={s.visual}><View style={s.visualRing}><Icon name={info.icon as React.ComponentProps<typeof Icon>["name"]} color={colors.gold} size={44}/></View><View style={s.rule}/></View>
       <Text style={s.title}>{info.title}</Text><Text style={s.description}>{info.description}</Text>
       <View style={s.tip}><Icon name="arrow-forward-circle-outline" color={colors.gold} size={20}/><Text style={s.tipText}>{info.action}</Text></View>
       <TouchableOpacity accessibilityRole="button" onPress={close} style={s.button}><Text style={s.buttonText}>Explore screen</Text><Icon name="arrow-forward" color={colors.background} size={18}/></TouchableOpacity>

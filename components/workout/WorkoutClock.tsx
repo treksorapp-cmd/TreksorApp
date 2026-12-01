@@ -43,7 +43,7 @@ const s=StyleSheet.create({
  restButton:{borderColor:"rgba(32,24,11,.28)"},
  lit:{},
  label:{color:colors.muted,fontSize:10,fontWeight:"800",letterSpacing:1.1},
- time:{color:colors.text,textAlign:"center",width:"100%",fontSize:24,lineHeight:28,fontWeight:"650",fontVariant:["tabular-nums"],marginTop:0,includeFontPadding:false},
+ time:{color:colors.text,textAlign:"center",width:"100%",fontSize:24,lineHeight:28,fontWeight:"600",fontVariant:["tabular-nums"],marginTop:0,includeFontPadding:false},
  restTime:{color:colors.gold},
  inactive:{color:"#74808D"},dark:{color:"#261C0F"},
  controls:{width:"100%",flexDirection:"row",alignItems:"center",gap:5,marginTop:3,minHeight:28},

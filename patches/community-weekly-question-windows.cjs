@@ -17,6 +17,9 @@ const original=fs.readFileSync(page),raw=original.toString('utf8'),eol=raw.inclu
 let next=raw.replace(/\r\n/g,'\n');
 if(!next.includes('setInterval(()=>setNow(Date.now()),60000)')||!next.includes('accessibilityLabel="City and country"'))
  abort('La pantalla Community es diferente.');
+// An already-installed weekly invitation is a valid no-op, even when the
+// current Community layout differs from the historical installer fixture.
+if(next.includes("communityQuestionForWeek")&&next.includes("THIS WEEK\x27S INVITATION")&&next.includes("onSubmitEditing={search}")){console.log("COMMUNITY SEMANAL YA APLICADA");process.exit(0);}
 const substitutions=[
   [
     "import {cleanPlace,localActivityUrl,upcomingEvents,communityRoute} from '@/lib/community-location';",
