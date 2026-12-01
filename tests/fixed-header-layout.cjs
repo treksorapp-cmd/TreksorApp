@@ -7,7 +7,7 @@ const patch=path.resolve('patches/fix-home-header-and-pillar-menu-windows.cjs');
 assert(fixedHome.includes('edges={hasFixedHeader ? [] : ["top"]}'),'Home must avoid duplicate top inset');
 assert(fixedFrame.includes('style={[s.pickerOverlay,{top:headerHeight}]}'),'Picker must use header measured position');
 assert(fixedFrame.includes('chrome:{backgroundColor:colors.background,borderBottomWidth:1,borderBottomColor:colors.border,zIndex:40,elevation:40}'));
-const overlay=/      \{visible && picker && headerHeight > 0 && <View pointerEvents="box-none" style=\{\[s\.pickerOverlay,\{top:headerHeight\}\]\}>\n        <View style=\{s\.picker\}>([^\n]+)<\/View>\n      <\/View>\}/;
+const overlay=/      \{visible && picker && headerHeight > 0 && <View pointerEvents="box-none" style=\{\[s\.pickerOverlay,\{top:headerHeight\}\]\}>\n        <View style=\{s\.picker\}>([^\n]+)<\/View>\n\s*<\/View>\}/;
 const menu=fixedFrame.match(overlay);
 assert(menu,'Picker markup missing or moved under chrome');
 assert(fixedFrame.indexOf('</SafeAreaView>}')<fixedFrame.indexOf('pointerEvents="box-none"'),'Menu must be a sibling after header');
