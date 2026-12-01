@@ -187,7 +187,7 @@ export default function HomeScreen() {
                 <View style={styles.slideTop}>
                   <Text style={styles.slideNumber}>{pillar.index} / 04</Text>
                   <View style={styles.pillarIcon}>{pillar.name==="Mind"?<Ionicons name="brain" color={colors.text} size={20}/>:<Ionicons name={pillar.icon as keyof typeof Ionicons.glyphMap} color={colors.text} size={20}/>}</View>
-                  {pillarCounts[pillar.name.toLowerCase()==="balance"?"balance":pillar.name.toLowerCase() as keyof typeof pillarCounts]>0&&<View style={styles.slideUnread}><UnreadBadge count={pillarCounts[pillar.name.toLowerCase() as keyof typeof pillarCounts]}/></View>}
+                  {pillarCounts[pillar.name.toLowerCase() as keyof typeof pillarCounts]>0&&<View style={styles.slideUnread}><UnreadBadge count={pillarCounts[pillar.name.toLowerCase() as keyof typeof pillarCounts]}/></View>}
                 </View>
                 <View style={styles.slideBottom}>
                   <Text style={styles.slideTitle}>{pillar.name}</Text>
