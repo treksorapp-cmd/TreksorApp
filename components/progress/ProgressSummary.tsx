@@ -75,7 +75,7 @@ export default function ProgressSummary({ children, unavailable=false, summary, 
     ? 'Record one action today.'
     : active === elapsedDays
       ? 'Protect your momentum with time to recover.'
-      : 'Try adding one more active day this ' + (period === 7 ? 'week.' : 'month.')';
+      : 'Try adding one more active day this ' + (period === 7 ? 'week.' : 'month.');
   const periodName = period === 7 ? 'LAST 7 DAYS' : 'THIS MONTH';
   const dataCaution = error || health.error || health.loading;
   const at = health.savedAt ? new Date(health.savedAt) : null;
