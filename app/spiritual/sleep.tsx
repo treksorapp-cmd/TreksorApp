@@ -37,19 +37,18 @@ export default function Sleep({embedded=false}:{embedded?:boolean}={}){
    <Text style={[type.page,{color:colors.gold}]}>{sleepDuration(overview.average)}</Text>
    <Text style={type.caption}>Average time asleep · {overview.nights} of 7 nights recorded</Text>
   </View>:<Text style={type.caption}>No recorded sleep for these seven nights.</Text>}
-  <View style={{flexDirection:"row",alignItems:"flex-end",gap:7,height:158,paddingTop:12}}>
+  <View style={{flexDirection:"row",alignItems:"flex-end",gap:10,height:230,paddingTop:14}}>
    {overview.days.map(d=>{
     const weekday=new Date(d.date+"T12:00:00").toLocaleDateString(undefined,{weekday:"short"});
     const h=d.minutes===null?0:Math.min(100,Math.max(3,d.minutes/600*100));
     return <View key={d.date} style={{flex:1,alignItems:"center",justifyContent:"flex-end",gap:8,height:"100%"}}>
-     <View style={{height:108,width:"100%",justifyContent:"flex-end",alignItems:"center",borderBottomWidth:1,borderBottomColor:colors.border}}>
-      {d.minutes===null?<View style={{width:"65%",height:3,borderRadius:3,backgroundColor:colors.border,marginBottom:2}}/>:<View accessibilityLabel={`${weekday}: ${sleepDuration(d.minutes)} asleep`} style={{width:"65%",height:`${h}%`,minHeight:4,borderTopLeftRadius:6,borderTopRightRadius:6,backgroundColor:colors.gold}}/>}
+     <View style={{height:174,width:"100%",justifyContent:"flex-end",alignItems:"center",borderBottomWidth:1,borderBottomColor:colors.border}}>
+      {d.minutes===null?<View style={{width:"78%",height:3,borderRadius:3,backgroundColor:colors.border,marginBottom:2}}/>:<View accessibilityLabel={`${weekday}: ${sleepDuration(d.minutes)} asleep`} style={{width:"78%",height:`${h}%`,minHeight:4,borderTopLeftRadius:6,borderTopRightRadius:6,backgroundColor:colors.gold}}/>}
      </View>
      <Text style={[type.caption,{fontSize:11}]}>{weekday}</Text>
     </View>
    })}
   </View>
-  <Text style={type.caption}>Gold = recorded sleep · Grey = no data. Bar height compares time asleep, up to 10 hours.</Text>
  </View>
  {own&&<TouchableOpacity accessibilityRole="button" disabled={busy} onPress={()=>{if(!owner)return;Alert.alert("Delete your sleep import?","Remove the saved sleep totals from Treksor and the website. Originals in Apple Health stay unchanged. Revoke future reading in iPhone Health settings separately.",[{text:"Cancel",style:"cancel"},{text:"Delete",style:"destructive",onPress:()=>void action(async()=>{await deleteSleepSnapshot(owner);if(useAuthStore.getState().user?.id===owner){setDraft(null);setSaved(null)}})}])}} style={{alignSelf:"center",padding:12}}><Text style={type.caption}>Delete saved sleep data</Text></TouchableOpacity>}
 
