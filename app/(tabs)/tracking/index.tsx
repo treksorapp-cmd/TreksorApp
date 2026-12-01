@@ -42,6 +42,7 @@ import { colors, layout, type } from "@/theme/architect";
 export default function TrackingScreen() {
   const insets = useSafeAreaInsets();
   const tabBarHeight = useBottomTabBarHeight();
+  const [viewportHeight, setViewportHeight] = useState(0);
   const health = useProgressHealth();
   const scroll = useRef<ScrollView>(null);
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
@@ -122,7 +123,7 @@ export default function TrackingScreen() {
   const openEvent=(event:typeof summary.recent[number])=>{
     if(event.route==="/progress/connections")openConnections();
     else if(event.trackerId)openLog(event.date,event.trackerId);
-    else if(event.route==="/(tabs)/today"){setShowRecorder(true);scroll.current?.scrollTo({y:0,animated:false})}
+    else if(event.route==="/(tabs)/today"){setShowRecorder(true);scroll.current?.scrollTo({y:0,animated:true})}
     else if(event.route==="/(tabs)/tracking")openDetails("wellbeing");
     else if(event.route)router.push(event.route as any);
   };
@@ -131,7 +132,7 @@ export default function TrackingScreen() {
     <ImageBackground source={{uri:"https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1200&q=80&fit=crop"}} style={StyleSheet.absoluteFill} contentFit="cover"/>
     <LinearGradient colors={["rgba(2,5,12,0.76)","rgba(2,5,12,0.92)",colors.background]} locations={[0,0.35,0.86]} style={StyleSheet.absoluteFill} pointerEvents="none"/>
     <StatusBar style="light"/>
-    <ScrollView ref={scroll} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" contentContainerStyle={[styles.content,{paddingBottom: Math.max(180,tabBarHeight + insets.bottom + 90)}]} showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={statsLoading} onRefresh={refresh} tintColor={colors.gold}/>}>
+    <ScrollView ref={scroll} onLayout={event=>setViewportHeight(event.nativeEvent.layout.height)} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" contentContainerStyle={[styles.content,{paddingBottom: Math.max(180,tabBarHeight + insets.bottom + 90,viewportHeight * 0.48)}]} showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={statsLoading} onRefresh={refresh} tintColor={colors.gold}/>}>
       <BodyPageHeading trail="YOUR JOURNEY" title="Progress" goldTitle style={styles.heading}/>
       {guide.firstWeek && !showAdvanced && <TouchableOpacity accessibilityRole="button" accessibilityLabel="Replay Progress guide" onPress={()=>guide.setOpen(true)} style={styles.guideShortcut}><Icon name="help-circle-outline" size={16} color={colors.gold}/><Text style={styles.guideText}>How it works</Text></TouchableOpacity>}
       {!showAdvanced ? <>
