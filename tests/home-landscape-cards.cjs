@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),cp=require('node:child_process');
 const file='app/(tabs)/home/index.tsx';
-const source=fs.readFileSync(file,'utf8');
+const source=fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n');
 const patch=path.resolve('patches/compact-home-pillar-cards-windows.cjs');
 // No portrait-size tiles remain. Preserve all text, overlays, routes and side-scroll.
 assert(source.includes('pillarCardHeight=Math.max(204,Math.round(pillarCardWidth*0.60))'));
