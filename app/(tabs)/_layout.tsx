@@ -6,15 +6,19 @@ import { useAuthStore } from "@/store/auth-store";
 import Ionicons, { GUIDE_ICON, HOME_ICON } from '@/components/ui/BrandIcon';
 import { Redirect, Tabs } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import React from "react";
 import {
   Platform,
   StyleSheet,
+  Text,
+  Pressable,
   View,
 } from "react-native";
 
 export default function TabLayout() {
   const { isAuthenticated, isVerified, user } = useAuthStore();
+  const insets = useSafeAreaInsets();
   const inbox = useNotificationStore();
   const unread = inbox.ready && inbox.owner === user?.id ? inbox.items.filter(i=>!i.read) : [];
   const contentCount = unread.filter(i=>i.kind === "thought" || i.kind === "article").length;
@@ -31,9 +35,33 @@ export default function TabLayout() {
 
       {/* tabs */}
       <Tabs
+        tabBar={({state,navigation}) => (
+          <View style={{backgroundColor:colors.background,borderTopWidth:1,borderTopColor:"rgba(215,184,119,0.14)",paddingBottom:insets.bottom}}>
+            <View style={{height:64,flexDirection:"row",alignItems:"center"}}>
+              {([
+                {name:"home",label:"Home",icon:HOME_ICON},
+                {name:"chat",label:"Guide",icon:GUIDE_ICON},
+                {name:"tracking",label:"Progress",icon:"analytics-outline"},
+                {name:"community",label:"Community",icon:"people-outline"},
+              ] as const).map(item=>{
+                const route=state.routes.find(entry=>entry.name===item.name);
+                if(!route)return null;
+                const selected=state.routes[state.index]?.key===route.key;
+                const tint=selected?colors.gold:"#BABABA";
+                return <Pressable key={item.name} accessibilityRole="tab" accessibilityState={{selected}} accessibilityLabel={item.label} onPress={()=>{
+                  const event=navigation.emit({type:"tabPress",target:route.key,canPreventDefault:true});
+                  if(!selected&&!event.defaultPrevented)navigation.navigate(route.name);
+                }} style={{flex:1,height:64,alignItems:"center",justifyContent:"center",gap:3}}>
+                  <Ionicons name={item.icon} size={23} color={tint}/>
+                  <Text style={{color:tint,fontSize:11,fontWeight:selected?"700":"600"}}>{item.label}</Text>
+                </Pressable>;
+              })}
+            </View>
+          </View>
+        )}
         initialRouteName="home"
         screenOptions={{
-          animation: "shift",
+          animation: "none",
           tabBarHideOnKeyboard: true,
           sceneStyle: {
             backgroundColor: colors.background,
