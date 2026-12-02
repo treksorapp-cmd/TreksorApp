@@ -28,7 +28,7 @@ export default function VerifyOtp() {
   const params = useLocalSearchParams()
   const { email, purpose = "registration" } = params
 
-  const codeLength = purpose === "reset-password" ? 8 : 6
+  const codeLength = 8
   const [otp, setOtp] = useState("")
   const [error, setError] = useState("")
   const [timeLeft, setTimeLeft] = useState(30)
