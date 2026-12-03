@@ -6,7 +6,7 @@ import { useAuthStore } from "@/store/auth-store";
 import Ionicons, { GUIDE_ICON, HOME_ICON } from '@/components/ui/BrandIcon';
 import { Redirect, Tabs } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import React from "react";
+import React, { useEffect } from "react";
 import {
   Platform,
   StyleSheet,
@@ -18,6 +18,21 @@ export default function TabLayout() {
   const inbox = useNotificationStore();
   const unread = inbox.ready && inbox.owner === user?.id ? inbox.items.filter(i=>!i.read) : [];
   const reminderCount = unread.filter(i=>i.kind === "reminder").length;
+  const crossroadsCount = unread.filter(i=>i.id.startsWith("crossroads:")).length;
+  useEffect(() => {
+    if (!user?.id || !inbox.ready || inbox.owner !== user.id) return;
+    let cancelled = false;
+    const refresh = async () => {
+      try {
+        const response = await fetch("https://niakfwerfqmrmhuypkpd.supabase.co/rest/v1/treksor_crossroads_questions?select=id,question,published_at&active=eq.true&order=published_at.desc&limit=1", {headers:{"apikey":"sb_publishable_WxFupUF8wM6SuEcTXYuqHw_dRoSpLs8"}});
+        if (!response.ok) return;
+        const rows = await response.json();
+        if (!cancelled && Array.isArray(rows) && rows[0]?.id && rows[0]?.question) inbox.receive([{id:"crossroads:"+rows[0].id,kind:"update",title:rows[0].question,route:"/community",date:rows[0].published_at || new Date().toISOString(),owner:user.id}]);
+      } catch { /* Keep the last known badge while offline. */ }
+    };
+    void refresh();
+    return () => {cancelled = true};
+  }, [user?.id, inbox.ready, inbox.owner]);
 
   if (!isAuthenticated || !isVerified) return <Redirect href="/(auth)" />;
 
@@ -94,7 +109,7 @@ export default function TabLayout() {
 
         <Tabs.Screen name="articles" options={{href:null}} />
 
-        <Tabs.Screen name="community" options={{title:"Community",tabBarIcon:({color})=><View style={styles.iconContainer}><Ionicons name="people-outline" size={23} color={color} /></View>}} />
+        <Tabs.Screen name="community" options={{title:"Community",tabBarBadge:crossroadsCount || undefined,tabBarBadgeStyle:{backgroundColor:"#D94444",color:"#FFFFFF"},tabBarIcon:({color})=><View style={styles.iconContainer}><Ionicons name="people-outline" size={23} color={color} /></View>}} />
         <Tabs.Screen name="index" options={{ href: null }} />
       </Tabs>
     </View>
