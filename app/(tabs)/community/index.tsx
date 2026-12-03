@@ -14,9 +14,14 @@ import {CommunityEvent,loadCommunityEvents} from '@/api/community';
 import {cleanPlace,localActivityUrl,upcomingEvents,communityRoute} from '@/lib/community-location';
 import {communityQuestionForWeek} from '@/lib/community-weekly-question';
 import {openTreksorWeb} from '@/lib/treksor-links';
+import {useNotificationStore} from '@/store/notification-store';
 async function within<T>(work:Promise<T>,ms:number):Promise<T>{let timer:ReturnType<typeof setTimeout>;try{return await Promise.race([work,new Promise<never>((_,reject)=>{timer=setTimeout(()=>reject(Error('Location took too long. Enter your city or try again.')),ms)})])}finally{clearTimeout(timer!)}}
 const activities=[{name:'Hiking & nature',icon:'trail-sign-outline',query:'hiking clubs'},{name:'Sport & movement',icon:'fitness-outline',query:'social sports clubs'},{name:'Coffee & conversation',icon:'cafe-outline',query:'community meetups'},{name:'Give something back',icon:'heart-outline',query:'volunteering opportunities'}] as const;
 export default function Community(){
+ const notices=useNotificationStore(v=>v.items);const markNoticeRead=useNotificationStore(v=>v.markRead);
+ const featuredCrossroads=notices.find(n=>n.id.startsWith('crossroads:'));
+ const crossroadsUnread=!!featuredCrossroads&&!featuredCrossroads.read;
+ const openCrossroads=async()=>{try{await Linking.openURL('https://treksor-community-web-production.up.railway.app/community/#crossroads');if(featuredCrossroads)markNoticeRead([featuredCrossroads.id])}catch{Alert.alert('Unable to open Treksor','Please try again when your browser is available.')}};
  const [city,setCity]=useState(''),[selected,setSelected]=useState(''),[events,setEvents]=useState<CommunityEvent[]>([]),[loading,setLoading]=useState(false),[error,setError]=useState(''),[locating,setLocating]=useState(false),[retry,setRetry]=useState(0),[now,setNow]=useState(Date.now());
  const request=useRef(0),mounted=useRef(true);
  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;++request.current}},[]);
@@ -29,10 +34,16 @@ export default function Community(){
  return <SafeAreaView edges={[]} style={s.screen}><ImageBackground source={require("@/assets/images/mental-home-bg.jpeg")} style={StyleSheet.absoluteFill} contentFit="cover"/><LinearGradient colors={["rgba(2,5,12,0.74)","rgba(2,5,12,0.92)",colors.background]} locations={[0,0.32,0.85]} style={StyleSheet.absoluteFill} pointerEvents="none"/><ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.content}>
  <BodyPageHeading trail="CONNECT & EXPLORE" title="Community" goldTitle style={{marginHorizontal:-20,marginTop:0,marginBottom:2}}/>
  <View style={{marginTop:0,marginBottom:12,gap:3}}><Text style={[type.body,{lineHeight:22,flexShrink:1}]}>Find activities, meet people and connect with mentors.</Text><Text style={[type.body,{lineHeight:22,flexShrink:1}]}>Start where you are, at your own pace.</Text></View>
+ {featuredCrossroads&&<TouchableOpacity accessibilityRole="button" accessibilityLabel="Open this week's Treksor Perspectives question on the website" onPress={()=>void openCrossroads()} activeOpacity={0.85} style={{backgroundColor:'#0B111A',borderColor:crossroadsUnread?'#D9BA7A':'#293544',borderWidth:1,borderRadius:17,padding:17,marginBottom:15,gap:9}}>
+ <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}><Text style={{color:colors.gold,fontSize:10,fontWeight:'800',letterSpacing:1.5}}>TREKSOR / PERSPECTIVES</Text>{crossroadsUnread&&<View style={{backgroundColor:'#D94444',minWidth:20,height:20,borderRadius:10,alignItems:'center',justifyContent:'center'}}><Text style={{color:'#FFFFFF',fontSize:11,fontWeight:'800'}}>1</Text></View>}</View>
+ <Text style={{color:colors.text,fontSize:20,lineHeight:27,fontWeight:'700'}}>{featuredCrossroads.title}</Text>
+ <Text style={{color:colors.muted,fontSize:13,lineHeight:19}}>One question. Two perspectives. See the other side and join the conversation.</Text>
+ <View style={{flexDirection:'row',alignItems:'center',gap:7,marginTop:3}}><Text style={{color:colors.gold,fontSize:12,fontWeight:'800',letterSpacing:0.5}}>EXPLORE ON TREKSOR WEB</Text><Ionicons name="arrow-forward-outline" size={16} color={colors.gold}/></View>
+ </TouchableOpacity>}
  <CommunityMentors/>
  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Explore Treksor events and registrations" onPress={()=>router.push("/community/events" as any)} style={{backgroundColor:colors.surface,borderColor:colors.border,borderWidth:1,borderRadius:16,padding:14,flexDirection:"row",alignItems:"center",gap:12,marginBottom:14}}><Ionicons name="calendar-outline" size={25} color={colors.gold}/><View style={{flex:1}}><Text style={{color:colors.text,fontSize:16,lineHeight:21,fontWeight:"600"}}>Treksor experiences</Text><Text style={{color:colors.muted,fontSize:14,lineHeight:18,marginTop:2}}>Events · registration · your feedback</Text></View><Ionicons name="chevron-forward" size={20} color={colors.gold}/></TouchableOpacity>
  <View style={s.searchCard}>
-  <Text style={type.eyebrow}>THIS WEEK'S INVITATION</Text>
+  <Text style={type.eyebrow}>YOUR LOCAL INVITATION</Text>
   <Text accessibilityRole="header" style={s.weeklyQuestion}>{communityQuestionForWeek(new Date(now))}</Text>
   <Text style={s.searchHint}>Choose your city or next destination to explore what is happening nearby.</Text>
  <View style={s.row}><TextInput accessibilityLabel="City and country" placeholder="City, country" placeholderTextColor={colors.muted} value={city} maxLength={100} onChangeText={value=>{++request.current;setLocating(false);setCity(value)}} onSubmitEditing={search} returnKeyType="search" style={s.input}/><TouchableOpacity accessibilityRole="button" accessibilityLabel="Search activities in this city" onPress={search} style={s.searchButton}><Ionicons name="search-outline" size={22} color={colors.background}/><Text style={s.buttonText}>Search</Text></TouchableOpacity></View>
