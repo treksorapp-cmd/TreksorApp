@@ -5,6 +5,7 @@ import { articleUnreadCounts, pillarUnreadCounts } from "@/lib/pillar-navigation
 import { ReactNode, useEffect, useMemo, useState } from 'react';
 import { PanResponder, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Image } from 'expo-image';
+import { FullWindowOverlay } from 'react-native-screens';
 import { SafeAreaView, SafeAreaInsetsContext, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router, useGlobalSearchParams, usePathname, useSegments, type Href } from 'expo-router';
 import BrandIcon, { GUIDE_ICON, HOME_ICON } from '@/components/ui/BrandIcon';
@@ -66,6 +67,18 @@ export default function AppFrame({children,enabled}:{children:ReactNode;enabled:
     onPanResponderRelease:(_,g)=>{if(g.dx>65&&g.dx>Math.abs(g.dy)*1.5&&router.canGoBack())router.back()},
     onPanResponderTerminationRequest:()=>true,
   }),[tabRoot,picker]);
+  // Native iOS navigation controllers can cover ordinary React siblings.
+  // Render the one shared bar directly in the window, above native stacks.
+  const bottomMenu=(<View accessibilityRole="tablist" style={[s.bottomBar,{height:bottomHeight}]}>
+        <View pointerEvents="none" style={s.bottomDivider}/>
+        {mainTabs.map(tab=>{
+          const active=selectedTab===tab.key,color=active?colors.gold:'#BABABA';
+          return <TouchableOpacity key={tab.key} accessibilityRole="tab" accessibilityLabel={tab.label} accessibilityState={{selected:active}} activeOpacity={0.8} onPress={()=>openTab(tab)} style={s.bottomItem}>
+            <View style={s.bottomIcon}><BrandIcon name={tab.icon} size={23} color={color}/>{tab.key==='tracking'&&reminderCount>0&&<View pointerEvents="none" style={s.bottomBadge}><UnreadBadge count={reminderCount}/></View>}</View>
+            <Text numberOfLines={1} style={[s.bottomLabel,{color}]}>{tab.label}</Text>
+          </TouchableOpacity>;
+        })}
+      </View>);
   return <FixedRouteContext.Provider value={visible}>
     <View style={s.root}>
       {visible&&<SafeAreaView edges={['top','left','right']} style={s.chrome} onLayout={event=>{
@@ -91,16 +104,7 @@ export default function AppFrame({children,enabled}:{children:ReactNode;enabled:
           <View style={s.navigatorViewport}>{children}</View>
         </SafeAreaInsetsContext.Provider>
       </View>
-      {showBottom&&<View accessibilityRole="tablist" style={[s.bottomBar,{height:bottomHeight}]}>
-        <View pointerEvents="none" style={s.bottomDivider}/>
-        {mainTabs.map(tab=>{
-          const active=selectedTab===tab.key,color=active?colors.gold:'#BABABA';
-          return <TouchableOpacity key={tab.key} accessibilityRole="tab" accessibilityLabel={tab.label} accessibilityState={{selected:active}} activeOpacity={0.8} onPress={()=>openTab(tab)} style={s.bottomItem}>
-            <View style={s.bottomIcon}><BrandIcon name={tab.icon} size={23} color={color}/>{tab.key==='tracking'&&reminderCount>0&&<View pointerEvents="none" style={s.bottomBadge}><UnreadBadge count={reminderCount}/></View>}</View>
-            <Text numberOfLines={1} style={[s.bottomLabel,{color}]}>{tab.label}</Text>
-          </TouchableOpacity>;
-        })}
-      </View>}
+      {showBottom&&(Platform.OS==='ios'?<FullWindowOverlay><View pointerEvents="box-none" style={StyleSheet.absoluteFill}>{bottomMenu}</View></FullWindowOverlay>:bottomMenu)}
     </View>
   </FixedRouteContext.Provider>;
 }
