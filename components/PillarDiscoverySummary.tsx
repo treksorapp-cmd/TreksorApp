@@ -54,17 +54,17 @@ const s=StyleSheet.create({
  accent:{height:2,backgroundColor:colors.gold,opacity:.75},
  header:{flexDirection:"row",alignItems:"center",gap:12,paddingHorizontal:17,paddingTop:17,paddingBottom:15},
  headerCopy:{flex:1,minWidth:0},
- eyebrow:{color:colors.gold,fontSize:10,fontWeight:"800",letterSpacing:1.7},
+ eyebrow:{color:colors.gold,fontSize:12,fontWeight:"800",letterSpacing:1.7},
  title:{color:colors.text,fontSize:19,fontWeight:"700",letterSpacing:-.35,marginTop:7},
- subtitle:{color:colors.secondary,fontSize:12,marginTop:5},
+ subtitle:{color:colors.secondary,fontSize:14,marginTop:5},
  total:{backgroundColor:"#FF3B30",borderRadius:15,minWidth:30,height:30,paddingHorizontal:7,alignItems:"center",justifyContent:"center"},
- totalText:{color:"#FFFFFF",fontWeight:"900",fontSize:12},
+ totalText:{color:"#FFFFFF",fontWeight:"900",fontSize:14},
  items:{marginHorizontal:11,marginBottom:11,borderRadius:13,overflow:"hidden",backgroundColor:colors.background},
  row:{flexDirection:"row",alignItems:"center",gap:11,minHeight:62,paddingHorizontal:12,paddingVertical:10,borderBottomWidth:1,borderBottomColor:colors.border},
  icon:{width:36,height:36,borderRadius:11,backgroundColor:colors.goldSoft,alignItems:"center",justifyContent:"center"},
  rowCopy:{flex:1,minWidth:0,gap:3},
  label:{color:colors.text,fontSize:14,fontWeight:"700"},
- rowHint:{color:colors.secondary,fontSize:11},
+ rowHint:{color:colors.secondary,fontSize:13},
  badge:{backgroundColor:"#FF3B30",borderRadius:11,minWidth:23,height:23,paddingHorizontal:6,alignItems:"center",justifyContent:"center"},
- badgeText:{color:"#FFFFFF",fontSize:11,fontWeight:"900"}
+ badgeText:{color:"#FFFFFF",fontSize:13,fontWeight:"900"}
 });

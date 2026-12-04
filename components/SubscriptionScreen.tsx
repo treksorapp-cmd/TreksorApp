@@ -528,7 +528,7 @@ const styles = StyleSheet.create({
       fontWeight: "600",
     },
     planSubheading: {
-      fontSize: 10,
+      fontSize: 12,
       color: "#edc473",
       marginBottom: 20,
       fontWeight: "600",
@@ -563,7 +563,7 @@ const styles = StyleSheet.create({
       textAlign: "center",
     },
     quoteText: {
-      fontSize: 13,
+      fontSize: 14,
       color: "rgba(255, 255, 255, 0.7)",
       textAlign: "center",
       fontStyle: "italic",
@@ -614,7 +614,7 @@ const styles = StyleSheet.create({
       alignItems: "flex-start",
     },
     switchWarningText: {
-      fontSize: 12,
+      fontSize: 14,
       color: "#D7B877",
       marginLeft: 8,
       flex: 1,
