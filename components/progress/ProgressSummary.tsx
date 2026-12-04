@@ -7,7 +7,7 @@ import { buildProgressSummary, type RecentProgress } from '@/lib/progress-summar
 import { colors, type } from '@/theme/architect';
 
 type Props = {
-  children?: React.ReactNode; unavailable?: boolean; awaitingRecords?: boolean;
+  children?: React.ReactNode; unavailable?: boolean; awaitingRecords?: boolean; weekDates?:string[]; today?:string;
   summary: ReturnType<typeof buildProgressSummary>; period: 7 | 30 | 180 | 365; periodOffset: number; onNavigate: (direction: number) => void;
   loading: boolean; error: boolean; onRetry: () => void;
   health: { loading: boolean; error: boolean; hasSnapshot: boolean; savedAt: string | null };
@@ -17,14 +17,14 @@ type Props = {
 
 // Each plotted point is the cumulative number of active calendar days in the selected window.
 // Flat segments mean no recorded activity; rises correspond exactly to highlighted calendar dates.
-function ActivityTrend({ days, period, awaitingRecords=false }: { days: { date: string; active: boolean }[]; period: 7 | 30 | 180 | 365; awaitingRecords?:boolean }) {
+function ActivityTrend({ days, period, awaitingRecords=false, weekDates }: { days: { date: string; active: boolean }[]; period: 7 | 30 | 180 | 365; awaitingRecords?:boolean; weekDates?:string[] }) {
   const left = 9, right = 311, top = 12, bottom = 99;
   const total = days.filter(day => day.active).length;
   let running = 0;
   const values = days.map(day => { if (day.active) running += 1; return running; });
   const max = Math.max(1, total);
   const points = [{ x: left, y: bottom }, ...values.map((value, i) => ({
-    x: left + (i + 1) * (right - left) / Math.max(1, days.length),
+    x: left + (i + 1) * (right - left) / Math.max(1, period===7?7:days.length),
     y: bottom - value / max * (bottom - top),
   }))];
   // Horizontal endpoint tangents preserve every recorded point and flat inactive days.
@@ -34,9 +34,9 @@ function ActivityTrend({ days, period, awaitingRecords=false }: { days: { date: 
     const prev=points[i-1],dx=(point.x-prev.x)*0.42;
     return d+` C ${(prev.x+dx).toFixed(3)} ${prev.y.toFixed(3)} ${(point.x-dx).toFixed(3)} ${point.y.toFixed(3)} ${point.x.toFixed(3)} ${point.y.toFixed(3)}`;
   },"");
-  const filled = path + ' L ' + right + ' ' + bottom + ' Z';
+  const filled = path + ' L ' + points[points.length-1].x + ' ' + bottom + ' Z';
   const first = days[0] ? dayDate(days[0].date) : null;
-  const last = days[days.length - 1] ? dayDate(days[days.length - 1].date) : null;
+  const last = period===7&&weekDates?.[6]?dayDate(weekDates[6]):days[days.length - 1] ? dayDate(days[days.length - 1].date) : null;
   const dateLabel = (date: Date | null) => date?.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) ?? '';
   return <View style={s.trend}>
     <View style={s.trendHeader}><Text style={s.trendTitle}>ACTIVE DAYS OVER TIME</Text><Text style={s.trendSubtitle}>{awaitingRecords?'—':total} total</Text></View>
@@ -54,19 +54,19 @@ function ActivityTrend({ days, period, awaitingRecords=false }: { days: { date: 
   </View>;
 }
 
-function CalendarDay({ day, period, isToday, onDay }: {
-  day: { date: string; active: boolean }; period: 7 | 30 | 180 | 365; isToday: boolean; onDay: (date: string) => void;
+function CalendarDay({ day, period, isToday, onDay, future=false }: {
+  future?:boolean; day: { date: string; active: boolean }; period: 7 | 30 | 180 | 365; isToday: boolean; onDay: (date: string) => void;
 }) {
   const date = dayDate(day.date);
-  return <TouchableOpacity onPress={() => onDay(day.date)} accessibilityRole="button" style={s.day}
-    accessibilityLabel={displayDay(day.date) + ': ' + (day.active ? 'activity recorded' : 'no record')}>
+  return <TouchableOpacity disabled={future} onPress={() => onDay(day.date)} accessibilityRole="button" style={[s.day,future&&{opacity:.35}]}
+    accessibilityLabel={displayDay(day.date) + ': ' + (future?'future date':day.active ? 'activity recorded' : 'no record')}>
     {period === 7 && <Text style={s.dayLabel}>{date?.toLocaleDateString(undefined, {weekday: 'short'})?.slice(0, 2)}</Text>}
     <View style={[s.dayCircle, day.active && s.dayActive, isToday && s.dayToday]}><Text style={[s.dayNumber, day.active && s.dayNumberActive]}>{date?.getDate()}</Text></View>
     {period === 7 && <View style={[s.dayMarker, day.active && s.dayMarkerActive]}/>}
   </TouchableOpacity>;
 }
 
-export default function ProgressSummary({ children, unavailable=false, awaitingRecords=false, summary, period, periodOffset, onNavigate, loading, error, onRetry, health, onConnections, onEvent, onDetails, onPeriod, onDay }: Props) {
+export default function ProgressSummary({ children, unavailable=false, awaitingRecords=false, weekDates, today, summary, period, periodOffset, onNavigate, loading, error, onRetry, health, onConnections, onEvent, onDetails, onPeriod, onDay }: Props) {
   const [insightsOpen, setInsightsOpen] = useState(false);
   const active = summary.activeDays;
   const recorded = summary.recent.length;
@@ -84,9 +84,10 @@ export default function ProgressSummary({ children, unavailable=false, awaitingR
     : active === elapsedDays
       ? 'Protect your momentum with time to recover.'
       : 'Try adding one more active day this ' + (period === 7 ? 'week.' : period === 30 ? 'month.' : 'period.');
-  const periodName = period === 7 ? 'LAST 7 DAYS' : period === 30 ? 'MONTH' : period === 180 ? 'SIX MONTHS' : 'YEAR';
+  const periodName = period === 7 ? 'WEEK' : period === 30 ? 'MONTH' : period === 180 ? 'SIX MONTHS' : 'YEAR';
   const firstDate = dayDate(summary.days[0]?.date ?? '') ?? new Date();
-  const lastDate = dayDate(summary.days[summary.days.length-1]?.date ?? '') ?? new Date();
+  const lastDate = dayDate((period===7?weekDates?.[6]:undefined)??summary.days[summary.days.length-1]?.date ?? '') ?? new Date();
+  const calendarDays=period===7&&weekDates?weekDates.map(date=>summary.days.find(day=>day.date===date)||{date,active:false,count:0}):summary.days;
   const monthBuckets = Array.from({length: period === 180 ? 6 : 12}, (_, i) => {
     const start = new Date(firstDate.getFullYear(), firstDate.getMonth() + i, 1, 12);
     const key = start.getFullYear() + '-' + String(start.getMonth()+1).padStart(2,'0');
@@ -100,10 +101,10 @@ export default function ProgressSummary({ children, unavailable=false, awaitingR
   return <>
     <View style={s.summary}>
       <View style={s.periodHeader}><Text style={s.eyebrow}>ACTIVITY</Text></View>
-      <View style={s.periodOptions}>{([7,30,180,365] as const).map(value => <TouchableOpacity key={value} accessibilityRole="button" accessibilityLabel={value===7?'Last seven days':value===30?'Calendar month':value===180?'Six months':'Year'} accessibilityState={{selected:period===value}} onPress={()=>onPeriod(value)} style={[s.periodOption,period===value&&s.periodSelected]}><Text style={[s.periodText,period===value&&s.periodTextSelected]}>{value===7?'7D':value===30?'MONTH':value===180?'6 MONTH':'YEAR'}</Text></TouchableOpacity>)}</View>
+      <View style={s.periodOptions}>{([7,30,180,365] as const).map(value => <TouchableOpacity key={value} accessibilityRole="button" accessibilityLabel={value===7?'Calendar week, Monday to Sunday':value===30?'Calendar month':value===180?'Six months':'Year'} accessibilityState={{selected:period===value}} onPress={()=>onPeriod(value)} style={[s.periodOption,period===value&&s.periodSelected]}><Text style={[s.periodText,period===value&&s.periodTextSelected]}>{value===7?'7D':value===30?'MONTH':value===180?'6 MONTH':'YEAR'}</Text></TouchableOpacity>)}</View>
       <View style={s.rangeNav}>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Previous period" onPress={()=>onNavigate(1)} style={s.navButton}><Icon name="chevron-back" size={19} color={colors.gold}/></TouchableOpacity>
-        <Text style={s.rangeText}>{period===30?firstDate.toLocaleDateString(undefined,{month:'long',year:'numeric'}):firstDate.toLocaleDateString(undefined,{month:'short',year:'numeric'})+' – '+lastDate.toLocaleDateString(undefined,{month:'short',year:'numeric'})}</Text>
+        <Text style={s.rangeText}>{period===7?firstDate.toLocaleDateString(undefined,{day:'numeric',month:'short'})+' – '+lastDate.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):period===30?firstDate.toLocaleDateString(undefined,{month:'long',year:'numeric'}):firstDate.toLocaleDateString(undefined,{month:'short',year:'numeric'})+' – '+lastDate.toLocaleDateString(undefined,{month:'short',year:'numeric'})}</Text>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Next period" disabled={periodOffset===0} onPress={()=>onNavigate(-1)} style={[s.navButton,periodOffset===0&&s.navDisabled]}><Icon name="chevron-forward" size={19} color={periodOffset===0?colors.muted:colors.gold}/></TouchableOpacity>
       </View>
       <View style={s.statusSlot}><Text numberOfLines={1} style={s.caption}>{unavailable?'Some records unavailable':awaitingRecords?'Checking saved records…':active===0?'No activity recorded yet':'Recorded activity'}</Text></View>
@@ -127,7 +128,7 @@ export default function ProgressSummary({ children, unavailable=false, awaitingR
         ) : (
           <View style={s.calendar}>
             <View style={s.calendarTop}>
-              <Text style={s.calendarTitle}>{period === 7 ? 'Last 7 days' : firstDate.toLocaleDateString(undefined,{month:'long',year:'numeric'})}</Text>
+              <Text style={s.calendarTitle}>{period === 7 ? 'Monday – Sunday' : firstDate.toLocaleDateString(undefined,{month:'long',year:'numeric'})}</Text>
               <View style={s.legendCompact}><View style={s.legendDot}/><Text style={s.legendText}>Recorded</Text></View>
             </View>
             {period === 30 ? (() => {
@@ -147,10 +148,10 @@ export default function ProgressSummary({ children, unavailable=false, awaitingR
                   })}
                 </View>
               </>;
-            })() : <View style={s.days}>{summary.days.map(day=><CalendarDay key={day.date} day={day} period={period} isToday={day.date===summary.days[summary.days.length-1]?.date && periodOffset===0} onDay={onDay}/>)}</View>}
+            })() : <View style={s.days}>{calendarDays.map(day=><CalendarDay key={day.date} day={day} period={period} future={!!today&&day.date>today} isToday={today?day.date===today:day.date===summary.days[summary.days.length-1]?.date && periodOffset===0} onDay={onDay}/>)}</View>}
           </View>
         )}
-        <ActivityTrend days={summary.days} period={period} awaitingRecords={awaitingRecords}/>
+        <ActivityTrend days={summary.days} period={period} awaitingRecords={awaitingRecords} weekDates={weekDates}/>
       </>
       {<TouchableOpacity accessibilityRole="button" accessibilityLabel="View progress insights" onPress={() => setInsightsOpen(true)} activeOpacity={0.84} style={s.insightCard}>
         <View style={s.flex}><Text style={s.insightWin} numberOfLines={2}>{wins}</Text><Text style={s.insightHint}>View insights</Text></View>
