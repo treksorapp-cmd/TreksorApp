@@ -1,5 +1,5 @@
 import React,{useCallback,useState} from "react";
-import {Alert,Linking,ScrollView,Text,TouchableOpacity,View} from "react-native";
+import {Alert,Linking,Platform,ScrollView,Text,TouchableOpacity,View} from "react-native";
 import {router,useFocusEffect} from "expo-router";
 import {useSafeAreaInsets} from "react-native-safe-area-context";
 import Ionicons from "@/components/ui/BrandIcon";
@@ -35,13 +35,14 @@ export default function ConnectedDevices(){
  return <ScrollView style={{flex:1,backgroundColor:colors.background}} contentContainerStyle={{paddingTop:insets.top+layout.pageTop,paddingHorizontal:22,paddingBottom:insets.bottom+24,gap:14}}>
   <Text style={type.page}>Connected devices</Text>
   <Text style={type.caption}>Import real activity and sleep records into your private Treksor account.</Text>
-  {card("Apple Watch & Health","Review and save workouts from Apple Health. Your saved activity appears in Progress.",current?.rows.length?current.rows.length+" saved workouts":health==="ready"?"Ready to review workouts":"Requires Health-enabled iPhone build","watch-outline","Manage & import workouts",goWorkouts)}
+  {Platform.OS==="android"&&card("Health Connect","Share steps, heart rate and active calories from compatible Android apps. Enable each metric in Connected devices.","Requires compatible Android health build","fitness-outline","Manage health metrics",goWorkouts)}
+  {Platform.OS!=="android"&&card("Apple Watch & Health","Review and save workouts from Apple Health. Your saved activity appears in Progress.",current?.rows.length?current.rows.length+" saved workouts":health==="ready"?"Ready to review workouts":"Requires Health-enabled iPhone build","watch-outline","Manage & import workouts",goWorkouts)}
   {card("Garmin Connect","Share compatible Garmin workouts with Apple Health, then review and save them in Treksor.",garmin?garmin+" saved Garmin workouts":"Via Apple Health","fitness-outline","Set up Garmin",setupGarmin)}
   {card("Oura Ring","In Oura, enable Apple Health sharing, then sync your ring and review workouts or sleep in Treksor.",count("com.ouraring.")?count("com.ouraring.")+" saved workouts":expanded?"Via Apple Health":"Updated iPhone build required","fitness-outline","Setup guide",()=>void Linking.openURL("https://support.ouraring.com/hc/en-us/articles/360025438734-Apple-Health-Integration"))}
   {card("WHOOP","Enable Apple Health sharing in WHOOP. Review the available workouts and sleep records in Treksor.",count("com.whoop.")?count("com.whoop.")+" saved workouts":expanded?"Via Apple Health":"Updated iPhone build required","fitness-outline","Setup guide",()=>void Linking.openURL("https://support.whoop.com/s/article/Apple-Health-Integration?language=en_US"))}
   {detected.length>0&&<View style={{...surface.card,gap:10}}><Text style={type.eyebrow}>DETECTED WORKOUT SOURCES</Text>{detected.map(row=><TouchableOpacity key={row.sourceId} accessibilityRole="button" onPress={()=>router.push({pathname:"/progress/connections",params:{source:row.sourceId}})} style={{flexDirection:"row",alignItems:"center",gap:12,paddingVertical:8}}><Ionicons name="checkmark-circle-outline" size={22} color={colors.success}/><View style={{flex:1}}><Text style={type.card}>{row.sourceName}</Text><Text style={type.caption}>{current?.rows.filter(r=>r.sourceId===row.sourceId).length} saved workouts{row.device?" · "+row.device:""}</Text></View><Ionicons name="chevron-forward" size={18} color={colors.gold}/></TouchableOpacity>)}</View>}
   {card("Sleep","Review and save supported sleep records to your Sleep Journal in Balance.",health==="ready"?"Via Apple Health":"Requires compatible iPhone","moon-outline","Manage sleep data",goSleep)}
   <View style={{...surface.card,gap:8}}><Text style={type.eyebrow}>SAVED ACTIVITY</Text><Text style={type.caption}>{current?"Last saved "+new Date(current.at).toLocaleString():status.owner!==owner||status.loading?"Checking saved workouts…":status.error?"Could not refresh saved records.":"No saved import yet."}</Text><TouchableOpacity accessibilityRole="button" onPress={()=>void load()}><Text style={{color:colors.gold,fontSize:14,fontWeight:"700"}}>Refresh saved status</Text></TouchableOpacity></View>
-  <Text style={type.caption}>No separate provider account is linked. Strava, Fitbit and Android Health Connect are not supported yet. Health access and private imports require your permission.</Text>
+  <Text style={type.caption}>No separate provider account is linked. Direct provider logins are not supported. Android metrics require Health Connect and a compatible build. Health access and private imports require your permission.</Text>
  </ScrollView>;
 }

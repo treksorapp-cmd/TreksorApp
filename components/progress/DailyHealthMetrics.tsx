@@ -34,7 +34,7 @@ export default function DailyHealthMetrics({owner,settings=false,reload=0}:{owne
   setBusy(true);setStatus("");
   try{
    const next=enabled.includes(m)?enabled.filter(x=>x!==m):[...enabled,m];
-   if(!enabled.includes(m)&&!await authorizeMetric(m)){if(current())setStatus("Permission was not granted.");return;}
+   if(!enabled.includes(m)&&!await authorizeMetric(m)){if(current())setStatus("Access not granted yet. On Android, allow this metric in Health Connect settings, return and tap Enable again.");return;}
    if(!current())return;
    await AsyncStorage.setItem(prefix+owner,JSON.stringify(next));
    await refresh();
