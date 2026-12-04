@@ -1,3 +1,4 @@
+import { useScrollToTop } from "@react-navigation/native";
 import {readBalance,practiceStats} from "@/lib/balance/practice";
 import ProgressGuide, { useProgressGuide } from "@/components/progress/ProgressGuide";
 import ProgressSummary from "@/components/progress/ProgressSummary";
@@ -45,6 +46,7 @@ export default function TrackingScreen() {
   const tabBarHeight = useBottomTabBarHeight();
   const health = useProgressHealth();
   const scroll = useRef<ScrollView>(null);
+  useScrollToTop(scroll);
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
   const [detailTab, setDetailTab] = useState<"activity" | "wellbeing" | "plan">("activity");
   const walks = useWalks();
