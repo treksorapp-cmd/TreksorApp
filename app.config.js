@@ -3,9 +3,9 @@ const isIphoneDev = process.env.EAS_BUILD_PROFILE ? ["iphone-dev", "iphone-previ
 export default {
   expo: {
     name: isIphoneDev ? "Treksor Dev" : "Treksor",
-    slug: isIphoneDev ? "treksorapp" : "Treksor",
+    slug: isIphoneDev ? "treksorapp" : "treksor-production",
     owner: "treksorapps-team",
-    version: "1.1.0",
+    version: "1.2.0",
     orientation: "portrait",
     icon: "./assets/images/appicon-treksor.png",
     scheme: isIphoneDev ? "treksor-dev" : "treksorapp",
@@ -21,10 +21,11 @@ export default {
       entitlements: { "com.apple.developer.healthkit": true },
       bundleIdentifier: isIphoneDev ? "com.treksor.dev" : "com.treksor.prod",
       googleServicesFile: process.env.GOOGLE_SERVICES_INFOPLIST,
-      buildNumber: "5",
+      buildNumber: "15",
       infoPlist: {
         ITSAppUsesNonExemptEncryption: false,
         NSAlarmKitUsageDescription: "Schedule the wake-up time and sound you choose, including system alerts on a paired Apple Watch.",
+        NSHealthUpdateUsageDescription: "Treksor requests permission to save workouts you choose to record to Apple Health. Your health data is only updated with your permission.",
         NSHealthShareUsageDescription: "Read workouts and optional sleep records from Apple Health so you can review your movement and rest. Each import is uploaded to your private Treksor account only after you review and choose to save it.",
         NSPhotoLibraryUsageDescription:
           "This app needs access to your photo library to let you pick and upload images.",

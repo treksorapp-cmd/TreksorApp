@@ -1,3 +1,4 @@
+import AVFoundation
 import SwiftUI
 import AVKit
 
@@ -179,7 +180,7 @@ struct WatchWorkoutView: View {
                 }
             } label: {
                 VStack(spacing:5) {
-                    if videoLoading {ProgressView().tint(TreksorBrand.gold)}
+                    if videoLoading {SwiftUI.ProgressView().tint(TreksorBrand.gold)}
                     else {Image(systemName:"play.circle.fill").font(.system(size:34)).foregroundStyle(TreksorBrand.gold)}
                     Text(videoLoading ? "LOADING VIDEO" : "WATCH TECHNIQUE")
                         .font(.system(size:10,weight:.semibold)).tracking(0.7)
