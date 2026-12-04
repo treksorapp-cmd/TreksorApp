@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ActivityIndicator, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icon from '@/components/ui/BrandIcon';
-import Svg, { Circle, Line, Path } from 'react-native-svg';
+import Svg, { Circle, Line, Path, Defs, LinearGradient, Stop } from 'react-native-svg';
 import { dayDate, displayDay } from '@/lib/progress-metrics';
 import { buildProgressSummary, type RecentProgress } from '@/lib/progress-summary';
 import { colors, type } from '@/theme/architect';
@@ -18,7 +18,7 @@ type Props = {
 // Each plotted point is the cumulative number of active calendar days in the selected window.
 // Flat segments mean no recorded activity; rises correspond exactly to highlighted calendar dates.
 function ActivityTrend({ days, period, awaitingRecords=false }: { days: { date: string; active: boolean }[]; period: 7 | 30 | 180 | 365; awaitingRecords?:boolean }) {
-  const left = 9, right = 311, top = 11, bottom = 65;
+  const left = 9, right = 311, top = 12, bottom = 99;
   const total = days.filter(day => day.active).length;
   let running = 0;
   const values = days.map(day => { if (day.active) running += 1; return running; });
@@ -27,19 +27,27 @@ function ActivityTrend({ days, period, awaitingRecords=false }: { days: { date: 
     x: left + (i + 1) * (right - left) / Math.max(1, days.length),
     y: bottom - value / max * (bottom - top),
   }))];
-  const path = points.map((point, i) => (i ? 'L' : 'M') + ' ' + point.x.toFixed(2) + ' ' + point.y.toFixed(2)).join(' ');
+  // Horizontal endpoint tangents preserve every recorded point and flat inactive days.
+  // Cubic segments stay within their endpoint values (no invented peaks or dips).
+  const path = points.reduce((d,point,i)=>{
+    if(i===0)return `M ${point.x} ${point.y}`;
+    const prev=points[i-1],dx=(point.x-prev.x)*0.42;
+    return d+` C ${(prev.x+dx).toFixed(3)} ${prev.y.toFixed(3)} ${(point.x-dx).toFixed(3)} ${point.y.toFixed(3)} ${point.x.toFixed(3)} ${point.y.toFixed(3)}`;
+  },"");
   const filled = path + ' L ' + right + ' ' + bottom + ' Z';
   const first = days[0] ? dayDate(days[0].date) : null;
   const last = days[days.length - 1] ? dayDate(days[days.length - 1].date) : null;
   const dateLabel = (date: Date | null) => date?.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) ?? '';
   return <View style={s.trend}>
     <View style={s.trendHeader}><Text style={s.trendTitle}>ACTIVE DAYS OVER TIME</Text><Text style={s.trendSubtitle}>{awaitingRecords?'—':total} total</Text></View>
-    <Svg width="100%" height={74} viewBox="0 0 320 74" accessibilityLabel={awaitingRecords?'Activity records not yet loaded':total + ' cumulative active days from ' + dateLabel(first) + ' to ' + dateLabel(last)}>
+    <Svg width="100%" height={110} viewBox="0 0 320 110" accessibilityLabel={awaitingRecords?'Activity records not yet loaded':total + ' cumulative active days from ' + dateLabel(first) + ' to ' + dateLabel(last)}>
+      <Defs><LinearGradient id="activityArea" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor={colors.gold} stopOpacity={0.24}/><Stop offset="1" stopColor={colors.gold} stopOpacity={0.02}/></LinearGradient></Defs>
+      <Line x1={left} y1={(top+bottom)/2} x2={right} y2={(top+bottom)/2} stroke={colors.border} strokeWidth={0.6} strokeDasharray="3 5"/>
       <Line x1={left} y1={bottom} x2={right} y2={bottom} stroke={colors.border} strokeWidth={1}/>
       <Line x1={left} y1={top} x2={right} y2={top} stroke={colors.border} strokeWidth={0.6} strokeDasharray="3 5"/>
-      {!awaitingRecords&&<><Path d={filled} fill="rgba(215,184,119,0.10)"/>
+      {!awaitingRecords&&<><Path d={filled} fill="url(#activityArea)"/>
       <Path d={path} fill="none" stroke={colors.gold} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round"/></>}
-      {points.slice(1).map((point, index) => days[index]?.active ? <Circle key={days[index].date} cx={point.x} cy={point.y} r={period === 7 ? 3.3 : 2.5} fill={colors.gold} stroke={colors.surfaceRaised} strokeWidth={1}/> : null)}
+      {points.slice(1).map((point, index) => days[index]?.active && (period===7 || (period===30 && (index===days.length-1 || !days[index+1]?.active))) ? <Circle key={days[index].date} cx={point.x} cy={point.y} r={period === 7 ? 3.3 : 2.5} fill={colors.gold} stroke={colors.surfaceRaised} strokeWidth={1}/> : null)}
     </Svg>
     <View style={s.trendAxis}><Text style={s.trendAxisText}>{dateLabel(first)}</Text><Text style={s.trendAxisText}>{dateLabel(last)}</Text></View>
     <Text style={s.trendFootnote}>Each rise = one recorded active day</Text>
@@ -83,7 +91,7 @@ export default function ProgressSummary({ children, unavailable=false, awaitingR
     const start = new Date(firstDate.getFullYear(), firstDate.getMonth() + i, 1, 12);
     const key = start.getFullYear() + '-' + String(start.getMonth()+1).padStart(2,'0');
     const days = summary.days.filter(day => day.date.startsWith(key));
-    return { key, label: start.toLocaleDateString(undefined,{month:'short'}), active: days.filter(day=>day.active).length, total: days.length };
+    return { key, label: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][start.getMonth()], active: days.filter(day=>day.active).length, total: days.length };
   });
   const dataCaution = loading || unavailable || error || health.error || health.loading;
   const at = health.savedAt ? new Date(health.savedAt) : null;
@@ -104,17 +112,17 @@ export default function ProgressSummary({ children, unavailable=false, awaitingR
         {period >= 180 ? (
           <View style={s.monthlyPanel}>
             <Text style={s.trendTitle}>ACTIVE DAYS BY MONTH</Text>
-            <View style={s.monthlyGrid}>
-              {monthBuckets.map(month => (
+            {Array.from({length:Math.ceil(monthBuckets.length/6)},(_,row)=><View key={row} style={s.monthlyGrid}>
+              {monthBuckets.slice(row*6,row*6+6).map(month => (
                 <View key={month.key} style={s.monthBucket}>
                   <Text style={s.monthCount}>{awaitingRecords?'—':month.active}</Text>
                   <View style={s.monthTrack}>
                     <View style={[s.monthFill,{height: `${(month.total ? month.active / month.total : 0) * 100}%` as `${number}%`}]}/>
                   </View>
-                  <Text style={s.monthLabel}>{month.label}</Text>
+                  <Text numberOfLines={1} style={s.monthLabel}>{month.label}</Text>
                 </View>
               ))}
-            </View>
+            </View>)}
           </View>
         ) : (
           <View style={s.calendar}>
@@ -180,11 +188,11 @@ export default function ProgressSummary({ children, unavailable=false, awaitingR
 const s = StyleSheet.create({
   trend: { borderRadius: 14, backgroundColor: colors.surfaceRaised, paddingHorizontal: 12, paddingTop: 11, paddingBottom: 8, gap: 2 },
   trendHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  trendTitle: { color: colors.gold, fontSize: 13, lineHeight: 17, fontWeight: '700', letterSpacing: 0.8 },
+  trendTitle: { flexShrink:1, color: colors.gold, fontSize: 14, lineHeight: 18, fontWeight: '700', letterSpacing: 0.8 },
   trendSubtitle: { color: colors.muted, fontSize: 13, lineHeight: 17 },
   trendAxis: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 1 },
   trendAxisText: { color: colors.muted, fontSize: 13, lineHeight: 17 },
-  trendFootnote: { color: colors.muted, fontSize: 12, lineHeight: 16, marginTop: 2 },
+  trendFootnote: { color: colors.muted, fontSize: 13, lineHeight: 18, marginTop: 2 },
   monthSection: { gap: 7 },
   monthTitle: { color: colors.text, fontSize: 14, lineHeight: 18, fontWeight: '600', marginTop: 3 },
 
@@ -228,12 +236,12 @@ const s = StyleSheet.create({
   navButton: { width: 40, height: 36, borderRadius: 10, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
   navDisabled: { opacity: 0.35 },
   monthlyPanel: { backgroundColor: colors.surfaceRaised, borderRadius: 15, padding: 12, gap: 12 },
-  monthlyGrid: { flexDirection: 'row', alignItems: 'flex-end', gap: 5, minHeight: 112 },
+  monthlyGrid: { flexDirection: 'row', alignItems: 'flex-end', gap: 6, minHeight: 112 },
   monthBucket: { flex: 1, minWidth: 0, alignItems: 'center', gap: 5 },
-  monthCount: { color: colors.gold, fontSize: 12, fontWeight: '600' },
-  monthTrack: { height: 72, width: '75%', maxWidth: 24, backgroundColor: colors.border, borderRadius: 5, overflow: 'hidden', justifyContent: 'flex-end' },
+  monthCount: { color: colors.gold, fontSize: 14, lineHeight:18, fontWeight: '600', fontVariant:['tabular-nums'] },
+  monthTrack: { height: 64, width: '75%', maxWidth: 24, backgroundColor: colors.border, borderRadius: 5, overflow: 'hidden', justifyContent: 'flex-end' },
   monthFill: { backgroundColor: colors.gold, width: '100%', borderRadius: 5 },
-  monthLabel: { color: colors.muted, fontSize: 11, fontWeight: '600' },
+  monthLabel: { color: colors.muted, fontSize: 13, lineHeight: 18, fontWeight: '600', textAlign:'center', width:'100%' },
   scoreRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', gap: 7, marginTop: -4, marginBottom: -3 },
   score: { color: colors.gold, fontSize: 34, lineHeight: 38, fontWeight: '600', fontVariant: ['tabular-nums'] },
   denominator: { fontSize: 18, color: colors.muted, fontWeight: '400' }, scoreLabel: { color: colors.secondary, fontSize: 14, lineHeight: 18 },
