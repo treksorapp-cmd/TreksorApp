@@ -15,26 +15,41 @@ type Props = {
   onPeriod: (period: 7 | 30 | 180 | 365) => void; onDay: (date: string) => void;
 };
 
-// Each plotted point is the cumulative number of active calendar days in the selected window.
-// Flat segments mean no recorded activity; rises correspond exactly to highlighted calendar dates.
+type PlotPoint = { x:number; y:number };
+type MonthBucket = { key:string; label:string; active:number; total:number };
+const plotNumber=(value:number)=>Number(value.toFixed(3));
+const plotPoint=(x:number,y:number):PlotPoint=>({x:plotNumber(x),y:plotNumber(y)});
+
+// Both paths and markers consume the very same rounded coordinates.
+// Horizontal endpoint tangents keep every turning point centered on its marker,
+// and prevent overshooting the recorded values.
+function smoothPlot(points:PlotPoint[]) {
+  return points.reduce((d,point,i)=>{
+    if(i===0)return `M ${point.x} ${point.y}`;
+    const prev=points[i-1],dx=(point.x-prev.x)*0.42;
+    return d+` C ${plotNumber(prev.x+dx)} ${prev.y} ${plotNumber(point.x-dx)} ${point.y} ${point.x} ${point.y}`;
+  },"");
+}
+function areaPlot(points:PlotPoint[],bottom:number) {
+  if(points.length<2)return "";
+  return smoothPlot(points)+` L ${points[points.length-1].x} ${bottom} L ${points[0].x} ${bottom} Z`;
+}
+
+// Cumulative active days. Each day's point is centered in its own date slot;
+// the curve stops at the last elapsed date, not a future day.
 function ActivityTrend({ days, period, awaitingRecords=false, weekDates }: { days: { date: string; active: boolean }[]; period: 7 | 30 | 180 | 365; awaitingRecords?:boolean; weekDates?:string[] }) {
-  const left = 9, right = 311, top = 12, bottom = 99;
+  const left = 12, right = 308, top = 14, bottom = 99;
   const total = days.filter(day => day.active).length;
   let running = 0;
   const values = days.map(day => { if (day.active) running += 1; return running; });
   const max = Math.max(1, total);
-  const points = [{ x: left, y: bottom }, ...values.map((value, i) => ({
-    x: left + (i + 1) * (right - left) / Math.max(1, period===7?7:days.length),
-    y: bottom - value / max * (bottom - top),
-  }))];
-  // Horizontal endpoint tangents preserve every recorded point and flat inactive days.
-  // Cubic segments stay within their endpoint values (no invented peaks or dips).
-  const path = points.reduce((d,point,i)=>{
-    if(i===0)return `M ${point.x} ${point.y}`;
-    const prev=points[i-1],dx=(point.x-prev.x)*0.42;
-    return d+` C ${(prev.x+dx).toFixed(3)} ${prev.y.toFixed(3)} ${(point.x-dx).toFixed(3)} ${point.y.toFixed(3)} ${point.x.toFixed(3)} ${point.y.toFixed(3)}`;
-  },"");
-  const filled = path + ' L ' + points[points.length-1].x + ' ' + bottom + ' Z';
+  const slots=Math.max(1,period===7?7:days.length);
+  const points = [plotPoint(left,bottom), ...values.map((value, i) => plotPoint(
+    left + (i + 0.5) * (right - left) / slots,
+    bottom - value / max * (bottom - top),
+  ))];
+  const path = smoothPlot(points);
+  const filled = areaPlot(points,bottom);
   const first = days[0] ? dayDate(days[0].date) : null;
   const last = period===7&&weekDates?.[6]?dayDate(weekDates[6]):days[days.length - 1] ? dayDate(days[days.length - 1].date) : null;
   const dateLabel = (date: Date | null) => date?.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) ?? '';
@@ -46,11 +61,30 @@ function ActivityTrend({ days, period, awaitingRecords=false, weekDates }: { day
       <Line x1={left} y1={bottom} x2={right} y2={bottom} stroke={colors.border} strokeWidth={1}/>
       <Line x1={left} y1={top} x2={right} y2={top} stroke={colors.border} strokeWidth={0.6} strokeDasharray="3 5"/>
       {!awaitingRecords&&<><Path d={filled} fill="url(#activityArea)"/>
-      <Path d={path} fill="none" stroke={colors.gold} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round"/></>}
-      {points.slice(1).map((point, index) => days[index]?.active && (period===7 || (period===30 && (index===days.length-1 || !days[index+1]?.active))) ? <Circle key={days[index].date} cx={point.x} cy={point.y} r={period === 7 ? 3.3 : 2.5} fill={colors.gold} stroke={colors.surfaceRaised} strokeWidth={1}/> : null)}
+      <Path d={path} fill="none" stroke={colors.gold} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round"/>
+      {points.slice(1).map((point, index) => days[index]?.active && (period===7 || (period===30 && (index===days.length-1 || !days[index+1]?.active))) ? <Circle key={days[index].date} cx={point.x} cy={point.y} r={period === 7 ? 3.3 : 2.5} fill={colors.gold} stroke={colors.surfaceRaised} strokeWidth={1}/> : null)}</>}
     </Svg>
     <View style={s.trendAxis}><Text style={s.trendAxisText}>{dateLabel(first)}</Text><Text style={s.trendAxisText}>{dateLabel(last)}</Text></View>
     <Text style={s.trendFootnote}>Each rise = one recorded active day</Text>
+  </View>;
+}
+
+// Monthly totals, not cumulative totals. Keep a common 0–31 scale across
+// both halves of a year, and preserve six readable labels per row.
+function MonthlyTrend({months,awaitingRecords=false}:{months:MonthBucket[];awaitingRecords?:boolean}){
+  const left=0,right=320,top=13,bottom=92;
+  const points=months.map((month,i)=>plotPoint(left+(i+0.5)*(right-left)/months.length,bottom-month.active/31*(bottom-top)));
+  const visiblePoints=points.filter((_,i)=>months[i].total>0);
+  return <View style={s.monthChart}>
+    <Svg width="100%" height={105} viewBox="0 0 320 105" preserveAspectRatio="none" accessibilityLabel={awaitingRecords?'Monthly records not yet loaded':months.map(m=>m.label+': '+(m.total?m.active+' active days':'no elapsed days')).join(', ')}>
+      <Defs><LinearGradient id="monthlyArea" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor={colors.gold} stopOpacity={0.24}/><Stop offset="1" stopColor={colors.gold} stopOpacity={0.02}/></LinearGradient></Defs>
+      {[top,(top+bottom)/2,bottom].map(y=><Line key={y} x1={left} x2={right} y1={y} y2={y} stroke={colors.border} strokeWidth={0.7} strokeDasharray={y===bottom?undefined:"3 5"}/>)}
+      {!awaitingRecords&&visiblePoints.length>0&&<>
+        {visiblePoints.length>1&&<><Path d={areaPlot(visiblePoints,bottom)} fill="url(#monthlyArea)"/><Path d={smoothPlot(visiblePoints)} fill="none" stroke={colors.gold} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round"/></>}
+        {points.map((point,i)=>months[i].total>0?<Circle key={months[i].key} cx={point.x} cy={point.y} r={3.3} fill={colors.gold} stroke={colors.surfaceRaised} strokeWidth={1}/>:null)}
+      </>}
+    </Svg>
+    <View style={s.monthlyGrid}>{months.map(month=><View key={month.key} style={s.monthBucket}><Text numberOfLines={1} style={s.monthCount}>{awaitingRecords||!month.total?'—':month.active}</Text><Text numberOfLines={1} style={s.monthLabel}>{month.label}</Text></View>)}</View>
   </View>;
 }
 
@@ -113,17 +147,8 @@ export default function ProgressSummary({ children, unavailable=false, awaitingR
         {period >= 180 ? (
           <View style={s.monthlyPanel}>
             <Text style={s.trendTitle}>ACTIVE DAYS BY MONTH</Text>
-            {Array.from({length:Math.ceil(monthBuckets.length/6)},(_,row)=><View key={row} style={s.monthlyGrid}>
-              {monthBuckets.slice(row*6,row*6+6).map(month => (
-                <View key={month.key} style={s.monthBucket}>
-                  <Text style={s.monthCount}>{awaitingRecords?'—':month.active}</Text>
-                  <View style={s.monthTrack}>
-                    <View style={[s.monthFill,{height: `${(month.total ? month.active / month.total : 0) * 100}%` as `${number}%`}]}/>
-                  </View>
-                  <Text numberOfLines={1} style={s.monthLabel}>{month.label}</Text>
-                </View>
-              ))}
-            </View>)}
+            {Array.from({length:Math.ceil(monthBuckets.length/6)},(_,row)=><MonthlyTrend key={row} months={monthBuckets.slice(row*6,row*6+6)} awaitingRecords={awaitingRecords}/>)}
+            <Text style={s.trendFootnote}>Recorded active days per month · same scale</Text>
           </View>
         ) : (
           <View style={s.calendar}>
@@ -237,11 +262,10 @@ const s = StyleSheet.create({
   navButton: { width: 40, height: 36, borderRadius: 10, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
   navDisabled: { opacity: 0.35 },
   monthlyPanel: { backgroundColor: colors.surfaceRaised, borderRadius: 15, padding: 12, gap: 12 },
-  monthlyGrid: { flexDirection: 'row', alignItems: 'flex-end', gap: 6, minHeight: 112 },
-  monthBucket: { flex: 1, minWidth: 0, alignItems: 'center', gap: 5 },
+  monthChart: { gap: 0 },
+  monthlyGrid: { flexDirection: 'row', alignItems: 'center', gap: 0 },
+  monthBucket: { flex: 1, minWidth: 0, alignItems: 'center', gap: 1 },
   monthCount: { color: colors.gold, fontSize: 14, lineHeight:18, fontWeight: '600', fontVariant:['tabular-nums'] },
-  monthTrack: { height: 64, width: '75%', maxWidth: 24, backgroundColor: colors.border, borderRadius: 5, overflow: 'hidden', justifyContent: 'flex-end' },
-  monthFill: { backgroundColor: colors.gold, width: '100%', borderRadius: 5 },
   monthLabel: { color: colors.muted, fontSize: 13, lineHeight: 18, fontWeight: '600', textAlign:'center', width:'100%' },
   scoreRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', gap: 7, marginTop: -4, marginBottom: -3 },
   score: { color: colors.gold, fontSize: 34, lineHeight: 38, fontWeight: '600', fontVariant: ['tabular-nums'] },
