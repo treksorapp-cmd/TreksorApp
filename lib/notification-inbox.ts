@@ -14,6 +14,10 @@ export function noticeFromNotification(identifier: string, content: { title?: st
     return { id: `thought:${typeof id === "string" ? id : identifier}`, kind: "thought", title: String(d.thought || content.body || "Power Thought"), route: "/mental/thoughts", date, owner };
   }
   if (d.type === "article" && typeof d.articleId === "string") return { id: `article:${d.articleId}`, kind: "article", title: content.title || "New article", route: `/article/${encodeURIComponent(d.articleId)}`, date, owner };
+  if (d.source === "exercise-reminder") {
+    if (!owner) return null;
+    return {id:`reminder:exercise:${identifier}:${date}`,kind:"reminder",title:content.body||"Daily activity check-in",route:`/(tabs)/tracking?exerciseReminder=${encodeURIComponent(date)}`,date,owner};
+  }
   if (d.source === "quick-notes") return { id: `reminder:${typeof d.noteId === "string" ? d.noteId : identifier}`, kind: "reminder", title: content.body || "Quick Notes reminder", route: "/notes", date, owner };
   const route = safeNoticeRoute(d.route);
   return route ? { id: `notification:${identifier}`, kind: "update", title: content.title || "Treksor update", route, date, owner } : null;

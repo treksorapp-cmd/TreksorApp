@@ -7,6 +7,7 @@ import { useProgressSync } from "@/hooks/useProgressSync";
 import { colors } from "@/theme/architect";
 import SubscriptionScreen from "@/components/SubscriptionScreen";
 import { useNotifications } from "@/hooks/useNotifications";
+import { useExerciseReminder } from "@/hooks/useExerciseReminder";
 import { useAuthStore } from "@/store/auth-store";
 import { useUserStore } from "@/store/user-store";
 import * as Linking from "expo-linking";
@@ -18,6 +19,7 @@ import { initRC } from "./services/revenuecat";
 
 export default function RootLayout() {
   useProgressSync();
+  useExerciseReminder();
   const { error, clearError, isAuthenticated, getCurrentUser } = useAuthStore();
   const [initialURL, setInitialURL] = useState<string | null>(null);
   const [isNavigationReady, setIsNavigationReady] = useState(false);
