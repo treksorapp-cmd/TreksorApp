@@ -235,7 +235,7 @@ const styles = StyleSheet.create({
   },
   noticeText: {
     color: "rgba(255, 255, 255, 0.7)",
-    fontSize: 13,
+    fontSize: 14,
     marginBottom: 16,
     textAlign: "center",
   },

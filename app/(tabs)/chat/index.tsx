@@ -234,9 +234,9 @@ export default function ChatScreen() {
         </View>
       )}
 
-      {messages.length>0&&<TouchableOpacity disabled={loading} accessibilityRole="button" onPress={()=>Alert.alert("Delete this conversation?","This removes the conversation and any shared summaries from your Treksor account. Your context notes are managed separately.",[{text:"Cancel",style:"cancel"},{text:"Delete",style:"destructive",onPress:()=>void clearConversation()}])} style={{paddingHorizontal:24,paddingVertical:10}}><Text style={{color:colors.muted,fontSize:12}}>Delete conversation</Text></TouchableOpacity>}
+      {messages.length>0&&<TouchableOpacity disabled={loading} accessibilityRole="button" onPress={()=>Alert.alert("Delete this conversation?","This removes the conversation and any shared summaries from your Treksor account. Your context notes are managed separately.",[{text:"Cancel",style:"cancel"},{text:"Delete",style:"destructive",onPress:()=>void clearConversation()}])} style={{paddingHorizontal:24,paddingVertical:10}}><Text style={{color:colors.muted,fontSize:14}}>Delete conversation</Text></TouchableOpacity>}
       {/* Input */}
-      {typeof params.draft==="string"&&params.draft.length>0&&<Text style={{color:colors.secondary,fontSize:11,paddingHorizontal:22,marginBottom:4}}>Review before sending. Nothing is shared automatically.</Text>}
+      {typeof params.draft==="string"&&params.draft.length>0&&<Text style={{color:colors.secondary,fontSize:13,paddingHorizontal:22,marginBottom:4}}>Review before sending. Nothing is shared automatically.</Text>}
       <View style={[styles.inputContainer, { paddingBottom: keyboardHeight > 0 ? 8 : 16 }]}>
           <TextInput
             ref={inputRef}
@@ -274,15 +274,15 @@ const styles = StyleSheet.create({
   headerBack: { width: 28, alignItems: "flex-start" },
   premiumHeaderCenter: { flexDirection: "row", alignItems: "center", gap: 8 },
   premiumHeaderTitle: { ...type.page },
-  beta: { color: "#161008", fontSize: 10, fontWeight: "800", backgroundColor: "#D7B877", paddingHorizontal: 9, paddingVertical: 4, borderRadius: 9 },
+  beta: { color: "#161008", fontSize: 12, fontWeight: "800", backgroundColor: "#D7B877", paddingHorizontal: 9, paddingVertical: 4, borderRadius: 9 },
   emptyChat: { paddingHorizontal: 24, paddingTop: 30, alignItems: "center", gap: 8 },
   welcomeIcon: { width: 52, height: 52, borderRadius: 18, backgroundColor: colors.goldSoft, borderWidth: 1, borderColor: colors.border, justifyContent: "center", alignItems: "center", marginBottom: 5 },
-  emptyEyebrow: { color: colors.gold, fontSize: 12, lineHeight: 15, fontWeight: "700", letterSpacing: 1.1 },
-  emptyHint: { color: colors.gold, fontSize: 13, lineHeight: 17, textAlign: "center", marginTop: 5 },
+  emptyEyebrow: { color: colors.gold, fontSize: 14, lineHeight: 18, fontWeight: "700", letterSpacing: 1.1 },
+  emptyHint: { color: colors.gold, fontSize: 14, lineHeight: 18, textAlign: "center", marginTop: 5 },
   emptyTitle: { ...type.section, fontSize: 24, lineHeight: 28, textAlign: "center" },
   emptyCopy: { color: colors.secondary, fontSize: 15, lineHeight: 20, textAlign: "center", marginTop: 2 },
   historyLoading: { paddingTop: 20, alignItems: "center", gap: 8 },
-  historyLoadingText: { color: colors.secondary, fontSize: 12, lineHeight: 18 },
+  historyLoadingText: { color: colors.secondary, fontSize: 14, lineHeight: 18 },
 
   container: {
     flex: 1,
@@ -338,7 +338,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#4CAF50",
   },
   onlineText: {
-    fontSize: 12,
+    fontSize: 14,
     color: "#4CAF50",
   },
   moreButton: {

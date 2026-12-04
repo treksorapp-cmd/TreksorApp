@@ -28,8 +28,8 @@ export const type = {
     section: { fontSize: 23, lineHeight: 27, fontWeight: "600", letterSpacing: -0.2, color: colors.text, includeFontPadding: false },
     card: { fontSize: 19, lineHeight: 23, fontWeight: "600", letterSpacing: -0.2, color: colors.text, includeFontPadding: false },
     body: { fontSize: 16, lineHeight: 21, color: colors.secondary },
-    caption: { fontSize: 14, lineHeight: 17, color: colors.muted },
-    eyebrow: { fontSize: 13, lineHeight: 15, fontWeight: "600", letterSpacing: 1.0, color: colors.gold, includeFontPadding: false },
+    caption: { fontSize: 14, lineHeight: 18, color: colors.muted },
+    eyebrow: { fontSize: 14, lineHeight: 18, fontWeight: "600", letterSpacing: 1.0, color: colors.gold, includeFontPadding: false },
 } satisfies Record<string, TextStyle>;
 export const surface = {
     card: { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: 18, padding: 20 },
