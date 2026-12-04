@@ -5,8 +5,8 @@ import Ionicons from '@/components/ui/BrandIcon';
 import { useTrackingStore } from "@/store/tracking-store";
 import { generateRandomId } from "@/lib/utils";
 import { colors, type, navyOverlay } from "@/theme/architect";
-interface Props { visible: boolean; onClose: () => void }
-export default function AddTrackerModal({ visible, onClose }: Props) {
+interface Props { animationType?: 'none' | 'slide' | 'fade'; visible: boolean; onClose: () => void }
+export default function AddTrackerModal({ visible, onClose, animationType='slide' }: Props) {
   const insets = useSafeAreaInsets();
   const [name, setName] = useState("");
   const [actions, setActions] = useState([""]);
@@ -19,7 +19,7 @@ export default function AddTrackerModal({ visible, onClose }: Props) {
     useTrackingStore.getState().addTrackingCategory({ id: generateRandomId(), title: name.trim(), percentage: 0, custom: true, items: actions.map(action => ({ id: generateRandomId(), label: action.trim(), value: String(duration) })) });
     setName(""); setActions([""]); setDays("21"); onClose();
   };
-  return <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+  return <Modal visible={visible} transparent animationType={animationType} onRequestClose={onClose}>
     <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={styles.keyboard}><View style={[styles.overlay, { paddingTop: insets.top + 20 }]}><View style={[styles.sheet, { paddingBottom: insets.bottom + 20 }]}>
       <View style={styles.header}><View style={styles.flex}><Text style={styles.eyebrow}>ONE INTENTION. DAILY ACTION.</Text><Text style={styles.title}>Create a tracker</Text></View><TouchableOpacity accessibilityRole="button" accessibilityLabel="Close new tracker" onPress={onClose} style={styles.iconButton}><Ionicons name="close" size={24} color={colors.text}/></TouchableOpacity></View>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
