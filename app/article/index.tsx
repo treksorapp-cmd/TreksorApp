@@ -220,7 +220,7 @@ export default function ArticlesScreen({ mode = "tab", category = "All Articles"
 
 const styles = StyleSheet.create({
   pageHeading:{paddingHorizontal:22,paddingBottom:14},
-  eyebrow:{color:"#D7B877",fontSize:11,fontWeight:"700",letterSpacing:1.6},
+  eyebrow:{color:"#D7B877",fontSize:13,fontWeight:"700",letterSpacing:1.6},
   pageTitle: { ...type.page, marginTop: 7 },
   container: {
     flex: 1,

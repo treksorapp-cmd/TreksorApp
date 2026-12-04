@@ -228,7 +228,7 @@ const styles = StyleSheet.create({
   },
   moodText: {
     color: "#FFFFFF",
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: "500",
   },
   entryText: {

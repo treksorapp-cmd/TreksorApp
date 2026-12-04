@@ -158,10 +158,10 @@ export default function MySpaceScreen() {
       <View style={{marginHorizontal:20,marginTop:16,padding:18,borderRadius:18,backgroundColor:"rgba(255,255,255,0.08)",borderWidth:1,borderColor:colors.border}}>
         <Text style={{color:"#FFFFFF",fontWeight:"700",fontSize:15}}>Mood over time</Text>
         <Text style={{color:"#CCC6BC",marginTop:6}}>{moodTrend.length<2?"Record moods on different days to see your trend":moodTrend[moodTrend.length-1].score>moodTrend[0].score?"Mood improving":moodTrend[moodTrend.length-1].score<moodTrend[0].score?"Mood declining":"Mood stable"}</Text>
-        <Text style={{color:"#D7B877",marginTop:12,fontSize:12}}>1 Low · 2 Difficult · 3 Neutral · 4 Settled · 5 Positive</Text>
-        <Text style={{color:"#AAA",fontSize:11,marginTop:7}}>Reflection mood index · based on your selected mood, not a clinical measure</Text>
+        <Text style={{color:"#D7B877",marginTop:12,fontSize:14}}>1 Low · 2 Difficult · 3 Neutral · 4 Settled · 5 Positive</Text>
+        <Text style={{color:"#AAA",fontSize:13,marginTop:7}}>Reflection mood index · based on your selected mood, not a clinical measure</Text>
         <View style={{height:130,flexDirection:"row",justifyContent:"space-around",alignItems:"flex-end"}}>
-          {moodTrend.map(item=><View key={item.day} style={{alignItems:"center",flex:1}}><View style={{height:Math.max(6,item.score*18),width:7,borderRadius:5,backgroundColor:"#D7B877"}}/><Text style={{color:"#C8C2B6",fontSize:10,marginTop:7}}>{item.day.slice(5)}</Text></View>)}
+          {moodTrend.map(item=><View key={item.day} style={{alignItems:"center",flex:1}}><View style={{height:Math.max(6,item.score*18),width:7,borderRadius:5,backgroundColor:"#D7B877"}}/><Text style={{color:"#C8C2B6",fontSize:12,marginTop:7}}>{item.day.slice(5)}</Text></View>)}
           {moodTrend.length===0&&<Text style={{color:"#AAA"}}>Your mood history will appear here.</Text>}
         </View>
         <Text style={{color:"#D7B877",marginTop:10}}>{moodTrend.length?`Average: ${(moodTrend.reduce((sum,item)=>sum+item.score,0)/moodTrend.length).toFixed(1)} / 5 · ${moodTrend.length} recorded days`:"No moods recorded yet. Save a reflection with a mood to start your chart."}</Text>
@@ -266,7 +266,7 @@ const styles = StyleSheet.create({
   },
   moodText: {
     color: "#FFFFFF",
-    fontSize: 10,
+    fontSize: 12,
     lineHeight: 16,
   },
   moreButton: {
