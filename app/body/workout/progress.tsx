@@ -29,12 +29,12 @@ function GymVolumeChart({sets}:{sets:ReturnType<typeof useWorkoutStore.getState>
  const format=(date:string)=>{const [y,m,d]=date.split("-").map(Number);return new Date(y,m-1,d,12).toLocaleDateString(undefined,{day:"numeric",month:"short"});};
  return <View style={{backgroundColor:navyOverlay(0.3),borderWidth:1,borderColor:"rgba(242,215,164,0.28)",borderRadius:15,padding:15,marginTop:12}}>
   <View style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:8}}>
-   <Text style={{color:GOLD,fontSize:12,fontWeight:"800",letterSpacing:1.2}}>GYM VOLUME</Text>
-   <Text style={{color:"#BEB8AD",fontSize:12}}>LAST 30 DAYS</Text>
+   <Text style={{color:GOLD,fontSize:14,fontWeight:"800",letterSpacing:1.2}}>GYM VOLUME</Text>
+   <Text style={{color:"#BEB8AD",fontSize:14}}>LAST 30 DAYS</Text>
   </View>
   <View style={{flexDirection:"row",alignItems:"baseline",gap:8,marginTop:9}}>
    <Text style={{color:"#F4F0E8",fontSize:27,fontWeight:"700"}}>{Math.round(total).toLocaleString()} kg</Text>
-   <Text style={{color:"#BEB8AD",fontSize:12}}>{trained} training {trained===1?"day":"days"}</Text>
+   <Text style={{color:"#BEB8AD",fontSize:14}}>{trained} training {trained===1?"day":"days"}</Text>
   </View>
   <Svg width="100%" height={104} viewBox="0 0 320 104" accessibilityLabel={"Gym training volume over the last 30 days: "+Math.round(total)+" kilograms across "+trained+" days"}>
    <Line x1={left} x2={right} y1={bottom} y2={bottom} stroke={colors.border} strokeWidth={1}/>
@@ -44,10 +44,10 @@ function GymVolumeChart({sets}:{sets:ReturnType<typeof useWorkoutStore.getState>
    {points.map((p,i)=>values[i]>0?<Circle key={dates[i]} cx={p.x} cy={p.y} r={2.6} fill={GOLD}/>:null)}
   </Svg>
   <View style={{flexDirection:"row",justifyContent:"space-between"}}>
-   <Text style={{color:"#99948B",fontSize:11}}>{format(dates[0])}</Text>
-   <Text style={{color:"#99948B",fontSize:11}}>{format(dates[29])}</Text>
+   <Text style={{color:"#99948B",fontSize:13}}>{format(dates[0])}</Text>
+   <Text style={{color:"#99948B",fontSize:13}}>{format(dates[29])}</Text>
   </View>
-  <Text style={{color:"#AAA49B",fontSize:11,lineHeight:16,marginTop:8}}>{total>0?"Daily weight × reps from your recorded gym sets. Rest days stay at zero.":"Log your first weighted gym set to start your trend."}</Text>
+  <Text style={{color:"#AAA49B",fontSize:13,lineHeight:17,marginTop:8}}>{total>0?"Daily weight × reps from your recorded gym sets. Rest days stay at zero.":"Log your first weighted gym set to start your trend."}</Text>
  </View>;
 }
 export default function GymProgress(){
@@ -79,14 +79,14 @@ export default function GymProgress(){
  <GymVolumeChart sets={sets}/>
  <TouchableOpacity accessibilityRole="button" onPress={()=>router.push("/progress/connections")} style={{marginTop:12,minHeight:43,borderRadius:11,borderWidth:1,borderColor:colors.border,backgroundColor:colors.surface,paddingHorizontal:13,flexDirection:"row",alignItems:"center",gap:9}}><Ionicons name="watch-outline" size={17} color={GOLD}/><Text style={{color:"#D5CFC3",fontSize:14,fontWeight:"700",flex:1}}>Watch & connected workouts</Text><Ionicons name="chevron-forward" size={16} color={GOLD}/></TouchableOpacity>
  <View style={{backgroundColor:navyOverlay(0.3),borderWidth:1,borderColor:"rgba(242,215,164,0.32)",borderRadius:14,padding:15,marginTop:13}}>
- <Text style={{color:GOLD,fontSize:13,fontWeight:"800",letterSpacing:1.5}}>TRAINING OVERVIEW</Text>
+ <Text style={{color:GOLD,fontSize:14,fontWeight:"800",letterSpacing:1.5}}>TRAINING OVERVIEW</Text>
  <View style={{flexDirection:"row",gap:12,marginTop:17}}>
- {[[String(sessions),"Sessions"],[String(stats.sets),"Sets logged"],[Math.round(stats.volume).toLocaleString()+" kg","Total volume"]].map(([v,l])=><View key={l} style={{flex:1}}><Text style={{color:"white",fontSize:18,fontWeight:"800"}}>{v}</Text><Text style={{color:"#BAB4A9",fontSize:13,marginTop:6}}>{l}</Text></View>)}
+ {[[String(sessions),"Sessions"],[String(stats.sets),"Sets logged"],[Math.round(stats.volume).toLocaleString()+" kg","Total volume"]].map(([v,l])=><View key={l} style={{flex:1}}><Text style={{color:"white",fontSize:18,fontWeight:"800"}}>{v}</Text><Text style={{color:"#BAB4A9",fontSize:14,marginTop:6}}>{l}</Text></View>)}
  </View>
  {plan&&<Text style={{color:"#BEB8AD",marginTop:18,fontSize:14}}>Weekly goal: {plan.days} gym sessions</Text>}
  </View>
  <View style={{backgroundColor:navyOverlay(0.3),borderWidth:1,borderColor:"rgba(242,215,164,0.25)",borderRadius:14,padding:15,marginTop:10}}>
- <Text style={{color:GOLD,fontSize:13,fontWeight:"800",letterSpacing:1.5}}>ESTIMATED STRENGTH TREND</Text>
+ <Text style={{color:GOLD,fontSize:14,fontWeight:"800",letterSpacing:1.5}}>ESTIMATED STRENGTH TREND</Text>
  <Text style={{color:stats.meanChange===null?"#BEB8AD":GOLD,fontSize:28,fontWeight:"800",marginTop:9}}>{stats.meanChange===null?"—":(stats.meanChange>=0?"+":"")+stats.meanChange.toFixed(1)+"%"}</Text>
  <Text style={{color:"#BEB8AD",lineHeight:17,fontSize:14,marginTop:8}}>Estimated change across exercises with multiple recorded sets.</Text>
  </View>
@@ -95,11 +95,11 @@ export default function GymProgress(){
  <Text style={{color:"white",fontWeight:"700",fontSize:16}}>{e.name}</Text>
  <Text style={{color:GOLD,fontWeight:"800",fontSize:20,marginTop:8}}>{e.sets<2?"Baseline":(e.change>=0?"+":"")+e.change.toFixed(1)+"%"}</Text>
  <Text style={{color:"#C7C1B5",fontSize:14,marginTop:6}}>First estimated 1RM: {e.first.toFixed(1)} kg · Latest: {e.latest.toFixed(1)} kg</Text>
- <Text style={{color:"#AFA99F",fontSize:13,marginTop:5}}>Best: {e.best.toFixed(1)} kg · {e.sets} recorded sets</Text>
+ <Text style={{color:"#AFA99F",fontSize:14,marginTop:5}}>Best: {e.best.toFixed(1)} kg · {e.sets} recorded sets</Text>
  </View>)}
  <View style={{marginTop:25,paddingTop:18,borderTopWidth:1,borderTopColor:colors.border}}>
- <Text style={{color:GOLD,fontSize:13,fontWeight:"800",letterSpacing:1.4}}>TREKSOR COMMUNITY</Text>
- <Text style={{color:"#C7C1B5",fontSize:13,lineHeight:17,marginTop:7}}>Celebrate your progress with the people who keep you moving. Sharing is always your choice.</Text>
+ <Text style={{color:GOLD,fontSize:14,fontWeight:"800",letterSpacing:1.4}}>TREKSOR COMMUNITY</Text>
+ <Text style={{color:"#C7C1B5",fontSize:14,lineHeight:18,marginTop:7}}>Celebrate your progress with the people who keep you moving. Sharing is always your choice.</Text>
  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Share my gym results" onPress={()=>{const message=`TREKSOR · GYM PROGRESS\n${sessions} sessions · ${stats.sets} sets logged · ${Math.round(stats.volume).toLocaleString()} kg total volume\nBuilt with purpose.`;void Share.share({message}).catch(()=>{});}} style={{marginTop:14,minHeight:47,borderRadius:11,backgroundColor:GOLD,flexDirection:"row",alignItems:"center",justifyContent:"center",gap:9}}>
  <Ionicons name="share-social-outline" size={19} color="#20190E"/><Text style={{color:"#20190E",fontSize:14,fontWeight:"800",letterSpacing:.6}}>SHARE MY RESULTS</Text>
  </TouchableOpacity>
