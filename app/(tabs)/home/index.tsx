@@ -48,7 +48,7 @@ const DAILY_HERO_IMAGES = [
 const pillars: { name: string; subtitle: string; route: Href; image: number | {uri:string}; icon: string; index: string }[] = [
   { name: "Body", subtitle: "Strength & movement", route: "/body", image: require("@/assets/images/Body_2.png"), icon: pillarIdentity.body.icon, index: "01" },
   { name: "Mind", subtitle: "Clarity & focus", route: "/mental", image: require("@/assets/images/mental-home-bg.jpeg"), icon: pillarIdentity.mind.icon, index: "02" },
-  { name: "Balance", subtitle: "Recovery & presence", route: "/spiritual", image: {uri:"https://images.unsplash.com/photo-1770644197421-bf4fac7636f1?auto=format&fit=crop&w=1200&q=85"}, icon: pillarIdentity.balance.icon, index: "03" },
+  { name: "Balance", subtitle: "Recovery & presence", route: "/spiritual", image: {uri:"https://images.unsplash.com/photo-1758005304002-c820fae5087b?auto=format&fit=crop&w=1200&q=85"}, icon: pillarIdentity.balance.icon, index: "03" },
   { name: "Purpose", subtitle: "Direction & intention", route: "/purpose", image: require("@/assets/images/purpose-background.png"), icon: pillarIdentity.purpose.icon, index: "04" },
 ];
 
@@ -193,7 +193,7 @@ export default function HomeScreen() {
               })}}>
               <TouchableOpacity activeOpacity={0.88} style={[styles.pillarSlide,{minHeight:pillarCardHeight}]} onPress={()=>router.push(pillar.route)} onFocus={()=>showPillar(index)} accessibilityRole="button" accessibilityLabel={`${pillar.name}, ${index+1} of ${pillars.length}: ${pillar.subtitle}`} accessibilityHint={`Open ${pillar.name}`}>
                 <ImageBackground source={pillar.image} contentFit="cover" contentPosition={pillar.name==="Mind"?{left:"50%",top:"18%"}:"center"} style={StyleSheet.absoluteFill} transition={reducedMotion?0:180} cachePolicy="memory-disk"/>
-                <LinearGradient colors={[navyOverlay(0.04),navyOverlay(0.32),navyOverlay(0.98)]} locations={[0,0.32,1]} style={StyleSheet.absoluteFill}/>
+                <LinearGradient colors={pillar.name==="Balance"?["transparent","rgba(5,20,12,0.08)","rgba(5,12,9,0.86)"]:[navyOverlay(0.04),navyOverlay(0.32),navyOverlay(0.98)]} locations={pillar.name==="Balance"?[0,0.48,1]:[0,0.32,1]} style={StyleSheet.absoluteFill}/>
                 <View style={styles.slideTop}>
                   <Text style={styles.slideNumber}>{pillar.index} / 04</Text>
                   <View style={styles.slideIconGroup}>
