@@ -1,3 +1,4 @@
+import { articleUnreadCounts } from "@/lib/pillar-navigation";
 import { colors, layout, type } from "@/theme/architect";
 import { useContentRefresh } from "@/hooks/useContentRefresh";
 import BodyPageHeading from "@/components/BodyPageHeading";
@@ -53,6 +54,8 @@ export default function ArticlesScreen({ mode = "tab", category = "All Articles"
     return date(b)-date(a)||a._id.localeCompare(b._id);
   }),[articles,activeCategory,activeTab,popularity]);
   const categories = ["All Articles", "Body", "Mind", "Balance", "Purpose"]
+  const counts = useMemo(()=>articleUnreadCounts(articles),[articles]);
+  const unreadCounts = {Body:counts.body,Mind:counts.mind,Balance:counts.balance,Purpose:counts.purpose};
 
   const fetchArticlesMethod = async (pageNum = 1, refresh = false, category?: string) => {
     if (pageNum === 1) {
@@ -179,7 +182,7 @@ export default function ArticlesScreen({ mode = "tab", category = "All Articles"
       )}
 
       {(mode === 'tab' || mode === 'stack') && (
-        <CategoryFilter categories={categories} activeCategory={activeCategory} onCategoryChange={handleCategoryChange} />
+        <CategoryFilter categories={categories} activeCategory={activeCategory} onCategoryChange={handleCategoryChange} unreadCounts={unreadCounts} />
       )}
 
       {error && <TouchableOpacity onPress={handleRefresh} accessibilityRole="button"><Text style={{ color: "#D7B877", padding: 16 }}>{error}. Tap to retry.</Text></TouchableOpacity>}
