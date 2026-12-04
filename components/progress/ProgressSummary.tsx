@@ -7,7 +7,7 @@ import { buildProgressSummary, type RecentProgress } from '@/lib/progress-summar
 import { colors, type } from '@/theme/architect';
 
 type Props = {
-  children?: React.ReactNode; unavailable?: boolean;
+  children?: React.ReactNode; unavailable?: boolean; awaitingRecords?: boolean;
   summary: ReturnType<typeof buildProgressSummary>; period: 7 | 30 | 180 | 365; periodOffset: number; onNavigate: (direction: number) => void;
   loading: boolean; error: boolean; onRetry: () => void;
   health: { loading: boolean; error: boolean; hasSnapshot: boolean; savedAt: string | null };
@@ -17,7 +17,7 @@ type Props = {
 
 // Each plotted point is the cumulative number of active calendar days in the selected window.
 // Flat segments mean no recorded activity; rises correspond exactly to highlighted calendar dates.
-function ActivityTrend({ days, period }: { days: { date: string; active: boolean }[]; period: 7 | 30 | 180 | 365 }) {
+function ActivityTrend({ days, period, awaitingRecords=false }: { days: { date: string; active: boolean }[]; period: 7 | 30 | 180 | 365; awaitingRecords?:boolean }) {
   const left = 9, right = 311, top = 11, bottom = 65;
   const total = days.filter(day => day.active).length;
   let running = 0;
@@ -33,12 +33,12 @@ function ActivityTrend({ days, period }: { days: { date: string; active: boolean
   const last = days[days.length - 1] ? dayDate(days[days.length - 1].date) : null;
   const dateLabel = (date: Date | null) => date?.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) ?? '';
   return <View style={s.trend}>
-    <View style={s.trendHeader}><Text style={s.trendTitle}>ACTIVE DAYS OVER TIME</Text><Text style={s.trendSubtitle}>{total} total</Text></View>
-    <Svg width="100%" height={74} viewBox="0 0 320 74" accessibilityLabel={total + ' cumulative active days from ' + dateLabel(first) + ' to ' + dateLabel(last)}>
+    <View style={s.trendHeader}><Text style={s.trendTitle}>ACTIVE DAYS OVER TIME</Text><Text style={s.trendSubtitle}>{awaitingRecords?'—':total} total</Text></View>
+    <Svg width="100%" height={74} viewBox="0 0 320 74" accessibilityLabel={awaitingRecords?'Activity records not yet loaded':total + ' cumulative active days from ' + dateLabel(first) + ' to ' + dateLabel(last)}>
       <Line x1={left} y1={bottom} x2={right} y2={bottom} stroke={colors.border} strokeWidth={1}/>
       <Line x1={left} y1={top} x2={right} y2={top} stroke={colors.border} strokeWidth={0.6} strokeDasharray="3 5"/>
-      <Path d={filled} fill="rgba(215,184,119,0.10)"/>
-      <Path d={path} fill="none" stroke={colors.gold} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round"/>
+      {!awaitingRecords&&<><Path d={filled} fill="rgba(215,184,119,0.10)"/>
+      <Path d={path} fill="none" stroke={colors.gold} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round"/></>}
       {points.slice(1).map((point, index) => days[index]?.active ? <Circle key={days[index].date} cx={point.x} cy={point.y} r={period === 7 ? 3.3 : 2.5} fill={colors.gold} stroke={colors.surfaceRaised} strokeWidth={1}/> : null)}
     </Svg>
     <View style={s.trendAxis}><Text style={s.trendAxisText}>{dateLabel(first)}</Text><Text style={s.trendAxisText}>{dateLabel(last)}</Text></View>
@@ -58,7 +58,7 @@ function CalendarDay({ day, period, isToday, onDay }: {
   </TouchableOpacity>;
 }
 
-export default function ProgressSummary({ children, unavailable=false, summary, period, periodOffset, onNavigate, loading, error, onRetry, health, onConnections, onEvent, onDetails, onPeriod, onDay }: Props) {
+export default function ProgressSummary({ children, unavailable=false, awaitingRecords=false, summary, period, periodOffset, onNavigate, loading, error, onRetry, health, onConnections, onEvent, onDetails, onPeriod, onDay }: Props) {
   const [insightsOpen, setInsightsOpen] = useState(false);
   const active = summary.activeDays;
   const recorded = summary.recent.length;
@@ -66,12 +66,12 @@ export default function ProgressSummary({ children, unavailable=false, summary, 
   const watchMinutes = summary.watch.minutes;
   const elapsedDays = summary.days.length;
   const share = elapsedDays ? active / elapsedDays : 0;
-  const wins = (loading || unavailable) && active === 0 ? 'Explore your progress while records are being checked.' : active === 0
+  const wins = awaitingRecords ? 'Your activity overview' : active === 0
     ? 'Start with one action today.'
     : share >= 0.8 ? `${active} active days. Great consistency.`
     : share >= 0.45 ? `${active} active days. Keep the momentum.`
     : `${active} active ${active === 1 ? 'day' : 'days'}. Keep going.`;
-  const nextStep = (loading || unavailable) && active === 0 ? 'You can explore any date or record an activity whenever you like.' : active === 0
+  const nextStep = awaitingRecords ? 'You can explore any date or record an activity whenever you like.' : active === 0
     ? 'Record one action today.'
     : active === elapsedDays
       ? 'Protect your momentum with time to recover.'
@@ -88,7 +88,7 @@ export default function ProgressSummary({ children, unavailable=false, summary, 
   const dataCaution = loading || unavailable || error || health.error || health.loading;
   const at = health.savedAt ? new Date(health.savedAt) : null;
   const imported = at && Number.isFinite(+at) ? at.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : null;
-  const healthLabel = health.loading ? 'Apple Health · Syncing' : health.error ? 'Apple Health · Retry' : health.hasSnapshot ? 'Apple Health · ' + (imported || 'Connected') : 'Connect Apple Health';
+  const healthLabel = health.hasSnapshot ? 'Apple Health · ' + (imported || 'Connected') : 'Connect Apple Health';
   return <>
     <View style={s.summary}>
       <View style={s.periodHeader}><Text style={s.eyebrow}>ACTIVITY</Text></View>
@@ -98,16 +98,16 @@ export default function ProgressSummary({ children, unavailable=false, summary, 
         <Text style={s.rangeText}>{period===30?firstDate.toLocaleDateString(undefined,{month:'long',year:'numeric'}):firstDate.toLocaleDateString(undefined,{month:'short',year:'numeric'})+' – '+lastDate.toLocaleDateString(undefined,{month:'short',year:'numeric'})}</Text>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Next period" disabled={periodOffset===0} onPress={()=>onNavigate(-1)} style={[s.navButton,periodOffset===0&&s.navDisabled]}><Icon name="chevron-forward" size={19} color={periodOffset===0?colors.muted:colors.gold}/></TouchableOpacity>
       </View>
-      {unavailable ? <Text style={s.caption}>Some records are unavailable. You can still explore your progress.</Text> : loading ? <Text style={s.caption}>Syncing records… You can keep exploring.</Text> : active===0 ? <Text style={s.caption}>No activity recorded in this period yet.</Text> : null}
+      <View style={s.statusSlot}><Text numberOfLines={1} style={s.caption}>{unavailable?'Some records unavailable':awaitingRecords?'Checking saved records…':active===0?'No activity recorded yet':'Recorded activity'}</Text></View>
       <>
-        <View accessible accessibilityLabel={summary.activeDays + ' of ' + summary.days.length + ' elapsed days with recorded activity'} style={s.scoreRow}><Text style={s.score}>{summary.activeDays}<Text style={s.denominator}> / {summary.days.length}</Text></Text><Text style={s.scoreLabel}>active days</Text></View>
+        <View accessible accessibilityLabel={awaitingRecords?'Checking activity records':summary.activeDays + ' of ' + summary.days.length + ' elapsed days with recorded activity'} style={s.scoreRow}><Text style={s.score}>{awaitingRecords?'—':summary.activeDays}<Text style={s.denominator}> / {summary.days.length}</Text></Text><Text style={s.scoreLabel}>active days</Text></View>
         {period >= 180 ? (
           <View style={s.monthlyPanel}>
             <Text style={s.trendTitle}>ACTIVE DAYS BY MONTH</Text>
             <View style={s.monthlyGrid}>
               {monthBuckets.map(month => (
                 <View key={month.key} style={s.monthBucket}>
-                  <Text style={s.monthCount}>{month.active}</Text>
+                  <Text style={s.monthCount}>{awaitingRecords?'—':month.active}</Text>
                   <View style={s.monthTrack}>
                     <View style={[s.monthFill,{height: `${(month.total ? month.active / month.total : 0) * 100}%` as `${number}%`}]}/>
                   </View>
@@ -142,21 +142,21 @@ export default function ProgressSummary({ children, unavailable=false, summary, 
             })() : <View style={s.days}>{summary.days.map(day=><CalendarDay key={day.date} day={day} period={period} isToday={day.date===summary.days[summary.days.length-1]?.date && periodOffset===0} onDay={onDay}/>)}</View>}
           </View>
         )}
-        <ActivityTrend days={summary.days} period={period}/>
+        <ActivityTrend days={summary.days} period={period} awaitingRecords={awaitingRecords}/>
       </>
       {<TouchableOpacity accessibilityRole="button" accessibilityLabel="View progress insights" onPress={() => setInsightsOpen(true)} activeOpacity={0.84} style={s.insightCard}>
         <View style={s.flex}><Text style={s.insightWin} numberOfLines={2}>{wins}</Text><Text style={s.insightHint}>View insights</Text></View>
         <Icon name="chevron-forward" color={colors.gold} size={19}/>
       </TouchableOpacity>}
-      {(health.hasSnapshot && !health.loading || error || health.error) && <View style={s.importStatus}>
-        {health.hasSnapshot && !health.loading && <View style={s.importInfo}><Icon name="watch-outline" size={17} color={colors.gold}/><Text style={s.watchTitle} numberOfLines={2}>{summary.watch.sessions} imported workouts · {summary.watch.minutes} min</Text></View>}
-        {(error || health.error) && <TouchableOpacity accessibilityRole="button" accessibilityLabel="Retry progress sync" onPress={onRetry} style={s.retry}><Icon name="refresh-outline" size={15} color={colors.gold}/><Text style={s.retryText}>Retry sync</Text></TouchableOpacity>}
-      </View>}
+      <View style={s.importStatus}>
+        <View style={s.importInfo}><Icon name="watch-outline" size={17} color={colors.gold}/><Text style={s.watchTitle} numberOfLines={2}>{awaitingRecords?'Apple Health records':health.hasSnapshot?`${summary.watch.sessions} imported workouts · ${summary.watch.minutes} min`:'Apple Health'}</Text></View>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Refresh progress records" onPress={onRetry} style={s.retry}><Icon name="refresh-outline" size={15} color={colors.gold}/><Text style={s.retryText}>{error||health.error?'Retry':'Refresh'}</Text></TouchableOpacity>
+      </View>
     </View>
     <View style={s.actions}>{children}</View>
     <TouchableOpacity accessibilityRole="button" accessibilityLabel="Explore activity calendar and daily details" onPress={onDetails} style={s.detailsLink}><View style={s.flex}><Text style={s.detailsTitle}>Explore activity</Text></View><Icon name="chevron-forward" color={colors.gold} size={19}/></TouchableOpacity>
     <TouchableOpacity accessibilityRole="button" accessibilityLabel="Review saved workouts and Apple Health import settings" onPress={onConnections} style={s.connection}><Icon name="watch-outline" color={colors.muted} size={20}/><Text accessibilityLiveRegion="polite" style={s.healthStatus}>{healthLabel}</Text><Icon name="chevron-forward" color={colors.muted} size={17}/></TouchableOpacity>
-    <Modal visible={insightsOpen} transparent animationType="slide" onRequestClose={() => setInsightsOpen(false)}>
+    <Modal visible={insightsOpen} transparent animationType="none" onRequestClose={() => setInsightsOpen(false)}>
       <View style={s.insightBackdrop}><View style={s.insightSheet}>
         <View style={s.insightSheetTop}><Text style={s.insightEyebrow}>{periodName} · IN REVIEW</Text><TouchableOpacity accessibilityRole="button" accessibilityLabel="Close progress details" onPress={() => setInsightsOpen(false)} style={s.closeButton}><Icon name="close" color={colors.text} size={23}/></TouchableOpacity></View>
         <ScrollView contentContainerStyle={s.insightSheetContent}>
@@ -164,9 +164,9 @@ export default function ProgressSummary({ children, unavailable=false, summary, 
           <Text style={s.insightWin}>{wins}</Text>
           {dataCaution && <Text style={s.insightFootnote}>Some data is still syncing.</Text>}
           <View style={s.insightMetrics}>
-            <View style={s.insightMetric}><Text style={s.insightValue}>{active} / {elapsedDays}</Text><Text style={s.caption}>Active days</Text></View>
-            <View style={s.insightMetric}><Text style={s.insightValue}>{recorded}</Text><Text style={s.caption}>Recorded activity entries</Text></View>
-            {health.hasSnapshot && <><View style={s.insightMetric}><Text style={s.insightValue}>{watchSessions}</Text><Text style={s.caption}>Apple Health workouts</Text></View><View style={s.insightMetric}><Text style={s.insightValue}>{watchMinutes}</Text><Text style={s.caption}>Apple Health minutes</Text></View></>}
+            <View style={s.insightMetric}><Text style={s.insightValue}>{awaitingRecords?'—':active} / {elapsedDays}</Text><Text style={s.caption}>Active days</Text></View>
+            <View style={s.insightMetric}><Text style={s.insightValue}>{awaitingRecords?'—':recorded}</Text><Text style={s.caption}>Recorded activity entries</Text></View>
+            {health.hasSnapshot && <><View style={s.insightMetric}><Text style={s.insightValue}>{awaitingRecords?'—':watchSessions}</Text><Text style={s.caption}>Apple Health workouts</Text></View><View style={s.insightMetric}><Text style={s.insightValue}>{awaitingRecords?'—':watchMinutes}</Text><Text style={s.caption}>Apple Health minutes</Text></View></>}
           </View>
           <Text style={s.insightSubheading}>YOUR NEXT STEP</Text><Text style={s.insightBody}>{nextStep}</Text>
           <Text style={s.insightFootnote}>Based on Treksor and Apple Health records. Active days are counted once per day; workouts from different sources may overlap.</Text>
@@ -188,7 +188,8 @@ const s = StyleSheet.create({
   monthSection: { gap: 7 },
   monthTitle: { color: colors.text, fontSize: 14, lineHeight: 18, fontWeight: '600', marginTop: 3 },
 
-  insightCard: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 7, paddingBottom: 3, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 51 },
+  statusSlot:{minHeight:20,justifyContent:'center'},
+  insightCard: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 7, paddingBottom: 3, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 65 },
   insightHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   insightEyebrow: { ...type.eyebrow, color: colors.gold, fontSize: 13, lineHeight: 17, letterSpacing: 0.9 },
   insightWin: { color: colors.text, fontSize: 14, lineHeight: 19, fontWeight: '600' },
@@ -211,8 +212,8 @@ const s = StyleSheet.create({
   insightDoneText: { color: colors.background, fontSize: 14, fontWeight: '700' },
   summary: { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: 18, paddingHorizontal: 15, paddingTop: 9, paddingBottom: 11, gap: 6 },
   eyebrow: { ...type.eyebrow, fontSize: 14 },
-  importStatus: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 9, flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: 12, rowGap: 4, justifyContent: 'space-between' },
-  importInfo: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 28, flexShrink: 1 },
+  importStatus: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 9, flexDirection: 'row', alignItems: 'center', columnGap: 8, minHeight:48, justifyContent: 'space-between' },
+  importInfo: { flex:1,minWidth:0,flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 38, flexShrink: 1 },
   retryText: { color: colors.gold, fontSize: 14, lineHeight: 18, fontWeight: '700' },
   watchSummary: { flexDirection: 'row', alignItems: 'center', gap: 9, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 10 },
   watchTitle: { color: colors.secondary, fontSize: 14, lineHeight: 18, fontWeight: '500' },
@@ -265,7 +266,7 @@ const s = StyleSheet.create({
   healthStatus: { color: colors.muted, fontSize: 14, lineHeight: 18, flexShrink: 1 },
   connection: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', gap: 9, minHeight: 44, marginTop: 3, paddingHorizontal: 7 },
   link: { color: colors.gold, fontSize: 14, fontWeight: '600', lineHeight: 21 }, flex: { flex: 1, minWidth: 0 },
-  loading: { minHeight: 130, justifyContent: 'center', alignItems: 'center', gap: 10 }, retry: { alignSelf: 'flex-start', minHeight: 38, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surfaceRaised }, error: { color: colors.danger, fontSize: 14, lineHeight: 21 },
+  loading: { minHeight: 130, justifyContent: 'center', alignItems: 'center', gap: 10 }, retry: { alignSelf: 'flex-start', minHeight: 38, width:96, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, paddingHorizontal: 8, borderRadius: 10, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surfaceRaised }, error: { color: colors.danger, fontSize: 14, lineHeight: 21 },
   detailsLink: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 7, minHeight: 48, paddingVertical: 10, paddingHorizontal: 14, borderWidth: 1, borderColor: colors.border, borderRadius: 16, backgroundColor: colors.surface }, detailsTitle: { color: colors.text, fontSize: 15, fontWeight: "600" },
   sectionHeading: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginTop: 20 }, title: { ...type.card, flexShrink: 1 }, textButton: { minHeight: 44, justifyContent: 'center' },
   event: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 15, borderBottomWidth: 1, borderBottomColor: colors.border }, eventTitle: { color: colors.text, fontSize: 15, lineHeight: 19, fontWeight: '600' },
