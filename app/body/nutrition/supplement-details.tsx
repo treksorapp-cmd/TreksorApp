@@ -71,7 +71,7 @@ const styles = StyleSheet.create({
   header: { height: 62, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 24 },
   headerTitle: { color: "#F5F1E8", fontSize: 22, fontWeight: "600", lineHeight: 29, letterSpacing: -0.2, includeFontPadding: false, },
   scroll: { flexGrow: 1, justifyContent: "flex-start", paddingHorizontal: 22, paddingTop: 24, paddingBottom: 54 },
-  eyebrow: { color: GOLD, fontSize: 11, letterSpacing: 2, fontWeight: "700", marginBottom: 14 },
+  eyebrow: { color: GOLD, fontSize: 13, letterSpacing: 2, fontWeight: "700", marginBottom: 14 },
   title: { color: "#F5F1E8", fontSize: 34, fontWeight: "600", marginBottom: 24, lineHeight: 42, letterSpacing: -0.6, includeFontPadding: false, },
   glassCard: { overflow: "hidden", borderRadius: 20,  backgroundColor: "rgba(255,255,255,0.05)", padding: 22 },
   sectionTitle: { color: "#F5F1E8", fontSize: 18, fontWeight: "600", marginBottom: 14, lineHeight: 23, letterSpacing: -0.2, includeFontPadding: false, },
