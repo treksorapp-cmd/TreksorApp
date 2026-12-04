@@ -445,5 +445,5 @@ const s = StyleSheet.create({
     textAlign: "center",
   },
   secondary: { minHeight: 48, justifyContent: "center", alignItems: "center" },
-  link: { color: colors.gold, fontSize: 13, lineHeight: 20 },
+  link: { color: colors.gold, fontSize: 14, lineHeight: 20 },
 });
