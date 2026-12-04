@@ -1,3 +1,5 @@
+import { canonicalCategory } from "@/lib/content-publication";
+import type { Article } from "@/types/article";
 import type { Notice } from "@/lib/notification-inbox";
 export const pillars = {
     body: { name: "Body", route: "/body", icon: "barbell-outline" },
@@ -40,6 +42,22 @@ export function pillarUnreadCounts(items: Notice[]): Record<PillarKey,number> {
             ? "mind"
             : resolvePillar(item.route);
         if (pillar) counts[pillar] += 1;
+    }
+    return counts;
+}
+
+/** Count each unread article once, using its actual editorial category. */
+export function articleUnreadCounts(articles: Record<string, Article[]>): Record<PillarKey,number> {
+    const counts: Record<PillarKey,number> = {body:0,mind:0,balance:0,purpose:0};
+    const unique = new Map<string, Article>();
+    for (const article of Object.values(articles).flat()) {
+        const previous = unique.get(article._id);
+        unique.set(article._id, {...article, isRead: !!article.isRead || !!previous?.isRead});
+    }
+    for (const article of unique.values()) {
+        if (article.isRead) continue;
+        const key = canonicalCategory(article.category).toLowerCase() as PillarKey;
+        if (Object.prototype.hasOwnProperty.call(counts,key)) counts[key]++;
     }
     return counts;
 }
