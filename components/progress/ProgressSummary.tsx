@@ -66,12 +66,12 @@ export default function ProgressSummary({ children, unavailable=false, summary, 
   const watchMinutes = summary.watch.minutes;
   const elapsedDays = summary.days.length;
   const share = elapsedDays ? active / elapsedDays : 0;
-  const wins = active === 0
+  const wins = (loading || unavailable) && active === 0 ? 'Explore your progress while records are being checked.' : active === 0
     ? 'Start with one action today.'
     : share >= 0.8 ? `${active} active days. Great consistency.`
     : share >= 0.45 ? `${active} active days. Keep the momentum.`
     : `${active} active ${active === 1 ? 'day' : 'days'}. Keep going.`;
-  const nextStep = active === 0
+  const nextStep = (loading || unavailable) && active === 0 ? 'You can explore any date or record an activity whenever you like.' : active === 0
     ? 'Record one action today.'
     : active === elapsedDays
       ? 'Protect your momentum with time to recover.'
@@ -85,7 +85,7 @@ export default function ProgressSummary({ children, unavailable=false, summary, 
     const days = summary.days.filter(day => day.date.startsWith(key));
     return { key, label: start.toLocaleDateString(undefined,{month:'short'}), active: days.filter(day=>day.active).length, total: days.length };
   });
-  const dataCaution = error || health.error || health.loading;
+  const dataCaution = loading || unavailable || error || health.error || health.loading;
   const at = health.savedAt ? new Date(health.savedAt) : null;
   const imported = at && Number.isFinite(+at) ? at.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : null;
   const healthLabel = health.loading ? 'Apple Health · Syncing' : health.error ? 'Apple Health · Retry' : health.hasSnapshot ? 'Apple Health · ' + (imported || 'Connected') : 'Connect Apple Health';
@@ -98,7 +98,8 @@ export default function ProgressSummary({ children, unavailable=false, summary, 
         <Text style={s.rangeText}>{period===30?firstDate.toLocaleDateString(undefined,{month:'long',year:'numeric'}):firstDate.toLocaleDateString(undefined,{month:'short',year:'numeric'})+' – '+lastDate.toLocaleDateString(undefined,{month:'short',year:'numeric'})}</Text>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Next period" disabled={periodOffset===0} onPress={()=>onNavigate(-1)} style={[s.navButton,periodOffset===0&&s.navDisabled]}><Icon name="chevron-forward" size={19} color={periodOffset===0?colors.muted:colors.gold}/></TouchableOpacity>
       </View>
-      {unavailable ? <Text style={s.caption}>Progress unavailable</Text> : loading ? <View style={s.loading}><ActivityIndicator color={colors.gold}/><Text style={s.caption}>Loading…</Text></View> : <>
+      {unavailable ? <Text style={s.caption}>Some records are unavailable. You can still explore your progress.</Text> : loading ? <Text style={s.caption}>Syncing records… You can keep exploring.</Text> : active===0 ? <Text style={s.caption}>No activity recorded in this period yet.</Text> : null}
+      <>
         <View accessible accessibilityLabel={summary.activeDays + ' of ' + summary.days.length + ' elapsed days with recorded activity'} style={s.scoreRow}><Text style={s.score}>{summary.activeDays}<Text style={s.denominator}> / {summary.days.length}</Text></Text><Text style={s.scoreLabel}>active days</Text></View>
         {period >= 180 ? (
           <View style={s.monthlyPanel}>
@@ -142,8 +143,8 @@ export default function ProgressSummary({ children, unavailable=false, summary, 
           </View>
         )}
         <ActivityTrend days={summary.days} period={period}/>
-      </>}
-      {!loading && !unavailable && <TouchableOpacity accessibilityRole="button" accessibilityLabel="View progress insights" onPress={() => setInsightsOpen(true)} activeOpacity={0.84} style={s.insightCard}>
+      </>
+      {<TouchableOpacity accessibilityRole="button" accessibilityLabel="View progress insights" onPress={() => setInsightsOpen(true)} activeOpacity={0.84} style={s.insightCard}>
         <View style={s.flex}><Text style={s.insightWin} numberOfLines={2}>{wins}</Text><Text style={s.insightHint}>View insights</Text></View>
         <Icon name="chevron-forward" color={colors.gold} size={19}/>
       </TouchableOpacity>}
