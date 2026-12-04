@@ -16,6 +16,8 @@ export default function PowerThoughtsScreen(){
  const insets=useSafeAreaInsets();
  const featured=powerThoughts.find(t=>t.isToday)||powerThoughts[0];
  const remaining=powerThoughts.filter(t=>t._id!==featured?._id);
+ const unread=powerThoughts.filter(t=>!t.isRead);
+ const markAllAsRead=()=>{unread.forEach(t=>markPowerThoughtAsRead(t._id));};
  const share=async(thought:PowerThought)=>{try{await Share.share({message:thought.thought+"\\n\\n— Power Thought from Treksor",title:"Power Thought"})}catch{Alert.alert("Unable to share","Please try again.")}};
  const card=(thought:PowerThought,hero=false)=><View key={thought._id} style={[styles.card,hero&&styles.hero]}>
   {hero&&<LinearGradient colors={["rgba(215,184,119,.12)","rgba(215,184,119,0)"]} style={StyleSheet.absoluteFill}/>}
@@ -32,6 +34,7 @@ export default function PowerThoughtsScreen(){
  return <View style={styles.screen}><StatusBar style="light"/>
   <BodyPageHeading trail="MIND" title="Power thoughts" style={{paddingTop:insets.top+layout.pageTop,paddingBottom:9}}/>
   <ScrollView style={{flex:1}} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={loading} onRefresh={fetchPowerThoughts} tintColor={colors.gold}/>}>
+   {powerThoughts.length>0&&<TouchableOpacity accessibilityRole="button" accessibilityLabel="Mark all as read" accessibilityState={{disabled:unread.length===0}} disabled={unread.length===0} onPress={markAllAsRead} style={[styles.markButton,styles.markAll,unread.length===0&&styles.markDone]}><Ionicons name="checkmark-circle-outline" size={18} color={unread.length===0?colors.secondary:colors.background}/><Text style={[styles.markText,unread.length===0&&{color:colors.secondary}]}>Mark All as Read</Text></TouchableOpacity>}
    {!!error&&<TouchableOpacity accessibilityRole="button" onPress={fetchPowerThoughts} style={styles.message}><Text style={styles.muted}>{error} · Tap to retry</Text></TouchableOpacity>}
    {!loading&&!error&&!featured&&<View style={styles.message}><Ionicons name="sparkles-outline" color={colors.gold} size={24}/><Text style={styles.muted}>Your next thought is on its way.</Text></View>}
    {!!featured&&<><View style={styles.sectionTitle}><Text style={styles.label}>A MOMENT TO REFLECT</Text></View>{card(featured,true)}</>}
@@ -59,6 +62,7 @@ const styles=StyleSheet.create({
  heroQuote:{fontSize:24,lineHeight:34,fontWeight:"600",letterSpacing:-.4},
  cardActions:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:12},
  markButton:{flexDirection:"row",alignItems:"center",justifyContent:"center",gap:8,backgroundColor:colors.gold,borderRadius:11,paddingHorizontal:15,minHeight:43},
+ markAll:{width:"100%",minHeight:43},
  markDone:{backgroundColor:colors.surfaceRaised,borderWidth:1,borderColor:colors.border},
  markText:{color:colors.background,fontSize:12,fontWeight:"800"},
  share:{width:43,height:43,borderRadius:11,borderWidth:1,borderColor:colors.border,alignItems:"center",justifyContent:"center"},
