@@ -8,6 +8,41 @@ public class TreksorHealthModule: Module {
     Name("TreksorHealth")
     Function("isAvailable") { HKHealthStore.isHealthDataAvailable() }
     Function("supportsExpandedSources") { true }
+    AsyncFunction("requestCardioFitnessAccess") { (promise: Promise) in
+      guard HKHealthStore.isHealthDataAvailable(), let vo2 = HKQuantityType.quantityType(forIdentifier: .vo2Max) else {
+        promise.reject("HEALTH_UNAVAILABLE", "Cardio fitness is unavailable."); return
+      }
+      self.health.requestAuthorization(toShare: [], read: [vo2]) { success, error in
+        if let error = error { promise.reject("HEALTH_PERMISSION", error.localizedDescription) }
+        else if !success { promise.reject("HEALTH_PERMISSION", "The permission request was not completed.") }
+        else { promise.resolve(true) }
+      }
+    }
+    AsyncFunction("readCardioFitness") { (promise: Promise) in
+      guard HKHealthStore.isHealthDataAvailable(), let vo2 = HKQuantityType.quantityType(forIdentifier: .vo2Max) else {
+        promise.reject("HEALTH_UNAVAILABLE", "Cardio fitness is unavailable."); return
+      }
+      let end = Date()
+      let start = Calendar.current.date(byAdding: .day, value: -365, to: end)!
+      let predicate = HKQuery.predicateForSamples(withStart: start, end: end, options: .strictStartDate)
+      let query = HKSampleQuery(sampleType: vo2, predicate: predicate, limit: 500,
+        sortDescriptors: [NSSortDescriptor(key: HKSampleSortIdentifierEndDate, ascending: false)]) { _, samples, error in
+        if let error = error { promise.reject("HEALTH_READ", error.localizedDescription); return }
+        let unit = HKUnit(from: "ml/kg/min")
+        let formatter = ISO8601DateFormatter()
+        let rows: [[String: Any]] = (samples as? [HKQuantitySample] ?? []).compactMap { sample in
+          let source = sample.sourceRevision.source
+          let bundle = source.bundleIdentifier.lowercased()
+          guard bundle.hasPrefix("com.apple.") || bundle.hasPrefix("com.garmin.") || bundle.hasPrefix("com.ouraring.") || bundle.hasPrefix("com.whoop.") else { return nil }
+          let value = sample.quantity.doubleValue(for: unit)
+          guard value.isFinite, value > 0 else { return nil }
+          return ["id": sample.uuid.uuidString.lowercased(), "sourceId": source.bundleIdentifier,
+                  "sourceName": source.name, "date": formatter.string(from: sample.endDate), "value": value]
+        }
+        promise.resolve(rows)
+      }
+      self.health.execute(query)
+    }
     // A successful permission sheet does NOT establish read permission. Apple intentionally hides it.
     AsyncFunction("requestReadAccess") { (promise: Promise) in
       guard HKHealthStore.isHealthDataAvailable() else {

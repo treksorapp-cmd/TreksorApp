@@ -26,7 +26,7 @@ export default {
         ITSAppUsesNonExemptEncryption: false,
         NSAlarmKitUsageDescription: "Schedule the wake-up time and sound you choose, including system alerts on a paired Apple Watch.",
         NSHealthUpdateUsageDescription: "Treksor requests permission to save workouts you choose to record to Apple Health. Your health data is only updated with your permission.",
-        NSHealthShareUsageDescription: "Read workouts and optional sleep records from Apple Health so you can review your movement and rest. Each import is uploaded to your private Treksor account only after you review and choose to save it.",
+        NSHealthShareUsageDescription: "Read workouts, optional sleep records and optional cardio fitness (VO2 max) from Apple Health. Workout and sleep imports are saved to your private Treksor account only after confirmation. Cardio fitness readings stay on your iPhone.",
         NSPhotoLibraryUsageDescription:
           "This app needs access to your photo library to let you pick and upload images.",
         NSCameraUsageDescription:
