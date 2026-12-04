@@ -1,6 +1,7 @@
 import UnreadBadge from "@/components/UnreadBadge";
 import { useNotificationStore } from "@/store/notification-store";
-import { pillarUnreadCounts } from "@/lib/pillar-navigation";
+import { useArticleStore } from "@/store/article-store";
+import { articleUnreadCounts, pillarUnreadCounts } from "@/lib/pillar-navigation";
 import { ReactNode, useEffect, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Image } from 'expo-image';
@@ -21,7 +22,11 @@ export default function AppFrame({children,enabled}:{children:ReactNode;enabled:
   const [headerHeight,setHeaderHeight]=useState(0);
   const user=useAuthStore(state=>state.user);
   const inbox=useNotificationStore();
-  const pillarCounts=pillarUnreadCounts(inbox.ready && inbox.owner===user?.id ? inbox.items : []);
+  const articles=useArticleStore(state=>state.articles);
+  const ready=inbox.ready && inbox.owner===user?.id;
+  const pillarCounts=pillarUnreadCounts(ready ? inbox.items.filter(item=>item.kind!=="article") : []);
+  const articleCounts=articleUnreadCounts(ready ? articles : {});
+  for(const key of Object.keys(pillars) as PillarKey[]) pillarCounts[key]+=articleCounts[key];
   const totalPillarUnread=Object.values(pillarCounts).reduce((sum,count)=>sum+count,0);
   useEffect(()=>setPicker(false),[pathname]);
   const visible=enabled&&trail.visible;
