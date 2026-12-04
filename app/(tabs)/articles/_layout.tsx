@@ -5,7 +5,7 @@ import { Stack } from "expo-router";
 export default function ArticlesLayout() {
   return (
     <Stack
-      screenOptions={{
+      screenOptions={{gestureEnabled:true,fullScreenGestureEnabled:false,gestureDirection:"horizontal",
         headerShown: false,
         animation:"ios_from_right",
         contentStyle: {

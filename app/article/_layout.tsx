@@ -4,7 +4,7 @@ import { Stack } from "expo-router";
 export default function ArticleLayout() {
   return (
     <Stack
-      screenOptions={{
+      screenOptions={{gestureEnabled:true,fullScreenGestureEnabled:false,gestureDirection:"horizontal",
         headerShown:false,
         contentStyle: {
           backgroundColor: colors.background,

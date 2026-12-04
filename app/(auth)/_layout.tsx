@@ -21,7 +21,7 @@ export default function AuthLayout() {
         imageStyle={styles.imageStyle}
       >
           <Stack
-            screenOptions={{
+            screenOptions={{gestureEnabled:true,fullScreenGestureEnabled:false,gestureDirection:"horizontal",
               headerShown: false,
               headerTransparent: true,
               headerStyle: {
