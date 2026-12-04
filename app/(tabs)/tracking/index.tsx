@@ -21,7 +21,7 @@ import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import { ImageBackground } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { router, useFocusEffect } from "expo-router";
-import { onMainTabRepeat } from "@/lib/navigation-frame-context";
+import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
 import { StatusBar } from "expo-status-bar";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import BodyPageHeading from "@/components/BodyPageHeading";
@@ -43,12 +43,11 @@ import { colors, layout, type } from "@/theme/architect";
 
 export default function TrackingScreen() {
   const insets = useSafeAreaInsets();
-  const tabBarHeight = Platform.OS==='ios'?94:60+insets.bottom;
+  const tabBarHeight = useBottomTabBarHeight();
   const health = useProgressHealth();
   const scroll = useRef<ScrollView>(null);
   const instantScroll = useRef({scrollToTop:()=>scroll.current?.scrollTo({y:0,animated:false})});
   useScrollToTop(instantScroll);
-  useEffect(()=>onMainTabRepeat(tab=>{if(tab==='tracking')instantScroll.current.scrollToTop()}),[]);
   useFocusEffect(useCallback(()=>{scroll.current?.scrollTo({y:0,animated:false})},[]));
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
   const dayFromCalendar=useRef(false);

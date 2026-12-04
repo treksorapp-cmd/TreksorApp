@@ -1,5 +1,4 @@
 import { useScrollToTop } from "@react-navigation/native";
-import { onMainTabRepeat } from "@/lib/navigation-frame-context";
 import UnreadBadge from "@/components/UnreadBadge";
 import { useNotificationStore } from "@/store/notification-store";
 import { useAuthStore } from "@/store/auth-store";
@@ -55,7 +54,6 @@ const pillars: { name: string; subtitle: string; route: Href; image: number; ico
 export default function HomeScreen() {
   const mainScrollRef=useRef<ScrollView>(null);
   useScrollToTop(mainScrollRef);
-  useEffect(()=>onMainTabRepeat(tab=>{if(tab==='home')mainScrollRef.current?.scrollTo({y:0,animated:false})}),[]);
   // AppFrame already owns the top safe area when the fixed route is visible.
   // Counting it again here produced the large empty band above the brand.
   const hasFixedHeader=useFixedRouteHeader();
