@@ -70,7 +70,6 @@ function ActivityTrend({ days, period, awaitingRecords=false, weekDates }: { day
       </>}
     </Svg>
     <View style={s.trendAxis}><Text style={s.trendAxisText}>{dateLabel(first)}</Text><Text style={s.trendAxisText}>{dateLabel(last)}</Text></View>
-    <Text style={s.trendFootnote}>{grouped?'Share of elapsed days with activity per 7-day group':'Active day = high · no activity = low'}</Text>
   </View>;
 }
 
@@ -153,7 +152,6 @@ export default function ProgressSummary({ children, unavailable=false, awaitingR
           <View style={s.monthlyPanel}>
             <Text style={s.trendTitle}>ACTIVE DAYS BY MONTH</Text>
             <MonthlyBars months={monthBuckets} awaitingRecords={awaitingRecords}/>
-            <Text style={s.trendFootnote}>Bars: share of active days · numbers: active days</Text>
           </View>
         ) : (
           <View style={s.calendar}>

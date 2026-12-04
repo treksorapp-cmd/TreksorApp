@@ -45,9 +45,9 @@ export default function ExerciseReminderSettings({owner}:{owner:string}){
   if(!owner||Platform.OS==="web")return null;
   return <View style={s.card}>
     <TouchableOpacity accessibilityRole="button" accessibilityState={{expanded:open}} onPress={()=>setOpen(v=>!v)} style={s.row}>
-      <Icon name="notifications-outline" size={20} color={colors.gold}/>
-      <View style={s.flex}><Text style={s.title}>Daily activity reminder</Text><Text style={type.caption}>{!ready?"Checking settings…":!value.enabled?"Off":scheduled?timeText(value)+" · Every day":"Notifications not scheduled"}</Text></View>
-      <Icon name={open?"chevron-up":"chevron-down"} size={18} color={colors.muted}/>
+      <Icon name="notifications-outline" size={20} color={colors.background}/>
+      <View style={s.flex}><Text style={s.title}>Daily activity reminder</Text><Text style={s.headerCaption}>{!ready?"Checking settings…":!value.enabled?"Off":scheduled?timeText(value)+" · Every day":"Notifications not scheduled"}</Text></View>
+      <Icon name={open?"chevron-up":"chevron-down"} size={18} color={colors.background}/>
     </TouchableOpacity>
     {open&&<View style={s.details}>
       <View style={s.row}><Text style={[type.body,s.flex]}>Remind me every evening</Text><Switch accessibilityLabel="Daily activity reminder" value={value.enabled} disabled={!ready||busy} onValueChange={enabled=>void save({...value,enabled},enabled)} trackColor={{true:colors.gold,false:colors.surfaceRaised}}/></View>
@@ -60,9 +60,9 @@ export default function ExerciseReminderSettings({owner}:{owner:string}){
   </View>;
 }
 const s=StyleSheet.create({
- card:{backgroundColor:colors.surface,borderWidth:1,borderColor:colors.border,borderRadius:16,padding:14,marginTop:8},
+ card:{backgroundColor:colors.gold,borderWidth:1,borderColor:colors.gold,borderRadius:16,padding:14,marginTop:8},
  row:{flexDirection:"row",alignItems:"center",gap:10,minHeight:44},flex:{flex:1},
- title:{color:colors.text,fontSize:15,fontWeight:"600"},details:{gap:10,paddingTop:10,borderTopWidth:1,borderTopColor:colors.border,marginTop:8},
+ title:{color:colors.background,fontSize:15,fontWeight:"700"},headerCaption:{...type.caption,color:"#292319"},details:{gap:10,padding:12,backgroundColor:colors.surface,borderRadius:12,marginTop:8},
  input:{flex:1,minHeight:44,color:colors.text,backgroundColor:colors.background,borderWidth:1,borderColor:colors.border,borderRadius:10,paddingHorizontal:12,fontSize:16},
  save:{backgroundColor:colors.gold,borderRadius:10,minHeight:44,paddingHorizontal:18,justifyContent:"center"},saveText:{color:colors.background,fontSize:14,fontWeight:"700"},link:{color:colors.gold,fontSize:14,fontWeight:"600",paddingVertical:6},
 });
