@@ -28,8 +28,6 @@ const primaryTutorials: Record<string, keyof typeof sections> = {
   '/purpose': 'purpose',
   '/community': 'community',
   '/chat': 'chat',
-  '/tracking': 'tracking',
-  '/progress': 'progress',
 };
 function pageInfo(path: string) {
   const normalized = '/' + path.split('/').filter(part => part && !/^\\(.*\\)$/.test(part)).join('/');
