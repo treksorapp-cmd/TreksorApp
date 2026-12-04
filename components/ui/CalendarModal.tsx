@@ -12,6 +12,7 @@ import { Dimensions, Modal, Animated as RNAnimated, StyleSheet, Text, TouchableO
 const { width } = Dimensions.get("window")
 
 interface CalendarModalProps {
+  animationType?: 'none' | 'slide' | 'fade';
   visible: boolean
   onClose: () => void
   onDateSelect: (date: string) => void
@@ -20,7 +21,7 @@ interface CalendarModalProps {
   onDismiss?: () => void
 }
 
-export default function CalendarModal({ visible, onClose, onDateSelect, selectedDate, maxDate, onDismiss }: CalendarModalProps) {
+export default function CalendarModal({ visible, onClose, onDateSelect, selectedDate, maxDate, onDismiss, animationType='fade' }: CalendarModalProps) {
   const insets=useSafeAreaInsets();
   const [currentMonth, setCurrentMonth] = useState(new Date())
 
@@ -102,7 +103,7 @@ export default function CalendarModal({ visible, onClose, onDateSelect, selected
   const days = getDaysInMonth(currentMonth)
 
   return (
-    <Modal visible={visible} transparent animationType="fade" statusBarTranslucent onRequestClose={onClose} onDismiss={onDismiss}>
+    <Modal visible={visible} transparent animationType={animationType} statusBarTranslucent onRequestClose={onClose} onDismiss={onDismiss}>
       <BlurView intensity={20} style={[styles.overlay,{paddingTop:insets.top+12,paddingBottom:insets.bottom+12}]}>
         <RNAnimated.View style={[styles.modalContainer]}>
           <LinearGradient
