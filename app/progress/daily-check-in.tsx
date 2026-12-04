@@ -44,7 +44,7 @@ export default function DailyCheckIn(){
 
    <View style={{backgroundColor:colors.surface,borderWidth:1,borderColor:colors.border,borderRadius:18,padding:18,marginTop:27}}>
     <Text style={{color:colors.text,fontWeight:"700",fontSize:16}}>Your mood</Text>
-    <Text style={{color:colors.muted,fontSize:14,lineHeight:17,marginTop:4}}>Choose the one that feels closest right now.</Text>
+    <Text style={{color:colors.muted,fontSize:14,lineHeight:18,marginTop:4}}>Choose the one that feels closest right now.</Text>
 
     <View style={{flexDirection:"row",gap:7,marginTop:17}}>
      {MOODS.map((label,i)=>{
@@ -60,14 +60,14 @@ export default function DailyCheckIn(){
         borderWidth:selected?2:1,borderColor:selected?colors.gold:colors.border,
         opacity:pressed&&!selected?0.82:1
        })}>
-       <Text style={{color:selected?"#17130A":colors.text,fontSize:13,fontWeight:selected?"800":"600"}}>{label}</Text>
+       <Text style={{color:selected?"#17130A":colors.text,fontSize:14,fontWeight:selected?"800":"600"}}>{label}</Text>
        {selected?<Ionicons name="checkmark" size={14} color="#17130A" style={{marginTop:4}}/>:null}
       </Pressable>
      })}
     </View>
 
     <Text style={{color:colors.text,fontWeight:"700",fontSize:16,marginTop:27,marginBottom:5}}>A thought for today</Text>
-    <Text style={{color:colors.muted,fontSize:14,lineHeight:17,marginBottom:12}}>Optional. One sentence is enough.</Text>
+    <Text style={{color:colors.muted,fontSize:14,lineHeight:18,marginBottom:12}}>Optional. One sentence is enough.</Text>
     <TextInput
      multiline value={note} onChangeText={v=>{setNote(v);setSaved(false)}}
      placeholder="What's on your mind?" placeholderTextColor={colors.muted}

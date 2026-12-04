@@ -311,16 +311,16 @@ export default function ProfileScreen() {
 
 const styles = StyleSheet.create({
   personalSection:{paddingHorizontal:20,paddingTop:22,paddingBottom:8},
-  personalEyebrow:{color:colors.gold,fontSize:10,fontWeight:"800",letterSpacing:1.7},
+  personalEyebrow:{color:colors.gold,fontSize:12,fontWeight:"800",letterSpacing:1.7},
   personalHeading:{color:colors.text,fontSize:22,lineHeight:28,fontWeight:"700",marginTop:6,marginBottom:15},
   personalCards:{gap:12},
   personalCard:{backgroundColor:colors.surface,borderWidth:1,borderColor:colors.border,borderRadius:18,padding:18,gap:9},
   personalTop:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",marginBottom:3},
   personalIcon:{width:43,height:43,borderRadius:12,backgroundColor:"rgba(215,184,119,.10)",alignItems:"center",justifyContent:"center"},
   personalTitle:{color:colors.text,fontSize:20,fontWeight:"700",letterSpacing:-.2},
-  personalDescription:{color:colors.secondary,fontSize:13,lineHeight:19},
+  personalDescription:{color:colors.secondary,fontSize:14,lineHeight:19},
   personalFoot:{flexDirection:"row",alignItems:"center",gap:7,marginTop:6,paddingTop:12,borderTopWidth:1,borderTopColor:colors.border},
-  personalFootText:{color:colors.gold,fontSize:10,fontWeight:"800",letterSpacing:1.1},
+  personalFootText:{color:colors.gold,fontSize:12,fontWeight:"800",letterSpacing:1.1},
   guideItem:{marginHorizontal:20,marginTop:12,minHeight:54,borderRadius:14,borderWidth:1,borderColor:colors.border,backgroundColor:colors.surface,flexDirection:"row",alignItems:"center",gap:12,paddingHorizontal:16},
   guideTitle:{color:colors.text,fontSize:14,fontWeight:"600"},
   container: {

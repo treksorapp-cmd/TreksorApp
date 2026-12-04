@@ -47,13 +47,13 @@ export default function MindJournalScreen(){
 }
 const styles=StyleSheet.create({
  screen:{flex:1,backgroundColor: colors.background},content:{padding:22,paddingBottom:80},
- eyebrow:{...type.eyebrow},heading: { ...type.page, marginTop: 10 },subtitle:{color:"#A1A1AA",fontSize:13,lineHeight:20,marginTop:7},
+ eyebrow:{...type.eyebrow},heading: { ...type.page, marginTop: 10 },subtitle:{color:"#A1A1AA",fontSize:14,lineHeight:20,marginTop:7},
  card:{backgroundColor: colors.surface,borderRadius:18,borderWidth:1,borderColor:"#38302A",padding:18,marginTop:22},
- section:{color:"#F5F4F1",fontSize:18,lineHeight:25,fontWeight:"600",marginBottom:10},date:{color:"#D7B877",fontSize:13,marginBottom:12},
+ section:{color:"#F5F4F1",fontSize:18,lineHeight:25,fontWeight:"600",marginBottom:10},date:{color:"#D7B877",fontSize:14,marginBottom:12},
  moods:{flexDirection:"row",flexWrap:"wrap",gap:7,marginVertical:12},mood:{paddingHorizontal:10,paddingVertical:10,borderRadius:10,backgroundColor: colors.surfaceRaised,borderWidth:1,borderColor:"#414141"},
- active:{backgroundColor:"#D7B877",borderColor:"#D7B877"},moodText:{color:"#E5E5E5",fontSize:12},activeText:{color:"#101010",fontWeight:"700"},
+ active:{backgroundColor:"#D7B877",borderColor:"#D7B877"},moodText:{color:"#E5E5E5",fontSize:14},activeText:{color:"#101010",fontWeight:"700"},
  input:{minHeight:130,backgroundColor:colors.surface,borderRadius:12,color:"#fff",padding:14,fontSize:15},
- privacy:{color:"#929292",fontSize:11,marginTop:12},button:{backgroundColor:"#D7B877",padding:15,borderRadius:12,alignItems:"center",marginTop:18},buttonText:{color:"#101010",fontWeight:"800"},
+ privacy:{color:"#929292",fontSize:13,marginTop:12},button:{backgroundColor:"#D7B877",padding:15,borderRadius:12,alignItems:"center",marginTop:18},buttonText:{color:"#101010",fontWeight:"800"},
  period:{paddingHorizontal:12,paddingVertical:10,borderRadius:10,backgroundColor: colors.surfaceRaised},average:{fontSize:40,color:"#D7B877",fontWeight:"700",marginTop:8},outOf:{fontSize:18,color:"#aaa"},
  history:{backgroundColor: colors.surface,padding:16,borderRadius:12,marginBottom:9,flexDirection:"row",justifyContent:"space-between"},arrow:{color:"#D7B877",fontSize:24},return:{color:"#D7B877",marginTop:20}
 })

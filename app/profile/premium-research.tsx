@@ -14,7 +14,7 @@ export default function PremiumResearchScreen(){
      <Ionicons name="arrow-back" color={colors.text} size={24}/>
    </TouchableOpacity>
    <BodyPageHeading title="Shape Treksor" trail="OPTIONAL FEEDBACK" subtitle="Tell us what would earn a place in your daily routine." style={{paddingHorizontal:0}}/>
-   <Text style={{color:colors.muted,fontSize:13,lineHeight:20,marginTop:14,marginBottom:8}}>This is product research, not a subscription or purchase. Nothing is charged.</Text>
+   <Text style={{color:colors.muted,fontSize:14,lineHeight:20,marginTop:14,marginBottom:8}}>This is product research, not a subscription or purchase. Nothing is charged.</Text>
    <PremiumInterestCard/>
  </ScrollView>;
 }

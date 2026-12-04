@@ -290,7 +290,7 @@ const styles = StyleSheet.create({
   },
   helperText: {
     color: "#AAAAAA",
-    fontSize: 12,
+    fontSize: 14,
     marginTop: 4,
     marginLeft: 4,
   },
