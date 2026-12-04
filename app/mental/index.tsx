@@ -12,26 +12,26 @@ import {colors,navyOverlay} from "@/theme/architect";
 
 function LatestMindArticle(){
  const catalogue=useArticleStore(s=>s.articles);
- const articles=catalogue.Mind||[];
+ const articles=useMemo(()=>{const unique=new Map<string,(typeof catalogue)[string][number]>();for(const article of Object.values(catalogue).flat()){const previous=unique.get(article._id);unique.set(article._id,{...article,isRead:!!article.isRead||!!previous?.isRead});}return [...unique.values()]},[catalogue]);
  const unread=useMemo(()=>Object.values(articleUnreadCounts(catalogue)).reduce((total,count)=>total+count,0),[catalogue]);
  const fetchArticles=useArticleStore(s=>s.fetchArticles);
  const loading=useArticleStore(s=>s.loading);
  useFocusEffect(useCallback(()=>{void fetchArticles("category=all&page=1")},[fetchArticles]));
  const latest=useMemo(()=>[...articles].sort((a,b)=>{
-  const ad=a.date?Date.parse(a.date):0,bd=b.date?Date.parse(b.date):0;
-  return (Number.isFinite(bd)?bd:0)-(Number.isFinite(ad)?ad:0);
+  const ad=Date.parse(a.date||a.createdAt||"")||0,bd=Date.parse(b.date||b.createdAt||"")||0;
+  return bd-ad||(Date.parse(b.createdAt||"")||0)-(Date.parse(a.createdAt||"")||0)||a._id.localeCompare(b._id);
  })[0],[articles]);
  return <View style={s.wrapper}>
   <View style={s.header}><Text style={s.heading}>New to Explore</Text></View>
-  {latest?<TouchableOpacity accessibilityRole="button" accessibilityLabel={`Read ${latest.title}`} activeOpacity={.88} onPress={()=>router.push({pathname:"/mental/articles/[id]",params:{id:latest._id,category:"Mind"}})} style={s.feature}>
-    {latest.image?<Image source={{uri:latest.image}} contentFit="cover" style={StyleSheet.absoluteFill}/>:<Image source={require("@/assets/images/mental-home-bg.jpeg")} contentFit="cover" style={StyleSheet.absoluteFill}/>}
+  {latest?<TouchableOpacity accessibilityRole="button" accessibilityLabel={`Read ${latest.title}`} activeOpacity={.88} onPress={()=>router.push({pathname:"/mental/articles/[id]",params:{id:latest._id,category:latest.category}})} style={s.feature}>
+    {latest.image?<Image source={{uri:latest.image.startsWith("http")?latest.image:`https://app.treksor.com/${latest.image.replace(/^\//,"")}`}} contentFit="cover" style={StyleSheet.absoluteFill}/>:<Image source={require("@/assets/images/mental-home-bg.jpeg")} contentFit="cover" style={StyleSheet.absoluteFill}/>}
     <LinearGradient colors={[navyOverlay(.1),navyOverlay(.72),navyOverlay(.97)]} locations={[0,.42,1]} style={StyleSheet.absoluteFill}/>
     <View style={s.featureBadges}><View style={s.imageLabel}><Text style={s.imageLabelText}>FEATURED READING</Text></View>{!latest.isRead&&<View style={s.newBadge}><Text style={s.newText}>NEW</Text></View>}</View>
     <View style={s.featureCopy}><Text style={s.title} numberOfLines={2}>{latest.title}</Text>
      {!!(latest.description||latest.body)&&<Text style={s.excerpt} numberOfLines={3}>{(latest.description||latest.body).replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim()}</Text>}
      <View style={s.read}><Text style={s.readText}>READ ARTICLE</Text><Ionicons name="arrow-forward" color={colors.gold} size={17}/></View>
     </View>
-   </TouchableOpacity>:<TouchableOpacity accessibilityRole="button" onPress={()=>router.push("/mental/articles")} style={s.empty}><Ionicons name="reader-outline" size={23} color={colors.gold}/><Text style={s.emptyText}>{loading?"Loading the latest article…":"Explore the Mind articles library"}</Text><Ionicons name="arrow-forward" color={colors.gold} size={18}/></TouchableOpacity>}
+   </TouchableOpacity>:<TouchableOpacity accessibilityRole="button" onPress={()=>router.push({pathname:"/mental/articles",params:{initialCategory:"All Articles",entry:String(Date.now())}})} style={s.empty}><Ionicons name="reader-outline" size={23} color={colors.gold}/><Text style={s.emptyText}>{loading?"Loading the latest article…":"Explore all articles"}</Text><Ionicons name="arrow-forward" color={colors.gold} size={18}/></TouchableOpacity>}
   <TouchableOpacity accessibilityRole="button" accessibilityLabel={`View all articles${unread>0?`, ${unread} unread`:""}`} activeOpacity={.86} onPress={()=>router.push("/mental/articles")} style={s.all}><Text style={s.allText}>VIEW ALL ARTICLES</Text><UnreadBadge count={unread} label="unread articles"/><Ionicons name="arrow-forward" size={19} color={colors.background}/></TouchableOpacity>
  </View>;
 }

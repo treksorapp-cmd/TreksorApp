@@ -44,12 +44,12 @@ export default function ArticlesScreen({ mode = "tab", category = "All Articles"
   const [popularity,setPopularity]=useState<Record<string,{opens:number;reads:number}>>({});
   useEffect(()=>{fetchArticlePopularity().then(setPopularity)},[activeTab]);
   const sortedArticles=useMemo(()=>[...(articles[activeCategory]||[])].sort((a,b)=>{
-    const date=(item:Article)=>Date.parse(item.createdAt||item.date||"")||0;
+    const date=(item:Article)=>Date.parse(item.date||item.createdAt||"")||0;
     if(activeTab==="popular"){
       const score=(item:Article)=>{const stats=popularity[item._id];return (stats?.reads||0)*3+(stats?.opens||0)};
       return score(b)-score(a)||date(b)-date(a)||a._id.localeCompare(b._id);
     }
-    return date(b)-date(a)||a._id.localeCompare(b._id);
+    return date(b)-date(a)||(Date.parse(b.createdAt||"")||0)-(Date.parse(a.createdAt||"")||0)||a._id.localeCompare(b._id);
   }),[articles,activeCategory,activeTab,popularity]);
   const categories = ["All Articles", "Body", "Mind", "Balance", "Purpose"]
   const counts = useMemo(()=>articleUnreadCounts(articles),[articles]);

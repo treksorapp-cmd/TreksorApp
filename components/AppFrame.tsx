@@ -28,7 +28,10 @@ export default function AppFrame({children,enabled}:{children:ReactNode;enabled:
   const pillarCounts=pillarUnreadCounts(ready ? inbox.items.filter(item=>item.kind!=="article") : []);
   const articleCounts=articleUnreadCounts(ready ? articles : {});
   for(const key of Object.keys(pillars) as PillarKey[]) pillarCounts[key]+=articleCounts[key];
+  // The Mind library contains articles from every pillar. Mirror the library count
+  // on Mind without counting those same articles twice on the main menu icon.
   const totalPillarUnread=Object.values(pillarCounts).reduce((sum,count)=>sum+count,0);
+  pillarCounts.mind+=articleCounts.body+articleCounts.balance+articleCounts.purpose;
   useEffect(()=>setPicker(false),[pathname]);
   const visible=enabled&&trail.visible;
   const routeSegments=segments.filter(segment=>!segment.startsWith('('));
