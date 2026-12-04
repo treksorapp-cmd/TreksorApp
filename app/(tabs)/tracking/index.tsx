@@ -21,6 +21,7 @@ import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import { ImageBackground } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
+import DailyHealthMetrics from "@/components/progress/DailyHealthMetrics";
 import CardioFitnessCard from "@/components/progress/CardioFitnessCard";
 import ExerciseReminderSettings from "@/components/progress/ExerciseReminderSettings";
 import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
@@ -205,6 +206,7 @@ export default function TrackingScreen() {
           {<TouchableOpacity accessibilityRole="button" onPress={()=>router.push("/spiritual")} style={{backgroundColor:colors.surface,borderWidth:1,borderColor:colors.border,borderRadius:16,padding:16,marginTop:12,marginBottom:0,gap:6,minHeight:120}}><Text style={type.eyebrow}>BALANCE · MEDITATION</Text><Text style={type.section}>{balanceStats?`${balanceStats.sessions} saved sessions · ${balanceStats.streak} day streak`:"— saved sessions · — day streak"}</Text><Text style={type.caption}>View your meditation history in My Balance</Text></TouchableOpacity>}
           <ExerciseReminderSettings key={userId||""} owner={userId||""}/>
         </ProgressSummary>
+        <DailyHealthMetrics key={"metrics-"+(userId||"")} owner={userId||""} reload={reload}/>
         <CardioFitnessCard key={userId||""} owner={userId||""} reload={reload}/>
       </> : <>
         {!ownReady&&extras.accountError&&<TouchableOpacity accessibilityRole="button" onPress={refresh}><Text style={styles.error}>Some records unavailable · Retry</Text></TouchableOpacity>}

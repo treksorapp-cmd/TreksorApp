@@ -8,6 +8,39 @@ public class TreksorHealthModule: Module {
     Name("TreksorHealth")
     Function("isAvailable") { HKHealthStore.isHealthDataAvailable() }
     Function("supportsExpandedSources") { true }
+    AsyncFunction("requestMetricAccess") { (metric: String, promise: Promise) in
+      guard HKHealthStore.isHealthDataAvailable(), let spec = Self.metric(metric) else {
+        promise.reject("HEALTH_UNAVAILABLE", "Metric unavailable."); return
+      }
+      self.health.requestAuthorization(toShare: [], read: [spec.0]) { success, error in
+        if let error = error { promise.reject("HEALTH_PERMISSION", error.localizedDescription) }
+        else { promise.resolve(success) }
+      }
+    }
+    AsyncFunction("readMetric") { (metric: String, promise: Promise) in
+      guard HKHealthStore.isHealthDataAvailable(), let spec = Self.metric(metric) else {
+        promise.reject("HEALTH_UNAVAILABLE", "Metric unavailable."); return
+      }
+      let now = Date(), start = Calendar.current.startOfDay(for: now)
+      let predicate = HKQuery.predicateForSamples(withStart: start, end: now, options: .strictStartDate)
+      let formatter = ISO8601DateFormatter()
+      if metric == "heartRate" {
+        let query = HKSampleQuery(sampleType: spec.0, predicate: predicate, limit: 1, sortDescriptors: [NSSortDescriptor(key: HKSampleSortIdentifierEndDate, ascending: false)]) { _, samples, error in
+          if let error = error { promise.reject("HEALTH_READ", error.localizedDescription); return }
+          guard let sample = samples?.first as? HKQuantitySample else { promise.resolve(nil); return }
+          promise.resolve(["value": sample.quantity.doubleValue(for: spec.1), "date": formatter.string(from: sample.endDate), "source": sample.sourceRevision.source.name])
+        }
+        self.health.execute(query)
+      } else {
+        // Use HealthKit's aggregate rather than adding individual device samples.
+        let query = HKStatisticsQuery(quantityType: spec.0, quantitySamplePredicate: predicate, options: .cumulativeSum) { _, result, error in
+          if let error = error { promise.reject("HEALTH_READ", error.localizedDescription); return }
+          guard let sum = result?.sumQuantity() else { promise.resolve(nil); return }
+          promise.resolve(["value": sum.doubleValue(for: spec.1), "date": formatter.string(from: now), "source": "Apple Health"])
+        }
+        self.health.execute(query)
+      }
+    }
     AsyncFunction("requestCardioFitnessAccess") { (promise: Promise) in
       guard HKHealthStore.isHealthDataAvailable(), let vo2 = HKQuantityType.quantityType(forIdentifier: .vo2Max) else {
         promise.reject("HEALTH_UNAVAILABLE", "Cardio fitness is unavailable."); return
@@ -120,6 +153,18 @@ public class TreksorHealthModule: Module {
       }
       self.health.execute(query)
     }
+  }
+  private static func metric(_ name: String) -> (HKQuantityType, HKUnit)? {
+    let identifier: HKQuantityTypeIdentifier
+    let unit: HKUnit
+    switch name {
+      case "steps": identifier = .stepCount; unit = .count()
+      case "heartRate": identifier = .heartRate; unit = HKUnit.count().unitDivided(by: .minute())
+      case "activeCalories": identifier = .activeEnergyBurned; unit = .kilocalorie()
+      default: return nil
+    }
+    guard let quantity = HKQuantityType.quantityType(forIdentifier: identifier) else { return nil }
+    return (quantity, unit)
   }
   private static func kind(_ type: HKWorkoutActivityType) -> String {
     switch type {
