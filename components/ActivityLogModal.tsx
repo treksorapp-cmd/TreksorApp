@@ -6,8 +6,8 @@ import { useTrackingStore } from "@/store/tracking-store";
 import { applyTrackerDay, dayKey, displayDay, isScheduled, trackerCompletion } from "@/lib/progress-metrics";
 import type { TrackingCategory } from "@/types/tracking";
 import { colors, surface, type, navyOverlay } from "@/theme/architect";
-interface Props { visible: boolean; onClose: () => void; selectedDate: string; selectedCategory?: string; onCreate?: () => void; onDismiss?: () => void }
-export default function ActivityLogModal({ visible, onClose, selectedDate, selectedCategory, onCreate, onDismiss }: Props) {
+interface Props { animationType?: 'none' | 'slide' | 'fade'; visible: boolean; onClose: () => void; selectedDate: string; selectedCategory?: string; onCreate?: () => void; onDismiss?: () => void }
+export default function ActivityLogModal({ visible, onClose, selectedDate, selectedCategory, onCreate, onDismiss, animationType='slide' }: Props) {
   const insets = useSafeAreaInsets();
   const [trackers, setTrackers] = useState<TrackingCategory[]>([]);
   const [checked, setChecked] = useState<Record<string, Record<string, boolean>>>({});
@@ -36,7 +36,7 @@ export default function ActivityLogModal({ visible, onClose, selectedDate, selec
       { text: "Delete", style: "destructive", onPress: () => { useTrackingStore.getState().deleteTrackingCategory(selectedCategory); onClose(); } },
     ]);
   };
-  return <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} onDismiss={onDismiss}>
+  return <Modal visible={visible} transparent animationType={animationType} onRequestClose={onClose} onDismiss={onDismiss}>
     <View style={[styles.overlay, { paddingTop: insets.top + 20 }]}><View style={[styles.sheet, { paddingBottom: insets.bottom + 20 }]}>
       <View style={styles.header}><View style={styles.flex}><Text style={styles.eyebrow}>PERSONAL TRACKERS · MANUAL</Text><Text style={styles.title}>Log your actions</Text></View><TouchableOpacity accessibilityRole="button" accessibilityLabel="Close tracker log" onPress={onClose} style={styles.close}><Ionicons name="close" size={24} color={colors.text}/></TouchableOpacity></View>
       <ScrollView contentContainerStyle={styles.content}>
