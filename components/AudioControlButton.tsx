@@ -102,7 +102,7 @@ const styles = StyleSheet.create({
   progressText: {
     position: "absolute",
     bottom: -20,
-    fontSize: 10,
+    fontSize: 12,
     color: "#D7B877",
     fontWeight: "600",
     textAlign: "center",

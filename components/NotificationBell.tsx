@@ -43,7 +43,7 @@ export default function NotificationBell() {
             {inbox.ready && !items.length && <Text style={type.body}>You're all caught up.</Text>}
             {items.map(item=><View key={item.id} style={{backgroundColor:colors.surfaceRaised,borderRadius:12,padding:14,gap:8}}>
               <Pressable accessibilityRole="button" onPress={()=>go(item)} style={{flexDirection:"row",gap:10,alignItems:"center",minHeight:44}}><UnreadBadge dot/><View style={{flex:1}}><Text style={type.eyebrow}>{item.kind === "thought" ? "POWER THOUGHT" : item.kind.toUpperCase()}</Text><Text style={[type.body,{color:colors.text}]} numberOfLines={3}>{item.title}</Text></View><BrandIcon name="chevron-forward" size={18} color={colors.gold}/></Pressable>
-              <Pressable accessibilityRole="button" accessibilityLabel={`Mark as read: ${item.title}`} onPress={()=>read(item)} style={{paddingVertical:12}}><Text style={{color:colors.gold,fontSize:12,fontWeight:"700"}}>MARK AS READ</Text></Pressable>
+              <Pressable accessibilityRole="button" accessibilityLabel={`Mark as read: ${item.title}`} onPress={()=>read(item)} style={{paddingVertical:12}}><Text style={{color:colors.gold,fontSize:14,fontWeight:"700"}}>MARK AS READ</Text></Pressable>
             </View>)}
           </ScrollView>
         </View>

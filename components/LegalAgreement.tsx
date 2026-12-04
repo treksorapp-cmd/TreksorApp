@@ -172,7 +172,7 @@ const styles = StyleSheet.create({
     borderTopColor: colors.border,
   },
   requiredNote: {
-    fontSize: 12,
+    fontSize: 14,
     color: "#AAAAAA",
     marginTop: 10,
     fontStyle: "italic",

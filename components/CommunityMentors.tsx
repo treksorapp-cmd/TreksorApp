@@ -23,7 +23,7 @@ const s = StyleSheet.create({
   copy: {flex:1, gap:2},
   statement: {...type.card, fontSize:16, lineHeight:21},
   body: {...type.body, fontSize:14, lineHeight:20},
-  caption: {...type.caption, fontSize:12, lineHeight:17},
+  caption: {...type.caption, fontSize:14, lineHeight:18},
   button: {backgroundColor:colors.gold, borderRadius:13, minHeight:46, padding:12, flexDirection:'row', alignItems:'center', justifyContent:'space-between', gap:12},
   buttonText: {color:colors.background, fontSize:15, fontWeight:'600', flexShrink:1},
 });

@@ -297,7 +297,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#4CAF50",
   },
   onlineText: {
-    fontSize: 12,
+    fontSize: 14,
     color: "#4CAF50",
   },
   minimizeButton: {
@@ -386,7 +386,7 @@ const styles = StyleSheet.create({
     alignSelf: "flex-start",
   },
   timestampText: {
-    fontSize: 10,
+    fontSize: 12,
     color: "#666",
   },
   typingContainer: {
@@ -425,7 +425,7 @@ const styles = StyleSheet.create({
   },
   quickActionText: {
     color: "#D7B877",
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: "500",
   },
   inputContainer: {

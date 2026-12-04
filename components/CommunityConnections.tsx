@@ -17,4 +17,4 @@ export default function CommunityConnections({city = ""}: {city?: string}) {
   </TouchableOpacity>)}
     </View>;
 }
-const styles = StyleSheet.create({ section: { marginVertical: 16, gap: 9 }, title: { ...type.section, lineHeight: 24 }, caption: { ...type.caption, fontSize: 13, lineHeight: 18 }, card: { ...surface.card, padding: 13, flexDirection: "row", alignItems: "center", gap: 12 }, icon: surface.icon, copy: { flex: 1, minWidth: 0 }, cardTitle: { ...type.card, fontSize: 16, lineHeight: 21 }, description: { ...type.caption, fontSize: 13, lineHeight: 18, marginTop: 2 } });
+const styles = StyleSheet.create({ section: { marginVertical: 16, gap: 9 }, title: { ...type.section, lineHeight: 24 }, caption: { ...type.caption, fontSize: 14, lineHeight: 18 }, card: { ...surface.card, padding: 13, flexDirection: "row", alignItems: "center", gap: 12 }, icon: surface.icon, copy: { flex: 1, minWidth: 0 }, cardTitle: { ...type.card, fontSize: 16, lineHeight: 21 }, description: { ...type.caption, fontSize: 14, lineHeight: 18, marginTop: 2 } });
