@@ -27,13 +27,35 @@ export default function Balance(){
  async function change(patch:Partial<BalanceData>){if(!owner||!own)return;try{const value=await updateBalance(owner,d=>({...d,...patch}));if(useAuthStore.getState().user?.id===owner)setData({owner,value})}catch{Alert.alert("Unable to save","Please try again.")}}
  const recommended=practices.find(p=>p.goal===own?.goal)||practices[0];
  const visible=tab==="Practices"?[]:tab==="Sleep"?[]:tab==="My Balance"?practices.filter(p=>own?.favorites.includes(p.id)):[];
- const summary=(tab==="Today"||tab==="My Balance")&&<View style={s.card}>
-  <View style={s.between}><Text style={type.card}>Consistency, without pressure.</Text><TouchableOpacity accessibilityLabel="Edit your practice goal" onPress={()=>setSettings(true)} style={{padding:10}}><Ionicons name="options-outline" color={colors.gold} size={22}/></TouchableOpacity></View>
-  <View style={s.between}>{[[stats?.streak??0,"Day streak"],[`${stats?.weekDays??0}/${own?.weeklyDays??3}`,"Days · last 7"],[stats?.sessions??0,"Sessions saved"]].map(([value,label])=><View key={label} style={{flex:1}}><Text style={s.value}>{value}</Text><Text style={type.caption}>{label}</Text></View>)}</View>
-  <View style={{flexDirection:"row",gap:7,marginVertical:14}}>{stats?.week.map(day=><View key={day.date} accessibilityLabel={`${day.date}: ${day.done?"practice recorded":"no practice recorded"}`} style={{flex:1,height:7,borderRadius:5,backgroundColor:day.done?colors.gold:colors.border}}/>)}</View>
-  <Text style={type.caption}>{(stats?.weekDays??0)>=(own?.weeklyDays??3)?"Your weekly intention is met. Make room for rest, too.":"A missed day does not erase what you have built. A streak includes yesterday while today is still open."}</Text>
-  <Text style={type.caption}>Saved guided meditations are included in your sessions and streak.</Text>
- </View>;
+ const target=own?.weeklyDays??3;
+ const done=stats?.weekDays??0;
+ const remaining=Math.max(0,target-done);
+ const todayDone=stats?.week[6]?.done??false;
+ const summary=(tab==="Today"||tab==="My Balance")&&<LinearGradient colors={[colors.surfaceRaised,colors.surface]} style={s.consistency}>
+  <View style={s.between}>
+   <View style={{flex:1,gap:4}}><Text style={[type.eyebrow,{color:colors.gold}]}>YOUR RHYTHM</Text><Text style={[type.section,{fontSize:22,lineHeight:28}]}>Consistency, without pressure.</Text></View>
+   <TouchableOpacity accessibilityRole="button" accessibilityLabel="Edit your practice goal" onPress={()=>setSettings(true)} style={s.consistencySettings}><Ionicons name="options-outline" color={colors.gold} size={21}/></TouchableOpacity>
+  </View>
+  <View style={s.weeklyIntention}>
+   <View style={s.between}>
+    <View style={{flex:1,gap:3}}><Text style={type.caption}>Weekly intention · last 7 days</Text><View style={{flexDirection:"row",alignItems:"baseline",gap:5}}><Text style={s.intentionValue}>{stats?done:"—"}</Text><Text style={s.intentionTarget}>/ {target} days</Text></View></View>
+    {stats&&remaining===0?<View style={s.goalMet}><Ionicons name="checkmark-circle" color={colors.success} size={19}/><Text style={s.goalMetText}>Goal met</Text></View>:<Text style={[type.caption,{color:colors.gold,textAlign:"right",flexShrink:1}]}>{stats?remaining+" "+(remaining===1?"day":"days")+" to your goal":"Checking history"}</Text>}
+   </View>
+   <View accessible accessibilityLabel={stats?`${done} of ${target} intended practice days`:"Practice history loading"} style={s.intentionTrack}><View style={[s.intentionFill,{width:`${stats?Math.min(1,done/Math.max(1,target))*100:0}%` as `${number}%`}]}/></View>
+   <View style={s.weekRow}>{Array.from({length:7},(_,i)=>{
+    const day=stats?.week[i],date=day?new Date(day.date+"T12:00:00"):new Date(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()-6+i,12),isToday=i===6;
+    return <View key={i} accessible accessibilityLabel={`${date.toLocaleDateString(undefined,{weekday:"long",month:"short",day:"numeric"})}: ${!stats?"history loading":day?.done?"practice recorded":"no practice recorded"}`} style={s.weekDay}>
+     <Text numberOfLines={1} style={[s.weekLabel,isToday&&{color:colors.gold}]}>{isToday?"Today":date.toLocaleDateString("en",{weekday:"short"})}</Text>
+     <View style={[s.weekCircle,day?.done&&s.weekDone,isToday&&s.weekToday]}>{day?.done?<Ionicons name="checkmark" size={16} color={colors.background}/>:<View style={s.weekDot}/>}</View>
+    </View>
+   })}</View>
+  </View>
+  <View style={s.consistencyMetrics}>
+   <View style={s.consistencyMetric}><Ionicons name="flame-outline" size={19} color={colors.gold}/><View style={{flex:1}}><Text style={s.metricNumber}>{stats?.streak??"—"}</Text><Text style={type.caption}>Day streak</Text></View></View>
+   <View style={s.consistencyMetric}><Ionicons name="checkmark-circle-outline" size={19} color={colors.gold}/><View style={{flex:1}}><Text style={s.metricNumber}>{stats?.sessions??"—"}</Text><Text style={type.caption}>Sessions saved</Text></View></View>
+  </View>
+  <View style={s.consistencyNote}><Ionicons name="leaf-outline" size={18} color={colors.gold}/><Text style={[type.caption,{flex:1,lineHeight:20}]}>{!stats?"Your saved practices will appear here.":todayDone?"You made time for yourself today.":remaining===0?"Your weekly intention is met. Make room for rest, too.":"A quiet moment is enough. Return whenever you are ready."}</Text></View>
+ </LinearGradient>;
  return <PillarMenuScreen title="Balance" trail="STILLNESS & PRESENCE" subtitle="Find your center. Build lasting calm." compactHeader>
   <PillarUpdates pillar="Balance"/>
   <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{marginTop:8,marginBottom:8}} contentContainerStyle={{paddingHorizontal:0,gap:8}}>{tabs.map(item=><TouchableOpacity key={item} onPress={()=>setTab(item)} accessibilityRole="tab" accessibilityState={{selected:tab===item}} style={[s.tab,tab===item&&s.selected]}><Text style={{color:tab===item?colors.gold:colors.secondary,fontWeight:"600",fontSize:14}}>{item}</Text></TouchableOpacity>)}</ScrollView>
@@ -63,4 +85,4 @@ export default function Balance(){
  </PillarMenuScreen>;
 }
 
-const s=StyleSheet.create({card:{...surface.card,gap:12},hero:{...surface.card,padding:24,borderColor:"#5C563F"},tab:{minHeight:44,padding:12,borderRadius:14,borderWidth:1,borderColor:colors.border,justifyContent:"center"},selected:{backgroundColor:colors.goldSoft,borderColor:colors.gold},button:{minHeight:50,padding:16,marginTop:15,borderRadius:14,backgroundColor:colors.gold,flexDirection:"row",justifyContent:"space-between",alignItems:"center"},buttonText:{fontWeight:"800",fontSize:14,color:"#17120B"},textButton:{minHeight:44,justifyContent:"center"},link:{color:colors.gold,fontSize:14,fontWeight:"600",lineHeight:18},between:{flexDirection:"row",justifyContent:"space-between",alignItems:"center",gap:12},wrap:{flexDirection:"row",flexWrap:"wrap",gap:8},value:{...type.section,fontSize:27,marginTop:12}});
+const s=StyleSheet.create({card:{...surface.card,gap:12},hero:{...surface.card,padding:24,borderColor:"#5C563F"},tab:{minHeight:44,padding:12,borderRadius:14,borderWidth:1,borderColor:colors.border,justifyContent:"center"},selected:{backgroundColor:colors.goldSoft,borderColor:colors.gold},button:{minHeight:50,padding:16,marginTop:15,borderRadius:14,backgroundColor:colors.gold,flexDirection:"row",justifyContent:"space-between",alignItems:"center"},buttonText:{fontWeight:"800",fontSize:14,color:"#17120B"},textButton:{minHeight:44,justifyContent:"center"},link:{color:colors.gold,fontSize:14,fontWeight:"600",lineHeight:18},between:{flexDirection:"row",justifyContent:"space-between",alignItems:"center",gap:12},wrap:{flexDirection:"row",flexWrap:"wrap",gap:8},consistency:{...surface.card,padding:16,gap:14,borderColor:"rgba(215,184,119,0.20)"},consistencySettings:{width:40,height:40,borderRadius:12,borderWidth:1,borderColor:colors.border,alignItems:"center",justifyContent:"center"},weeklyIntention:{backgroundColor:colors.background,borderRadius:14,padding:12,gap:12,borderWidth:1,borderColor:"rgba(215,184,119,0.12)"},intentionValue:{color:colors.gold,fontSize:32,lineHeight:37,fontWeight:"600",fontVariant:["tabular-nums"]},intentionTarget:{color:colors.secondary,fontSize:15,fontWeight:"500"},intentionTrack:{height:5,borderRadius:4,backgroundColor:colors.border,overflow:"hidden"},intentionFill:{height:"100%",backgroundColor:colors.gold,borderRadius:4},goalMet:{flexDirection:"row",alignItems:"center",gap:5},goalMetText:{color:colors.success,fontSize:13,fontWeight:"600"},weekRow:{flexDirection:"row",justifyContent:"space-between",gap:2},weekDay:{flex:1,minWidth:0,alignItems:"center",gap:6},weekLabel:{color:colors.muted,fontSize:12,lineHeight:16,fontWeight:"600",textAlign:"center"},weekCircle:{width:28,height:28,borderRadius:14,borderWidth:1,borderColor:colors.border,backgroundColor:colors.surface,alignItems:"center",justifyContent:"center"},weekDone:{backgroundColor:colors.gold,borderColor:colors.gold},weekToday:{borderColor:colors.gold,borderWidth:1.5},weekDot:{width:4,height:4,borderRadius:2,backgroundColor:colors.muted},consistencyMetrics:{flexDirection:"row",gap:8},consistencyMetric:{flex:1,minWidth:0,flexDirection:"row",alignItems:"center",gap:8,padding:10,borderRadius:12,backgroundColor:colors.background,borderWidth:1,borderColor:colors.border},metricNumber:{color:colors.text,fontSize:23,lineHeight:28,fontWeight:"600",fontVariant:["tabular-nums"]},consistencyNote:{flexDirection:"row",alignItems:"center",gap:8}});
