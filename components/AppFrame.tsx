@@ -27,7 +27,6 @@ export default function AppFrame({children,enabled}:{children:ReactNode;enabled:
   // always opens immediately BELOW it (never over the route or iPhone status bar).
   const [headerHeight,setHeaderHeight]=useState(0);
   const user=useAuthStore(state=>state.user);
-  const verified=useAuthStore(state=>state.isVerified);
   const inbox=useNotificationStore();
   const articles=useArticleStore(state=>state.articles);
   const ready=inbox.ready && inbox.owner===user?.id;
@@ -39,14 +38,11 @@ export default function AppFrame({children,enabled}:{children:ReactNode;enabled:
   const visible=enabled&&trail.visible;
   const routeSegments=segments.filter(segment=>!segment.startsWith('('));
   const isHome=routeSegments.length===1&&routeSegments[0]==='home';
-  const showBottom=enabled&&verified&&!segments.some(segment=>segment==='(auth)');
-  // Preserve Home's original 94pt bar and its 17pt bottom spacing.
-  // The global frame must additionally reserve any device safe area not
-  // covered by that spacing, so labels never sit on the home indicator.
-  const bottomSafeExtra=Platform.OS==='ios'?Math.max(0,insets.bottom-17):0;
-  const bottomGeometry=Platform.OS==='ios'
-    ?{height:94+bottomSafeExtra,paddingBottom:17+bottomSafeExtra}
-    :{height:60+insets.bottom,paddingBottom:insets.bottom};
+  // The same authenticated frame owns both bars, regardless of stack or tab.
+  const showBottom=visible;
+  // Match the Home reference: 94pt total, icon row starts 4pt from top.
+  // Keep extra clearance only on devices with unusually large bottom insets.
+  const bottomHeight=Platform.OS==='ios'?94+Math.max(0,insets.bottom-34):Math.max(60,56+insets.bottom);
   const routedTab=mainTabs.find(tab=>tab.key===routeSegments[0])?.key??(routeSegments[0]==='progress'?'tracking':undefined);
   const [lastTab,setLastTab]=useState<MainTab>('home');
   useEffect(()=>{if(routedTab)setLastTab(routedTab)},[routedTab]);
@@ -90,10 +86,12 @@ export default function AppFrame({children,enabled}:{children:ReactNode;enabled:
       {visible && picker && headerHeight > 0 && <View pointerEvents="box-none" style={[s.pickerOverlay,{top:headerHeight}]}>
         <View style={s.picker}>{(Object.keys(pillars) as PillarKey[]).map(key=><TouchableOpacity key={key} accessibilityRole="button" accessibilityLabel={`Open ${pillars[key].name}`} onPress={()=>navigate(pillars[key].route)} style={s.choice}><BrandIcon name={pillars[key].icon} size={22} color={colors.gold}/><Text style={type.caption}>{pillars[key].name}</Text>{pillarCounts[key]>0&&<View pointerEvents="none" style={s.choiceBadge}><UnreadBadge count={pillarCounts[key]}/></View>}</TouchableOpacity>)}</View>
       </View>}
-      <SafeAreaInsetsContext.Provider value={visible?{...insets,top:0}:insets}>
-        <View style={s.content} {...(tabRoot?tabSwipe.panHandlers:{})}>{children}</View>
-      </SafeAreaInsetsContext.Provider>
-      {showBottom&&<View accessibilityRole="tablist" style={[s.bottomBar,bottomGeometry]}>
+      <View style={[s.content,{marginBottom:showBottom?bottomHeight:0}]} {...(tabRoot?tabSwipe.panHandlers:{})}>
+        <SafeAreaInsetsContext.Provider value={visible?{...insets,top:0,bottom:showBottom?0:insets.bottom}:insets}>
+          <View style={s.navigatorViewport}>{children}</View>
+        </SafeAreaInsetsContext.Provider>
+      </View>
+      {showBottom&&<View accessibilityRole="tablist" style={[s.bottomBar,{height:bottomHeight}]}>
         <View pointerEvents="none" style={s.bottomDivider}/>
         {mainTabs.map(tab=>{
           const active=selectedTab===tab.key,color=active?colors.gold:'#BABABA';
@@ -107,10 +105,10 @@ export default function AppFrame({children,enabled}:{children:ReactNode;enabled:
   </FixedRouteContext.Provider>;
 }
 const s=StyleSheet.create({
-  root:{flex:1,backgroundColor:colors.background},content:{flex:1,minHeight:0},
-  bottomBar:{flexDirection:'row',alignItems:'stretch',flexShrink:0,backgroundColor:colors.background,paddingTop:4,zIndex:40,elevation:0},
+  root:{flex:1,position:'relative',backgroundColor:colors.background},content:{flex:1,flexBasis:0,minHeight:0,overflow:'hidden',zIndex:0},navigatorViewport:{flex:1,minHeight:0,overflow:'hidden'},
+  bottomBar:{position:'absolute',left:0,right:0,bottom:0,flexDirection:'row',alignItems:'stretch',backgroundColor:colors.background,paddingTop:4,zIndex:100,elevation:24},
   bottomDivider:{position:'absolute',top:0,left:0,right:0,height:1,backgroundColor:'rgba(215,184,119,0.14)'},
-  bottomItem:{flex:1,minWidth:0,alignItems:'center',justifyContent:'center',gap:0},
+  bottomItem:{flex:1,minWidth:0,alignItems:'center',justifyContent:'flex-start',gap:0},
   bottomIcon:{width:42,height:42,alignItems:'center',justifyContent:'center'},
   bottomLabel:{fontSize:13,fontWeight:'600',marginTop:2},
   bottomBadge:{position:'absolute',top:0,right:0},
