@@ -32,9 +32,10 @@ export default function TabLayout() {
       <Tabs
         initialRouteName="home"
         backBehavior="history"
+        tabBar={()=>null}
         screenOptions={{
           animation: "none",
-          tabBarHideOnKeyboard: true,
+          tabBarHideOnKeyboard: false,
           sceneStyle: {
             backgroundColor: colors.background,
           },

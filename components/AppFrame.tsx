@@ -7,12 +7,18 @@ import { PanResponder, Platform, StyleSheet, Text, TouchableOpacity, View } from
 import { Image } from 'expo-image';
 import { SafeAreaView, SafeAreaInsetsContext, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router, useGlobalSearchParams, usePathname, useSegments, type Href } from 'expo-router';
-import BrandIcon from '@/components/ui/BrandIcon';
-import { FixedRouteContext } from '@/lib/navigation-frame-context';
+import BrandIcon, { GUIDE_ICON, HOME_ICON } from '@/components/ui/BrandIcon';
+import { FixedRouteContext, emitMainTabRepeat, type MainTab } from '@/lib/navigation-frame-context';
 import { routeTrail } from '@/lib/route-trail';
 import { pillars, type PillarKey } from '@/lib/pillar-navigation';
 import { colors, surface, type } from '@/theme/architect';
 import { useAuthStore } from '@/store/auth-store';
+const mainTabs=[
+  {key:'home',label:'Home',icon:HOME_ICON,href:'/(tabs)/home'},
+  {key:'chat',label:'Guide',icon:GUIDE_ICON,href:'/(tabs)/chat'},
+  {key:'tracking',label:'Progress',icon:'analytics-outline',href:'/(tabs)/tracking'},
+  {key:'community',label:'Community',icon:'people-outline',href:'/(tabs)/community'},
+] as const;
 export default function AppFrame({children,enabled}:{children:ReactNode;enabled:boolean}) {
   const pathname=usePathname(),segments=useSegments(),params=useGlobalSearchParams<{pillar?:string}>(),insets=useSafeAreaInsets();
   const trail=routeTrail(pathname,typeof params.pillar==='string'?params.pillar:undefined);
@@ -21,6 +27,7 @@ export default function AppFrame({children,enabled}:{children:ReactNode;enabled:
   // always opens immediately BELOW it (never over the route or iPhone status bar).
   const [headerHeight,setHeaderHeight]=useState(0);
   const user=useAuthStore(state=>state.user);
+  const verified=useAuthStore(state=>state.isVerified);
   const inbox=useNotificationStore();
   const articles=useArticleStore(state=>state.articles);
   const ready=inbox.ready && inbox.owner===user?.id;
@@ -32,6 +39,17 @@ export default function AppFrame({children,enabled}:{children:ReactNode;enabled:
   const visible=enabled&&trail.visible;
   const routeSegments=segments.filter(segment=>!segment.startsWith('('));
   const isHome=routeSegments.length===1&&routeSegments[0]==='home';
+  const showBottom=enabled&&verified&&!segments.some(segment=>segment==='(auth)');
+  const routedTab=mainTabs.find(tab=>tab.key===routeSegments[0])?.key??(routeSegments[0]==='progress'?'tracking':undefined);
+  const [lastTab,setLastTab]=useState<MainTab>('home');
+  useEffect(()=>{if(routedTab)setLastTab(routedTab)},[routedTab]);
+  const selectedTab=routedTab??lastTab;
+  const reminderCount=ready?inbox.items.filter(item=>!item.read&&item.kind==='reminder').length:0;
+  const openTab=(tab:typeof mainTabs[number])=>{
+    setPicker(false);
+    if(routeSegments.length===1&&routeSegments[0]===tab.key){emitMainTabRepeat(tab.key);return}
+    router.navigate(tab.href as Href);
+  };
   const firstName=user?.name?.trim().split(' ')[0]||'Explorer';
   const avatar=user?.avatar?(user.avatar.startsWith('http')?user.avatar:`https://app.treksor.com/${user.avatar.replace(/^\//,'')}`):undefined;
   const navigate=(route:string)=>{setPicker(false);if(pathname!==route)router.push(route as Href)};
@@ -68,11 +86,28 @@ export default function AppFrame({children,enabled}:{children:ReactNode;enabled:
       <SafeAreaInsetsContext.Provider value={visible?{...insets,top:0}:insets}>
         <View style={s.content} {...(tabRoot?tabSwipe.panHandlers:{})}>{children}</View>
       </SafeAreaInsetsContext.Provider>
+      {showBottom&&<View accessibilityRole="tablist" style={[s.bottomBar,Platform.OS==='ios'?s.bottomBarIOS:{height:60+insets.bottom,paddingBottom:insets.bottom}]}>
+        <View pointerEvents="none" style={s.bottomDivider}/>
+        {mainTabs.map(tab=>{
+          const active=selectedTab===tab.key,color=active?colors.gold:'#BABABA';
+          return <TouchableOpacity key={tab.key} accessibilityRole="tab" accessibilityLabel={tab.label} accessibilityState={{selected:active}} activeOpacity={0.8} onPress={()=>openTab(tab)} style={s.bottomItem}>
+            <View style={s.bottomIcon}><BrandIcon name={tab.icon} size={23} color={color}/>{tab.key==='tracking'&&reminderCount>0&&<View pointerEvents="none" style={s.bottomBadge}><UnreadBadge count={reminderCount}/></View>}</View>
+            <Text numberOfLines={1} style={[s.bottomLabel,{color}]}>{tab.label}</Text>
+          </TouchableOpacity>;
+        })}
+      </View>}
     </View>
   </FixedRouteContext.Provider>;
 }
 const s=StyleSheet.create({
   root:{flex:1,backgroundColor:colors.background},content:{flex:1,minHeight:0},
+  bottomBar:{flexDirection:'row',alignItems:'stretch',flexShrink:0,backgroundColor:colors.background,paddingTop:4,zIndex:40,elevation:0},
+  bottomBarIOS:{height:94,paddingBottom:17},
+  bottomDivider:{position:'absolute',top:0,left:0,right:0,height:1,backgroundColor:'rgba(215,184,119,0.14)'},
+  bottomItem:{flex:1,minWidth:0,alignItems:'center',justifyContent:'center',gap:2},
+  bottomIcon:{width:42,height:42,alignItems:'center',justifyContent:'center'},
+  bottomLabel:{fontSize:13,fontWeight:'600',marginTop:2},
+  bottomBadge:{position:'absolute',top:0,right:0},
   chrome:{backgroundColor:colors.background,borderBottomWidth:1,borderBottomColor:colors.border,zIndex:40,elevation:40},
   bar:{paddingHorizontal:12,paddingVertical:3,flexDirection:'row',alignItems:'center',gap:5,minHeight:50},
   identity:{flexDirection:'row',alignItems:'center',gap:8,minHeight:44,minWidth:90,paddingVertical:5,flexShrink:1},mainIdentity:{flex:1},logo:{width:34,height:34,borderRadius:9},
