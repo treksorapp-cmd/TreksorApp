@@ -143,7 +143,7 @@ export default function ArticlesScreen({ mode = "tab", category = "All Articles"
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={["bottom"]}>
+    <SafeAreaView style={styles.container} edges={[]}>
       <StatusBar style="light" />
 
       {mode === "stack" && <BodyPageHeading trail={category === "Body" ? "BODY / READING" : category === "Spiritual" ? "BALANCE / READING" : "MIND / READING"} title="Articles" style={{paddingTop:insets.top + layout.pageTop,paddingBottom:20}} />}
