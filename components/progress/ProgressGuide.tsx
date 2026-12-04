@@ -5,9 +5,9 @@ import { colors } from '@/theme/architect';
 import Icon from '@/components/ui/BrandIcon';
 
 const steps = [
-  { title: 'Log activity', body: 'Record your training, hike or walk.', icon: 'add-circle-outline', label: 'BODY  /  TODAY', metric: '01', sub: 'One day. Every effort.' },
-  { title: 'Track progress', body: 'Tap a date to open its saved records.', icon: 'calendar-outline', label: 'PROGRESS  /  30 DAYS', metric: '07', sub: 'Your consistency, at a glance.' },
-  { title: 'Connect your watch', body: 'Import saved Apple Health workouts.', icon: 'watch-outline', label: 'APPLE HEALTH  /  WORKOUTS', metric: 'SYNC', sub: 'Your training, in one place.' },
+  { title: 'Explore your progress', body: 'Choose 7D, Month, 6 Month or Year to review your activity. Tap a date in the calendar to see its saved records.', icon: 'calendar-outline', label: 'ACTIVITY', sub: 'Your consistency, at a glance.' },
+  { title: 'Log an activity', body: 'Tap Log activity to record a workout, walk or hike. Your saved activity contributes to your progress.', icon: 'add-circle-outline', label: 'LOG ACTIVITY', sub: 'Every effort counts.' },
+  { title: 'Connect Apple Health', body: 'Open the Apple Health connection to manage imports and review saved workouts from your Apple Watch.', icon: 'watch-outline', label: 'APPLE HEALTH', sub: 'Your training, in one place.' },
 ] as const;
 const key = (userId?: string) => 'treksor.progress.guide.v1.' + (userId || 'guest');
 export function useProgressGuide(userId?: string) {
@@ -53,14 +53,13 @@ export default function ProgressGuide({ visible, onClose }: { visible: boolean; 
     <View style={s.backdrop}><View style={s.panel}>
       <View style={s.top}><Text style={s.kicker}>THE TREKSOR METHOD</Text><TouchableOpacity accessibilityRole="button" accessibilityLabel="Close guide" onPress={onClose} style={s.close}><Icon name="close" color={colors.secondary} size={20}/></TouchableOpacity></View>
       <View style={s.visual}>
-        <View style={s.visualHeader}><Text style={s.visualLabel}>{step.label}</Text><Icon name={step.icon} color={colors.gold} size={23}/></View>
-        <View style={s.visualCenter}><Text style={s.visualMetric}>{step.metric}</Text><View style={s.goldRule}/><Text style={s.visualSub}>{step.sub}</Text></View>
-        <View style={s.visualFooter}>{[0,1,2,3,4,5,6].map((i)=><View key={i} style={[s.visualBar, i<=index*2+1&&s.visualBarActive]}/>)}</View>
+        <View style={s.visualHeader}><Text style={s.visualLabel}>{step.label}</Text><Text accessibilityLabel={`Step ${index+1} of ${steps.length}`} style={s.stepNumber}>STEP {index+1} OF {steps.length}</Text></View>
+        <View style={s.visualCenter}><View style={s.visualIcon}><Icon name={step.icon} color={colors.gold} size={42}/></View><Text style={s.visualSub}>{step.sub}</Text></View>
+        <View style={s.visualFooter}>{steps.map((_,i)=><View key={i} style={[s.visualBar,i<=index&&s.visualBarActive]}/>)}</View>
       </View>
-      <Text style={s.stepNumber}>0{index+1}  /  0{steps.length}</Text>
       <Text style={s.title}>{step.title}</Text>
       <Text style={s.body}>{step.body}</Text>
-      <View style={s.footer}><View style={s.dots}>{steps.map((_,i)=><View key={i} style={[s.dot,i===index&&s.activeDot]}/>)}</View><View style={s.buttons}>{index>0&&<TouchableOpacity accessibilityRole="button" onPress={()=>setIndex(i=>i-1)} style={s.secondary}><Text style={s.secondaryText}>Back</Text></TouchableOpacity>}<TouchableOpacity accessibilityRole="button" onPress={()=>index===steps.length-1?onClose():setIndex(i=>i+1)} style={s.primary}><Text style={s.primaryText}>{index===steps.length-1?'Finish':'Continue'}</Text><Icon name="arrow-forward" color={colors.background} size={17}/></TouchableOpacity></View></View>
+      <View style={s.footer}><View style={s.buttons}>{index>0&&<TouchableOpacity accessibilityRole="button" onPress={()=>setIndex(i=>i-1)} style={s.secondary}><Text style={s.secondaryText}>Back</Text></TouchableOpacity>}<TouchableOpacity accessibilityRole="button" onPress={()=>index===steps.length-1?onClose():setIndex(i=>i+1)} style={s.primary}><Text style={s.primaryText}>{index===steps.length-1?'Finish':'Continue'}</Text><Icon name="arrow-forward" color={colors.background} size={17}/></TouchableOpacity></View></View>
     </View></View>
   </Modal>;
 }
@@ -70,23 +69,19 @@ const s = StyleSheet.create({
   top:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingBottom:14},
   kicker:{color:colors.gold,fontSize:13,fontWeight:'700',letterSpacing:2},
   close:{width:38,height:38,alignItems:'center',justifyContent:'center'},
-  visual:{height:230,backgroundColor:colors.background,borderWidth:1,borderColor:colors.border,borderRadius:16,padding:18,justifyContent:'space-between'},
+  visual:{height:176,backgroundColor:colors.background,borderWidth:1,borderColor:colors.border,borderRadius:16,padding:18,justifyContent:'space-between'},
   visualHeader:{flexDirection:'row',alignItems:'center',justifyContent:'space-between'},
-  visualLabel:{color:colors.secondary,fontSize:12,fontWeight:'600',letterSpacing:1.3},
+  visualLabel:{flex:1,color:colors.secondary,fontSize:13,fontWeight:'600',letterSpacing:.7},
   visualCenter:{alignItems:'center',justifyContent:'center',gap:12},
-  visualMetric:{color:colors.gold,fontSize:64,fontWeight:'500',letterSpacing:-2},
-  goldRule:{width:36,height:2,backgroundColor:colors.gold},
+  visualIcon:{width:72,height:72,borderRadius:36,borderWidth:1,borderColor:colors.gold,alignItems:'center',justifyContent:'center'},
   visualSub:{color:colors.secondary,fontSize:14,textAlign:'center'},
   visualFooter:{flexDirection:'row',gap:6},
   visualBar:{height:3,flex:1,borderRadius:3,backgroundColor:colors.border},
   visualBarActive:{backgroundColor:colors.gold},
-  stepNumber:{color:colors.gold,fontSize:13,fontWeight:'700',letterSpacing:1.6,marginTop:23},
-  title:{color:colors.text,fontSize:25,lineHeight:31,fontWeight:'600',marginTop:8},
+  stepNumber:{color:colors.gold,fontSize:13,fontWeight:'700',letterSpacing:.5},
+  title:{color:colors.text,fontSize:25,lineHeight:31,fontWeight:'600',marginTop:18},
   body:{color:colors.secondary,fontSize:15,lineHeight:23,marginTop:8},
   footer:{marginTop:24},
-  dots:{flexDirection:'row',gap:7,marginBottom:20},
-  dot:{width:6,height:6,borderRadius:3,backgroundColor:colors.border},
-  activeDot:{width:22,backgroundColor:colors.gold},
   buttons:{flexDirection:'row',gap:10,alignItems:'center'},
   secondary:{height:50,minWidth:90,paddingHorizontal:18,justifyContent:'center',alignItems:'center',borderRadius:12,borderWidth:1,borderColor:colors.border,backgroundColor:colors.surfaceRaised},
   secondaryText:{color:colors.text,fontSize:14,fontWeight:'600'},
