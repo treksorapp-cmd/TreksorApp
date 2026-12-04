@@ -91,6 +91,6 @@ export default function WorkoutPlanner({ exercises, days, location }: Props) {
       })}
     </View>)}
     {!!message && <Text accessibilityRole="text" style={{ color: "#AEB4BC" }}>{message}</Text>}
-    <Text style={{ color: "#8F959C", marginTop: 12, fontSize: 12 }}>General training template only. Choose appropriate weights, recovery and technique for your experience.</Text>
+    <Text style={{ color: "#8F959C", marginTop: 12, fontSize: 14 }}>General training template only. Choose appropriate weights, recovery and technique for your experience.</Text>
   </View>
 }

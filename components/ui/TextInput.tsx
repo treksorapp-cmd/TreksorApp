@@ -144,7 +144,7 @@ const styles = StyleSheet.create({
   },
   errorText: {
     color: "#ff6b6b",
-    fontSize: 12,
+    fontSize: 14,
     lineHeight: 18,
     marginTop: 6,
     marginLeft: 4,

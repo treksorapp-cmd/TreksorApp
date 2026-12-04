@@ -34,12 +34,12 @@ export default function WatchSharing() {
     </View>
     <View style={{flexDirection:"row",alignItems:"center",gap:10}}>
       <View style={{flex:1}}><Text style={type.body}>Progress summary</Text><Text style={type.caption}>7-day activity and sets</Text></View>
-      <TouchableOpacity accessibilityRole="button" accessibilityLabel={failed?"Retry watch connection":enabled?"Disable watch progress":"Enable watch progress"} disabled={busy || (!failed && loaded?.owner!==owner)} onPress={failed?()=>setRetry(n=>n+1):toggle} style={{paddingHorizontal:13,minHeight:42,justifyContent:"center",backgroundColor:colors.goldSoft,borderRadius:12}}><Text style={{color:colors.gold,fontWeight:"700",fontSize:13}}>{failed?"Retry":busy?"Saving…":enabled?"On":"Off"}</Text></TouchableOpacity>
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel={failed?"Retry watch connection":enabled?"Disable watch progress":"Enable watch progress"} disabled={busy || (!failed && loaded?.owner!==owner)} onPress={failed?()=>setRetry(n=>n+1):toggle} style={{paddingHorizontal:13,minHeight:42,justifyContent:"center",backgroundColor:colors.goldSoft,borderRadius:12}}><Text style={{color:colors.gold,fontWeight:"700",fontSize:14}}>{failed?"Retry":busy?"Saving…":enabled?"On":"Off"}</Text></TouchableOpacity>
     </View>
     <View style={{height:1,backgroundColor:colors.border}}/>
     <View style={{flexDirection:"row",alignItems:"center",gap:10}}>
       <View style={{flex:1}}><Text style={type.body}>Gym controls</Text><Text style={type.caption}>Exercises, kg and reps</Text></View>
-      <TouchableOpacity accessibilityRole="button" accessibilityLabel={gymEnabled?"Disable watch workouts":"Enable watch workouts"} disabled={gymBusy||failed||gym?.owner!==owner} onPress={toggleGym} style={{paddingHorizontal:13,minHeight:42,justifyContent:"center",backgroundColor:colors.goldSoft,borderRadius:12}}><Text style={{color:colors.gold,fontWeight:"700",fontSize:13}}>{gymBusy?"Saving…":gymEnabled?"On":"Off"}</Text></TouchableOpacity>
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel={gymEnabled?"Disable watch workouts":"Enable watch workouts"} disabled={gymBusy||failed||gym?.owner!==owner} onPress={toggleGym} style={{paddingHorizontal:13,minHeight:42,justifyContent:"center",backgroundColor:colors.goldSoft,borderRadius:12}}><Text style={{color:colors.gold,fontWeight:"700",fontSize:14}}>{gymBusy?"Saving…":gymEnabled?"On":"Off"}</Text></TouchableOpacity>
     </View>
   </View>;
 }
