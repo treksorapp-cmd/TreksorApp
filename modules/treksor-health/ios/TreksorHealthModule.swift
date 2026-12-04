@@ -7,6 +7,7 @@ public class TreksorHealthModule: Module {
   public func definition() -> ModuleDefinition {
     Name("TreksorHealth")
     Function("isAvailable") { HKHealthStore.isHealthDataAvailable() }
+    Function("supportsExpandedSources") { true }
     // A successful permission sheet does NOT establish read permission. Apple intentionally hides it.
     AsyncFunction("requestReadAccess") { (promise: Promise) in
       guard HKHealthStore.isHealthDataAvailable() else {
@@ -43,7 +44,7 @@ public class TreksorHealthModule: Module {
         let formatter = ISO8601DateFormatter()
         let rows: [[String: Any]] = samples.compactMap { sample in
           let source = sample.sourceRevision.source, bundle = sample.sourceRevision.source.bundleIdentifier.lowercased()
-          guard bundle.hasPrefix("com.apple.") || bundle.hasPrefix("com.garmin.") else { return nil }
+          guard bundle.hasPrefix("com.apple.") || bundle.hasPrefix("com.garmin.") || bundle.hasPrefix("com.ouraring.") || bundle.hasPrefix("com.whoop.") else { return nil }
           return ["id": sample.uuid.uuidString.lowercased(), "sourceId": source.bundleIdentifier,
                   "sourceName": source.name, "device": sample.device?.model ?? "",
                   "start": formatter.string(from: sample.startDate), "end": formatter.string(from: sample.endDate),
@@ -68,9 +69,9 @@ public class TreksorHealthModule: Module {
         let formatter = ISO8601DateFormatter()
         let rows: [[String: Any]] = workouts.compactMap { workout in
           let source = workout.sourceRevision.source
-          // No indirect import of Strava or unknown app data into Treksor analysis/Mentor.
+          // Read only approved HealthKit sources. Strava and unknown sources remain excluded.
           let bundle = source.bundleIdentifier.lowercased()
-          guard bundle.hasPrefix("com.apple.") || bundle.hasPrefix("com.garmin.") else { return nil }
+          guard bundle.hasPrefix("com.apple.") || bundle.hasPrefix("com.garmin.") || bundle.hasPrefix("com.ouraring.") || bundle.hasPrefix("com.whoop.") else { return nil }
           var row: [String: Any] = [
             "id": workout.uuid.uuidString.lowercased(), "sourceId": source.bundleIdentifier,
             "sourceName": source.name, "device": workout.device?.model ?? "",

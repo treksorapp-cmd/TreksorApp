@@ -2,6 +2,7 @@ import { Platform } from "react-native";
 import { requireOptionalNativeModule } from "expo-modules-core";
 interface HealthModule {
  isAvailable(): boolean;
+ supportsExpandedSources?(): boolean;
  requestReadAccess(): Promise<boolean>;
  readWorkouts(): Promise<unknown[]>;
  requestSleepAccess?():Promise<boolean>;
@@ -14,6 +15,7 @@ export function healthAvailability(): "ready" | "update" | "unsupported" {
  if (!native) return "update";
  return native.isAvailable() ? "ready" : "unsupported";
 }
+export function expandedHealthSourcesAvailable(){return healthAvailability()==="ready" && native?.supportsExpandedSources?.()===true;}
 export async function previewHealthWorkouts() {
  if (!native || healthAvailability() !== "ready") throw Error("Install the Health-enabled iPhone build first.");
  await native.requestReadAccess();

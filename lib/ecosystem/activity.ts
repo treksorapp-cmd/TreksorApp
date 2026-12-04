@@ -10,7 +10,7 @@ export function normalizeWorkouts(rows:unknown[], now=new Date()):HealthWorkout[
  const unique=new Map<string,HealthWorkout>();
  for(const raw of rows){
   if(!raw||typeof raw!=="object")continue;const r=raw as Record<string,unknown>;
-  if(typeof r.id!=="string"||!/^[a-f0-9-]{36}$/i.test(r.id)||typeof r.sourceId!=="string"||!/^com\.(apple|garmin)\./i.test(r.sourceId))continue;
+  if(typeof r.id!=="string"||!/^[a-f0-9-]{36}$/i.test(r.id)||typeof r.sourceId!=="string"||!/^com\.(apple|garmin|ouraring|whoop)\./i.test(r.sourceId))continue;
   const start=new Date(String(r.start)),end=new Date(String(r.end)),duration=Number(r.durationSeconds);
   if(!Number.isFinite(+start)||!Number.isFinite(+end)||start<earliest||end>now||end<start||!Number.isFinite(duration)||duration<=0||duration>604800||duration>(+end-+start)/1000+5)continue;
   const distance=typeof r.distanceMeters==="number"&&Number.isFinite(r.distanceMeters)&&r.distanceMeters>=0&&r.distanceMeters<=2000000?r.distanceMeters:null;

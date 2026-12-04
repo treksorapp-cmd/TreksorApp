@@ -4,7 +4,7 @@ import {router,useFocusEffect} from "expo-router";
 import {useSafeAreaInsets} from "react-native-safe-area-context";
 import Ionicons from "@/components/ui/BrandIcon";
 import {colors,surface,type,layout} from "@/theme/architect";
-import {healthAvailability} from "@/lib/ecosystem/health-native";
+import {healthAvailability,expandedHealthSourcesAvailable} from "@/lib/ecosystem/health-native";
 import {getHealthSnapshot} from "@/api/health-snapshot";
 import {useAuthStore} from "@/store/auth-store";
 import type {HealthWorkout} from "@/lib/ecosystem/activity";
@@ -21,7 +21,10 @@ export default function ConnectedDevices(){
   catch{if(useAuthStore.getState().user?.id===owner)setStatus({owner,loading:false,error:true})}
  },[owner]);
  useFocusEffect(useCallback(()=>{void load()},[load]));
- const garmin=current?.rows.filter(row=>/^com\.garmin\./i.test(row.sourceId)).length??0;
+ const expanded=expandedHealthSourcesAvailable();
+ const detected=[...new Map((current?.rows??[]).map(row=>[row.sourceId,row])).values()];
+ const count=(prefix:string)=>current?.rows.filter(row=>row.sourceId.toLowerCase().startsWith(prefix)).length??0;
+ const garmin=count("com.garmin.");
  const goWorkouts=()=>router.push("/progress/connections");
  const goSleep=()=>router.push("/spiritual/sleep");
  const setupGarmin=()=>Alert.alert("Connect Garmin through Apple Health","In Garmin Connect, open More → Settings → Connected Apps → Apple Health and enable workout sharing. Sync your watch, then return to Treksor to review and save workouts.",[{text:"Setup guide",onPress:()=>void Linking.openURL("https://support.garmin.com/en-US/?faq=lK5FPB9iPF5PXFkIpFlFPA").catch(()=>Alert.alert("Unable to open guide","Open Garmin Connect settings on your iPhone."))},{text:"Review workouts",onPress:goWorkouts},{text:"Cancel",style:"cancel"}]);
@@ -34,8 +37,11 @@ export default function ConnectedDevices(){
   <Text style={type.caption}>Import real activity and sleep records into your private Treksor account.</Text>
   {card("Apple Watch & Health","Review and save workouts from Apple Health. Your saved activity appears in Progress.",current?.rows.length?current.rows.length+" saved workouts":health==="ready"?"Ready to review workouts":"Requires Health-enabled iPhone build","watch-outline","Manage & import workouts",goWorkouts)}
   {card("Garmin Connect","Share compatible Garmin workouts with Apple Health, then review and save them in Treksor.",garmin?garmin+" saved Garmin workouts":"Via Apple Health","fitness-outline","Set up Garmin",setupGarmin)}
+  {card("Oura Ring","In Oura, enable Apple Health sharing, then sync your ring and review workouts or sleep in Treksor.",count("com.ouraring.")?count("com.ouraring.")+" saved workouts":expanded?"Via Apple Health":"Updated iPhone build required","fitness-outline","Setup guide",()=>void Linking.openURL("https://support.ouraring.com/hc/en-us/articles/360025438734-Apple-Health-Integration"))}
+  {card("WHOOP","Enable Apple Health sharing in WHOOP. Review the available workouts and sleep records in Treksor.",count("com.whoop.")?count("com.whoop.")+" saved workouts":expanded?"Via Apple Health":"Updated iPhone build required","fitness-outline","Setup guide",()=>void Linking.openURL("https://support.whoop.com/s/article/Apple-Health-Integration?language=en_US"))}
+  {detected.length>0&&<View style={{...surface.card,gap:10}}><Text style={type.eyebrow}>DETECTED WORKOUT SOURCES</Text>{detected.map(row=><TouchableOpacity key={row.sourceId} accessibilityRole="button" onPress={()=>router.push({pathname:"/progress/connections",params:{source:row.sourceId}})} style={{flexDirection:"row",alignItems:"center",gap:12,paddingVertical:8}}><Ionicons name="checkmark-circle-outline" size={22} color={colors.success}/><View style={{flex:1}}><Text style={type.card}>{row.sourceName}</Text><Text style={type.caption}>{current?.rows.filter(r=>r.sourceId===row.sourceId).length} saved workouts{row.device?" · "+row.device:""}</Text></View><Ionicons name="chevron-forward" size={18} color={colors.gold}/></TouchableOpacity>)}</View>}
   {card("Sleep","Review and save supported sleep records to your Sleep Journal in Balance.",health==="ready"?"Via Apple Health":"Requires compatible iPhone","moon-outline","Manage sleep data",goSleep)}
   <View style={{...surface.card,gap:8}}><Text style={type.eyebrow}>SAVED ACTIVITY</Text><Text style={type.caption}>{current?"Last saved "+new Date(current.at).toLocaleString():status.owner!==owner||status.loading?"Checking saved workouts…":status.error?"Could not refresh saved records.":"No saved import yet."}</Text><TouchableOpacity accessibilityRole="button" onPress={()=>void load()}><Text style={{color:colors.gold,fontSize:14,fontWeight:"700"}}>Refresh saved status</Text></TouchableOpacity></View>
-  <Text style={type.caption}>Direct Strava and other provider connections are not available yet. Health access and private imports require your permission.</Text>
+  <Text style={type.caption}>No separate provider account is linked. Strava, Fitbit and Android Health Connect are not supported yet. Health access and private imports require your permission.</Text>
  </ScrollView>;
 }
