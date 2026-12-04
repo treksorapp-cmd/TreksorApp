@@ -99,6 +99,14 @@ export function useNotificationInbox() {
     const received = Notifications.addNotificationReceivedListener(n => { receive(n); void refresh(); });
     const handleResponse = (r: Notifications.NotificationResponse) => {
       if(!current()) return;
+      const data=r.notification.request.content.data;
+      if(data?.source==="workout-session"){
+        if(data.owner===owner&&typeof data.sessionId==="string"){
+          const action=["pause-workout","resume-workout","pause-rest","resume-rest","stop-workout"].includes(r.actionIdentifier)?r.actionIdentifier:"open";
+          setPending({id:"workout-control:"+r.notification.request.identifier,kind:"update",title:"Workout",route:"/body/workout/session?control="+encodeURIComponent(action)+"&sessionId="+encodeURIComponent(data.sessionId)+"&request="+encodeURIComponent(r.notification.request.identifier),date:new Date(r.notification.date).toISOString(),owner});
+        }
+        return;
+      }
       const notice = noticeFromNotification(r.notification.request.identifier,r.notification.request.content,new Date(r.notification.date).toISOString());
       if(notice && (!notice.owner || notice.owner === owner)) { receive(r.notification); setPending(notice); }
       void refresh();
@@ -115,6 +123,9 @@ export function useNotificationInbox() {
   useEffect(() => {
     if(!pending || !ready || !navigation?.key) return;
     if(pending.owner && pending.owner !== owner) { setPending(null); return; }
+    if(pending.id.startsWith("workout-control:")){
+      router.push(pending.route as any);setPending(null);void Notifications.clearLastNotificationResponseAsync().catch(console.warn);return;
+    }
     useNotificationStore.getState().receive([pending]);
     // Content stays unread until the explicit read action; opening a reminder
     // acknowledges its delivery without completing the user's task.

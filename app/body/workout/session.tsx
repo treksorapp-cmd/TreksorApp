@@ -11,8 +11,10 @@ import { playCompletionFeedback } from "@/lib/completion-feedback";
 import { exercisesForMuscles, GymExercise, mergeGymExercises } from "@/lib/gym-library";
 import { useWorkoutStore } from "@/store/workout-store";
 import Ionicons from '@/components/ui/BrandIcon';
-import { router } from "expo-router";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import { router,useFocusEffect,useLocalSearchParams } from "expo-router";
+import {useAuthStore} from "@/store/auth-store";
+import {isProgressAccountReady} from "@/lib/local-progress";
+import React, { useCallback,useEffect, useMemo, useRef, useState } from "react";
 import { Alert, AppState, Keyboard, KeyboardAvoidingView, Modal, Platform, ScrollView, useWindowDimensions, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -28,6 +30,40 @@ const kindLabel=(kind:SetKind)=>kind==="Warm-up"?"WARM UP":kind==="Drop"?"DROP S
 
 export default function WorkoutSession(){
   const insets=useSafeAreaInsets();
+  const {control,sessionId,request}=useLocalSearchParams<{control?:string;sessionId?:string;request?:string}>();
+  const handledControl=useRef("");
+  useFocusEffect(useCallback(()=>{
+    if(!control||!sessionId||!request||handledControl.current===request)return;
+    const execute=()=>{
+      const auth=useAuthStore.getState(),owner=auth.user?.id||"";
+      if(!auth.isAuthenticated||!auth.isVerified||!owner||!isProgressAccountReady(owner))return false;
+      if(handledControl.current===request)return true;
+      handledControl.current=request;
+      const state=useWorkoutStore.getState(),a=state.activeGymWorkout;
+      if(!a||a.id!==sessionId)return true;
+      if(control==="pause-workout"&&!a.workoutPausedAt)state.toggleGymWorkoutPause();
+      if(control==="resume-workout"&&a.workoutPausedAt)state.toggleGymWorkoutPause();
+      if(control==="pause-rest"&&a.restPausedSeconds==null&&workoutClock(a,Date.now()).resting)state.toggleGymRestPause();
+      if(control==="resume-rest"&&a.restPausedSeconds!=null)state.toggleGymRestPause();
+      if(control==="stop-workout"){
+        const logged=state.gymSets.filter(set=>set.sessionId===a.id);
+        Alert.alert(logged.length?"Finish workout?":"Discard empty workout?",logged.length?"Your saved sets and session time will be added to Progress.":"No sets have been recorded.",[
+          {text:"Keep training",style:"cancel"},
+          {text:logged.length?"Finish workout":"Discard",style:logged.length?"default":"destructive",onPress:()=>{
+            const current=useWorkoutStore.getState();
+            if(useAuthStore.getState().user?.id!==owner||!isProgressAccountReady(owner)||current.activeGymWorkout?.id!==sessionId)return;
+            if(current.gymSets.some(set=>set.sessionId===sessionId)){current.finishGymWorkout(weekKey());void playCompletionFeedback();}
+            else current.discardGymWorkout();
+            router.replace("/body/workout/my-plan");
+          }}
+        ]);
+      }
+      return true;
+    };
+    if(execute())return;
+    const timer=setInterval(()=>{if(execute())clearInterval(timer)},300);
+    return()=>clearInterval(timer);
+  },[control,sessionId,request]));
   const active=useWorkoutStore(s=>s.activeGymWorkout),sets=useWorkoutStore(s=>s.gymSets)||[],completeSet=useWorkoutStore(s=>s.completeGymSet),setRestEnd=useWorkoutStore(s=>s.setGymRestEnd),toggleWorkoutPause=useWorkoutStore(s=>s.toggleGymWorkoutPause),resetWorkoutClock=useWorkoutStore(s=>s.resetGymWorkoutClock),toggleRestPause=useWorkoutStore(s=>s.toggleGymRestPause),finish=useWorkoutStore(s=>s.finishGymWorkout),discard=useWorkoutStore(s=>s.discardGymWorkout);
   const [library,setLibrary]=useState<GymExercise[]>(cachedGymCatalogue);
   const [catalogueReady,setCatalogueReady]=useState(false);

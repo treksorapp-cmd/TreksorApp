@@ -1,4 +1,5 @@
 import UnreadBadge from "@/components/UnreadBadge";
+import GlobalWorkoutClock from "@/components/workout/GlobalWorkoutClock";
 import { useNotificationStore } from "@/store/notification-store";
 import { useArticleStore } from "@/store/article-store";
 import { articleUnreadCounts, pillarUnreadCounts } from "@/lib/pillar-navigation";
@@ -56,6 +57,7 @@ export default function AppFrame({children,enabled}:{children:ReactNode;enabled:
             <Image source={require('@/assets/images/appicon-treksor.png')} style={s.logo} contentFit="contain" />
             <View style={s.brandText}><Text numberOfLines={1} style={s.brandName}>TREKSOR</Text><Text numberOfLines={1} style={s.brandCaption}>BUILT WITH PURPOSE</Text></View>
           </TouchableOpacity>
+          <GlobalWorkoutClock/>
           <View style={s.actions}>
             <TouchableOpacity accessibilityRole="button" accessibilityLabel="Choose a pillar" accessibilityState={{expanded:picker}} style={s.icon} onPress={()=>setPicker(value=>!value)}><BrandIcon name="grid-outline" size={22} color={colors.gold}/>{totalPillarUnread>0&&<View pointerEvents="none" style={s.pickerBadge}><UnreadBadge count={totalPillarUnread}/></View>}</TouchableOpacity>
             <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open profile" style={s.avatarButton} onPress={()=>navigate('/profile')}>{avatar?<Image source={{uri:avatar}} style={s.avatar} contentFit="cover" cachePolicy="memory-disk"/>:<Text style={s.avatarLetter}>{firstName.charAt(0).toUpperCase()}</Text>}</TouchableOpacity>

@@ -7,6 +7,7 @@ export function safeNoticeRoute(route: unknown): string | null {
 }
 export function noticeFromNotification(identifier: string, content: { title?: string | null; body?: string | null; data?: Record<string, unknown> }, date = new Date().toISOString()): Notice | null {
   const d = content.data || {};
+  if (d.source === "workout-session") return null; // Transient workout controls are not inbox items.
   if (d.kind === "treksor-wake") return null; // WakeRuntime owns active alarms.
   const owner = typeof d.owner === "string" ? d.owner : undefined;
   if (d.type === "powerThought" || d.treksorDailyThought === true) {
