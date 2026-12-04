@@ -48,7 +48,7 @@ export default function TrackingScreen() {
   const scroll = useRef<ScrollView>(null);
   const instantScroll = useRef({scrollToTop:()=>scroll.current?.scrollTo({y:0,animated:false})});
   useScrollToTop(instantScroll);
-  useFocusEffect(useCallback(()=>{scroll.current?.scrollTo({y:0,animated:false});return()=>{scroll.current?.scrollTo({y:0,animated:false})}},[]));
+  useFocusEffect(useCallback(()=>{scroll.current?.scrollTo({y:0,animated:false})},[]));
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
   const [detailTab, setDetailTab] = useState<"activity" | "wellbeing" | "plan">("activity");
   const walks = useWalks();
@@ -67,7 +67,9 @@ export default function TrackingScreen() {
   const [periodOffset, setPeriodOffset] = useState(0);
   const [now, setNow] = useState(new Date());
   const [reload, setReload] = useState(0);
-  const [balanceStats,setBalanceStats]=useState<{sessions:number;streak:number}|null>(null);
+  const [balanceState,setBalanceStats]=useState<{owner?:string;sessions:number;streak:number}|null>(null);
+  const balanceStats=balanceState?.owner===userId?balanceState:null;
+  const [extrasPending,setExtrasPending]=useState(true);
   const [extras, setExtras] = useState<{ owner?: string; ready: boolean; accountError: boolean; activityError:boolean; journalDates: string[]; journeyDates:string[]; sharedToday:boolean|null; momentDates:string[]; visionAnswers: unknown[] | null; journalLoading: boolean; visionLoading: boolean; journalError: boolean; visionError: boolean }>({ ready: false, accountError: false, activityError:false, journalDates: [], journeyDates:[], sharedToday:null, momentDates:[], visionAnswers: null, journalLoading: true, visionLoading: true, journalError: false, visionError: false });
   const [showAddTracker, setShowAddTracker] = useState(false);
   const [showCalendar, setShowCalendar] = useState(false);
@@ -80,27 +82,28 @@ export default function TrackingScreen() {
   };
   const [log, setLog] = useState<{ date: string; trackerId?: string } | null>(null);
 
-  useFocusEffect(useCallback(()=>{let active=true;setBalanceStats(null);if(userId)void readBalance(userId).then(data=>{if(active){const stats=practiceStats(data);setBalanceStats({sessions:stats.sessions,streak:stats.streak})}}).catch(()=>{});return()=>{active=false}},[userId,reload]));
+  useFocusEffect(useCallback(()=>{let active=true;if(userId)void readBalance(userId).then(data=>{if(active){const stats=practiceStats(data);setBalanceStats({owner:userId,sessions:stats.sessions,streak:stats.streak})}}).catch(()=>{});return()=>{active=false}},[userId,reload]));
   useFocusEffect(useCallback(() => {
     let active = true;
     setNow(new Date());
+    setExtrasPending(true);
     setExtras(previous => previous.owner === userId && previous.ready ? previous : { owner: userId, ready: false, accountError: false, activityError:false, journalDates: [], journeyDates:[], sharedToday:null, momentDates:[], visionAnswers: null, journalLoading: true, visionLoading: true, journalError: false, visionError: false });
     void (async () => {
       try { if (userId && !isProgressAccountReady(userId)) await prepareProgressAccount(userId); }
-      catch { if (active) setExtras(s => ({ ...s, accountError: true })); return; }
+      catch { if (active) {setExtras(s=>({...s,accountError:true}));setExtrasPending(false)} return; }
       if (!active) return;
-      setExtras(s => ({ ...s, ready: true }));
-    void Promise.allSettled([getJourneyCheckIns(userId||""),getSharedTodayDates(userId||"")]).then(results=>{if(!active)return;const local=results[0].status==="fulfilled"?results[0].value.map(row=>row.date):[];const remote=results[1].status==="fulfilled"?results[1].value:[];setExtras(s=>({...s,journeyDates:[...new Set([...local,...remote])].sort(),activityError:results.some(result=>result.status==="rejected"),sharedToday:results[1].status==="fulfilled"?remote.includes(dayKey()):null}))});
-    void getLifeMoments(userId||"").then(rows=>{if(active)setExtras(s=>({...s,momentDates:rows.map(row=>row.date)}))}).catch(()=>{if(active)setExtras(s=>({...s,activityError:true}))});
-    void getEntries(userId || "").then(entries => {
-      if (active) setExtras(s => ({ ...s, journalDates: entries.map(e => e.date), journalLoading: false }));
-    }).catch(() => { if (active) setExtras(s => ({ ...s, journalError: true, journalLoading: false })); });
-    void AsyncStorage.getItem("treksor.vision-board.v1").then(raw => {
-      const saved = raw ? JSON.parse(raw) : [];
-      const answers = Array.isArray(saved) ? saved : saved?.answers;
-      if (!Array.isArray(answers)) throw new Error("Invalid saved vision");
-      if (active) setExtras(s => ({ ...s, visionAnswers: answers, visionLoading: false }));
-    }).catch(() => { if (active) setExtras(s => ({ ...s, visionError: true, visionLoading: false })); });
+      const results=await Promise.allSettled([getJourneyCheckIns(userId||""),getSharedTodayDates(userId||""),getLifeMoments(userId||""),getEntries(userId||""),AsyncStorage.getItem("treksor.vision-board.v1").then(raw=>{const saved=raw?JSON.parse(raw):[];const answers=Array.isArray(saved)?saved:saved?.answers;if(!Array.isArray(answers))throw Error("Invalid saved vision");return answers as unknown[]})] as const);
+      if(!active)return;
+      const [local,remote,moments,journal,vision]=results;
+      setExtras(previous=>({...previous,owner:userId,ready:true,accountError:false,
+        journeyDates:local.status==="fulfilled"&&remote.status==="fulfilled"?[...new Set([...local.value.map(row=>row.date),...remote.value])].sort():[...new Set([...previous.journeyDates,...(local.status==="fulfilled"?local.value.map(row=>row.date):[]),...(remote.status==="fulfilled"?remote.value:[])])].sort(),
+        sharedToday:remote.status==="fulfilled"?remote.value.includes(dayKey()):previous.sharedToday,
+        momentDates:moments.status==="fulfilled"?moments.value.map(row=>row.date):previous.momentDates,
+        journalDates:journal.status==="fulfilled"?journal.value.map(e=>e.date):previous.journalDates,
+        visionAnswers:vision.status==="fulfilled"?vision.value:previous.visionAnswers,
+        activityError:local.status==="rejected"||remote.status==="rejected"||moments.status==="rejected",
+        journalLoading:false,visionLoading:false,journalError:journal.status==="rejected",visionError:vision.status==="rejected"}));
+      setExtrasPending(false);
     })();
     return () => { active = false; };
   }, [userId, reload]));
@@ -120,8 +123,17 @@ export default function TrackingScreen() {
   const data = buildProgressOverview({ walks: walks.rows, dailyActivities: dailyWork.entries, checkIns:ownReady?checkIns:{}, gymSets:ownReady?gymSets:[], completedGymSessions:ownReady?completedGymSessions:[], reflections:ownReady?reflections:[], meditations:ownReady?meditations:[], articles:ownReady?articles:{}, trackers:ownReady?trackingData:[], journalDates: ownExtras ? extras.journalDates : [], dailyCheckInDates:ownExtras?extras.journeyDates:[], momentDates:ownExtras?extras.momentDates:[], visionAnswers: ownExtras ? extras.visionAnswers : null }, dayCount, end);
   const openLog = (date: string, trackerId?: string) => setLog({ date, trackerId });
   const today=dayKey(now);
-  const statsLoading=(!ownReady && !extras.accountError)||dailyWork.loading||walks.loading||(ownReady&&extras.journalLoading);
-  const summary=buildProgressSummary(data,health.rows,health.sourceId,dayCount,end);
+  const statsLoading=extrasPending||(!ownReady&&!extras.accountError)||dailyWork.loading||walks.loading||health.loading;
+  const candidate=buildProgressSummary(data,health.rows,health.sourceId,dayCount,end);
+  const snapshotKey=JSON.stringify([userId,period,periodOffset,dayKey(end)]);
+  const snapshots=useRef(new Map<string,typeof candidate>());
+  const snapshotOwner=useRef(userId);
+  if(snapshotOwner.current!==userId){snapshots.current.clear();snapshotOwner.current=userId}
+  const saved=snapshots.current.get(snapshotKey);
+  const settled=!statsLoading&&ownReady;
+  useEffect(()=>{if(settled){snapshots.current.set(snapshotKey,candidate);if(snapshots.current.size>24){const oldest=snapshots.current.keys().next().value;if(oldest!==undefined)snapshots.current.delete(oldest)}}});
+  const awaitingRecords=!settled&&!saved;
+  const summary=settled?candidate:saved||{...candidate,days:candidate.days.map(day=>({...day,active:false,count:0})),activeDays:0,recent:[],watch:{...candidate.watch,days:candidate.watch.days.map(day=>({...day,minutes:0})),rows:[],sessions:0,minutes:0,distanceKm:null,activeDays:0,change:null}};
   const refresh=()=>{setReload(v=>v+1);void health.refresh();void dailyWork.reload();void walks.reload()};
   const pullRefresh=()=>{setRefreshing(true);setReload(v=>v+1);void Promise.allSettled([health.refresh(),dailyWork.reload(),walks.reload()]).finally(()=>setRefreshing(false))};
   const openDetails=(tab:typeof detailTab)=>{setSelectedDay(null);setDetailTab(tab);setShowAdvanced(true);scroll.current?.scrollTo({y:0,animated:false})};
@@ -145,18 +157,18 @@ export default function TrackingScreen() {
       {!showAdvanced && <TouchableOpacity accessibilityRole="button" accessibilityLabel="Replay Progress guide" onPress={()=>guide.setOpen(true)} style={styles.guideShortcut}><Icon name="help-circle-outline" size={16} color={colors.gold}/><Text style={styles.guideText}>How it works</Text></TouchableOpacity>}
       {!showAdvanced ? <>
         <ProgressSummary summary={summary} period={period}
-          loading={statsLoading} unavailable={!ownReady&&extras.accountError} error={extras.accountError||extras.activityError||extras.journalError||!!dailyWork.error||!!walks.error}
+          loading={statsLoading} awaitingRecords={awaitingRecords} unavailable={!ownReady&&extras.accountError} error={extras.accountError||extras.activityError||extras.journalError||!!dailyWork.error||!!walks.error}
           onRetry={refresh} health={health}
-          onConnections={openConnections} onEvent={openEvent} onDetails={()=>openDetails("activity")} onPeriod={value=>{setPeriod(value);setPeriodOffset(0);scroll.current?.scrollTo({y:0,animated:false})}} onNavigate={direction=>{setPeriodOffset(value=>Math.max(0,value+direction));scroll.current?.scrollTo({y:0,animated:false})}} periodOffset={periodOffset} onDay={openDay}>
+          onConnections={openConnections} onEvent={openEvent} onDetails={()=>openDetails("activity")} onPeriod={value=>{setPeriod(value);setPeriodOffset(0)}} onNavigate={direction=>{setPeriodOffset(value=>Math.max(0,value+direction))}} periodOffset={periodOffset} onDay={openDay}>
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Log an activity" accessibilityState={{expanded:showRecorder}} onPress={()=>setShowRecorder(value=>!value)} style={styles.mainAction}>
             <Icon name={showRecorder?"close":"add"} size={18} color={colors.gold}/><Text style={styles.mainText}>{showRecorder?"Close activity log":"Log activity"}</Text><Icon name="chevron-forward" size={16} color={colors.gold}/>
           </TouchableOpacity>
-          {showRecorder&&<DailyWork embedded onInputFocus={()=>{setTimeout(()=>scroll.current?.scrollToEnd({animated:false}),260)}}/>}
-          {balanceStats&&<TouchableOpacity accessibilityRole="button" onPress={()=>router.push("/spiritual")} style={{backgroundColor:colors.surface,borderWidth:1,borderColor:colors.border,borderRadius:16,padding:16,marginTop:12,marginBottom:0,gap:6}}><Text style={type.eyebrow}>BALANCE · MEDITATION</Text><Text style={type.section}>{balanceStats.sessions} saved sessions · {balanceStats.streak} day streak</Text><Text style={type.caption}>View your meditation history in My Balance</Text></TouchableOpacity>}
+          {showRecorder&&<DailyWork embedded/>}
+          {<TouchableOpacity accessibilityRole="button" onPress={()=>router.push("/spiritual")} style={{backgroundColor:colors.surface,borderWidth:1,borderColor:colors.border,borderRadius:16,padding:16,marginTop:12,marginBottom:0,gap:6,minHeight:120}}><Text style={type.eyebrow}>BALANCE · MEDITATION</Text><Text style={type.section}>{balanceStats?`${balanceStats.sessions} saved sessions · ${balanceStats.streak} day streak`:"— saved sessions · — day streak"}</Text><Text style={type.caption}>View your meditation history in My Balance</Text></TouchableOpacity>}
         </ProgressSummary>
       </> : <>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back to progress overview" onPress={closeDetails} style={styles.back}><Icon name="chevron-back" color={colors.gold} size={20}/><Text style={styles.link}>Overview</Text></TouchableOpacity>
-        {!ownReady && <View>{extras.accountError ? <TouchableOpacity accessibilityRole="button" onPress={refresh}><Text style={styles.error}>Some records unavailable · Retry</Text></TouchableOpacity> : <Text style={styles.caption}>Syncing records…</Text>}</View>}
+        {!ownReady&&extras.accountError&&<TouchableOpacity accessibilityRole="button" onPress={refresh}><Text style={styles.error}>Some records unavailable · Retry</Text></TouchableOpacity>}
         {selectedDay ? <>
           <View style={styles.dayHeader}>
             <View style={styles.flex}><Text style={styles.dayEyebrow}>DAILY ACTIVITY</Text><Text style={styles.dayTitle}>{displayDay(selectedDay)}</Text></View>
@@ -167,7 +179,7 @@ export default function TrackingScreen() {
           </View>
         </> : <>
           <View style={styles.periodRow}>
-            <View><Text style={styles.actionTitle}>Explore activity</Text><Text style={styles.caption}>{summary.activeDays} active days</Text></View>
+            <View><Text style={styles.actionTitle}>Explore activity</Text><Text style={styles.caption}>{awaitingRecords?"—":summary.activeDays} active days</Text></View>
             <View style={styles.quickActions}>{([7,30] as const).map(value=><TouchableOpacity key={value} accessibilityRole="button" accessibilityState={{selected:period===value}} accessibilityLabel={'Show last '+value+' days'} onPress={()=>{setPeriod(value);setPeriodOffset(0)}} style={[styles.periodButton,period===value&&styles.selected]}><Text style={[styles.label,period===value&&styles.link]}>{value}D</Text></TouchableOpacity>)}</View>
           </View>
           <View style={styles.calendarPanel}>
