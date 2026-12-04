@@ -188,7 +188,7 @@ export default function ProgressSummary({ children, unavailable=false, awaitingR
         <Icon name="chevron-forward" color={colors.gold} size={19}/>
       </TouchableOpacity>}
       <View style={s.importStatus}>
-        <View style={s.importInfo}><Icon name="watch-outline" size={17} color={colors.gold}/><Text style={s.watchTitle} numberOfLines={2}>{awaitingRecords?'Apple Health records':health.hasSnapshot?`${summary.watch.sessions} imported workouts · ${summary.watch.minutes} min`:'Apple Health'}</Text></View>
+        <View style={s.importInfo}><Icon name="watch-outline" size={17} color={colors.gold}/><Text style={s.watchTitle} numberOfLines={2}>{awaitingRecords?'Apple Health records':health.hasSnapshot?`${summary.watch.sessions} workouts · ${summary.watch.minutes} min (selected source)`:'Apple Health'}</Text></View>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Refresh progress records" onPress={onRetry} style={s.retry}><Icon name="refresh-outline" size={15} color={colors.gold}/><Text style={s.retryText}>{error||health.error?'Retry':'Refresh'}</Text></TouchableOpacity>
       </View>
     </View>
@@ -205,10 +205,10 @@ export default function ProgressSummary({ children, unavailable=false, awaitingR
           <View style={s.insightMetrics}>
             <View style={s.insightMetric}><Text style={s.insightValue}>{awaitingRecords?'—':active} / {elapsedDays}</Text><Text style={s.caption}>Active days</Text></View>
             <View style={s.insightMetric}><Text style={s.insightValue}>{awaitingRecords?'—':recorded}</Text><Text style={s.caption}>Recorded activity entries</Text></View>
-            {health.hasSnapshot && <><View style={s.insightMetric}><Text style={s.insightValue}>{awaitingRecords?'—':watchSessions}</Text><Text style={s.caption}>Apple Health workouts</Text></View><View style={s.insightMetric}><Text style={s.insightValue}>{awaitingRecords?'—':watchMinutes}</Text><Text style={s.caption}>Apple Health minutes</Text></View></>}
+            {health.hasSnapshot && <><View style={s.insightMetric}><Text style={s.insightValue}>{awaitingRecords?'—':watchSessions}</Text><Text style={s.caption}>Apple Health workouts (selected source)</Text></View><View style={s.insightMetric}><Text style={s.insightValue}>{awaitingRecords?'—':watchMinutes}</Text><Text style={s.caption}>Apple Health minutes (selected source)</Text></View></>}
           </View>
           <Text style={s.insightSubheading}>YOUR NEXT STEP</Text><Text style={s.insightBody}>{nextStep}</Text>
-          <Text style={s.insightFootnote}>Based on Treksor and Apple Health records. Active days are counted once per day; workouts from different sources may overlap.</Text>
+          <Text style={s.insightFootnote}>Based on Treksor and Apple Health records. Active days include all imported sources and are counted once per day. Apple Health workout and minute totals use one selected source to avoid overlapping records.</Text>
           <TouchableOpacity accessibilityRole="button" onPress={() => setInsightsOpen(false)} style={s.insightDone}><Text style={s.insightDoneText}>Keep going</Text></TouchableOpacity>
         </ScrollView>
       </View></View>
