@@ -55,7 +55,7 @@ export default function ArticlesScreen({ mode = "tab", category = "All Articles"
   }),[articles,activeCategory,activeTab,popularity]);
   const categories = ["All Articles", "Body", "Mind", "Balance", "Purpose"]
   const counts = useMemo(()=>articleUnreadCounts(articles),[articles]);
-  const unreadCounts = {Body:counts.body,Mind:counts.mind,Balance:counts.balance,Purpose:counts.purpose};
+  const unreadCounts = {"All Articles":counts.body+counts.mind+counts.balance+counts.purpose,Body:counts.body,Mind:counts.mind,Balance:counts.balance,Purpose:counts.purpose};
 
   const fetchArticlesMethod = async (pageNum = 1, refresh = false, category?: string) => {
     if (pageNum === 1) {
