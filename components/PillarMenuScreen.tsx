@@ -26,7 +26,7 @@ export default function PillarMenuScreen({ title, trail, image, subtitle, compac
           <View style={{ flexGrow: 1, minHeight: Math.min(118, Math.max(56, height * 0.10)) }}/>
           {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
         </>}
-        <View style={styles.menu}><PillarDiscoverySummary pillar={title}/>{children}</View>
+        <View style={styles.menu}>{title !== "Mind" && <PillarDiscoverySummary pillar={title}/>}{children}</View>
       </ScrollView>
     </SafeAreaView>
   </View>;
