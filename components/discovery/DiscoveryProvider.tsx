@@ -349,7 +349,7 @@ export default function DiscoveryProvider({
                       <Text style={type.card}>{tip.title}</Text>
                       <Text style={type.caption}>{tip.body}</Text>
                       {own?.visited[tip.id] && (
-                        <Text style={{ color: colors.success, fontSize: 12 }}>
+                        <Text style={{ color: colors.success, fontSize: 14 }}>
                           Explored
                         </Text>
                       )}

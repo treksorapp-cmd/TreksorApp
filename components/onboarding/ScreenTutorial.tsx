@@ -72,7 +72,7 @@ const s = StyleSheet.create({
   backdrop:{flex:1,justifyContent:'center',paddingHorizontal:22,backgroundColor:'rgba(0,0,0,0.88)'},
   panel:{backgroundColor:colors.surface,borderWidth:1,borderColor:colors.border,borderRadius:22,padding:22},
   top:{flexDirection:'row',justifyContent:'space-between',alignItems:'center'},
-  eyebrow:{color:colors.gold,fontSize:11,fontWeight:'700',letterSpacing:1.8},
+  eyebrow:{color:colors.gold,fontSize:13,fontWeight:'700',letterSpacing:1.8},
   close:{width:38,height:38,alignItems:'center',justifyContent:'center'},
   visual:{height:174,backgroundColor:colors.background,borderRadius:16,borderWidth:1,borderColor:colors.border,alignItems:'center',justifyContent:'center',marginTop:12,gap:18},
   visualRing:{width:88,height:88,borderRadius:44,borderWidth:1,borderColor:colors.gold,alignItems:'center',justifyContent:'center'},
@@ -80,7 +80,7 @@ const s = StyleSheet.create({
   title:{color:colors.text,fontSize:25,lineHeight:32,fontWeight:'600',marginTop:22},
   description:{color:colors.secondary,fontSize:15,lineHeight:23,marginTop:8},
   tip:{flexDirection:'row',alignItems:'center',gap:10,marginTop:20,paddingVertical:14,borderTopWidth:1,borderColor:colors.border},
-  tipText:{color:colors.secondary,fontSize:13,lineHeight:20,flex:1},
+  tipText:{color:colors.secondary,fontSize:14,lineHeight:20,flex:1},
   button:{height:52,marginTop:10,backgroundColor:colors.gold,borderRadius:12,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:12},
   buttonText:{color:colors.background,fontSize:15,fontWeight:'700'},
 });

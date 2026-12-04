@@ -235,7 +235,7 @@ const styles = StyleSheet.create({
     flex: 1,
     textAlign: "center",
     color: "#666",
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: "600",
     paddingVertical: 8,
   },
