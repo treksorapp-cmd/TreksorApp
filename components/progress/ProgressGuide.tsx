@@ -29,7 +29,7 @@ export function useProgressGuide(userId?: string) {
         }
         if (!live) return;
         setFirstWeek(Date.now() - record.started < 7 * 24 * 60 * 60 * 1000);
-        if (!record.seen) setOpen(true);
+        // The guide is optional: Progress must be accessible before any activity is recorded.
       } catch { /* Guide stays accessible from Profile even if local storage is unavailable. */ }
     })();
     return () => { live = false; };
