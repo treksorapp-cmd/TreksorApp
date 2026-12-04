@@ -6,13 +6,17 @@ import {router,useFocusEffect} from "expo-router";
 import Ionicons from "@/components/ui/BrandIcon";
 import PremiumPillarScreen from "@/components/PremiumPillarScreen";
 import {useArticleStore} from "@/store/article-store";
+import UnreadBadge from "@/components/UnreadBadge";
+import {articleUnreadCounts} from "@/lib/pillar-navigation";
 import {colors,navyOverlay} from "@/theme/architect";
 
 function LatestMindArticle(){
- const articles=useArticleStore(s=>s.articles.Mind||[]);
+ const catalogue=useArticleStore(s=>s.articles);
+ const articles=catalogue.Mind||[];
+ const unread=useMemo(()=>Object.values(articleUnreadCounts(catalogue)).reduce((total,count)=>total+count,0),[catalogue]);
  const fetchArticles=useArticleStore(s=>s.fetchArticles);
  const loading=useArticleStore(s=>s.loading);
- useFocusEffect(useCallback(()=>{void fetchArticles("category=Mind&page=1")},[fetchArticles]));
+ useFocusEffect(useCallback(()=>{void fetchArticles("category=all&page=1")},[fetchArticles]));
  const latest=useMemo(()=>[...articles].sort((a,b)=>{
   const ad=a.date?Date.parse(a.date):0,bd=b.date?Date.parse(b.date):0;
   return (Number.isFinite(bd)?bd:0)-(Number.isFinite(ad)?ad:0);
@@ -28,7 +32,7 @@ function LatestMindArticle(){
      <View style={s.read}><Text style={s.readText}>READ ARTICLE</Text><Ionicons name="arrow-forward" color={colors.gold} size={17}/></View>
     </View>
    </TouchableOpacity>:<TouchableOpacity accessibilityRole="button" onPress={()=>router.push("/mental/articles")} style={s.empty}><Ionicons name="reader-outline" size={23} color={colors.gold}/><Text style={s.emptyText}>{loading?"Loading the latest article…":"Explore the Mind articles library"}</Text><Ionicons name="arrow-forward" color={colors.gold} size={18}/></TouchableOpacity>}
-  <TouchableOpacity accessibilityRole="button" accessibilityLabel="View all Mind articles" activeOpacity={.86} onPress={()=>router.push("/mental/articles")} style={s.all}><Text style={s.allText}>VIEW ALL ARTICLES</Text><Ionicons name="arrow-forward" size={19} color={colors.background}/></TouchableOpacity>
+  <TouchableOpacity accessibilityRole="button" accessibilityLabel={`View all articles${unread>0?`, ${unread} unread`:""}`} activeOpacity={.86} onPress={()=>router.push("/mental/articles")} style={s.all}><Text style={s.allText}>VIEW ALL ARTICLES</Text><UnreadBadge count={unread} label="unread articles"/><Ionicons name="arrow-forward" size={19} color={colors.background}/></TouchableOpacity>
  </View>;
 }
 export default function MindScreen(){
