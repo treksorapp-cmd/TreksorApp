@@ -35,45 +35,50 @@ function areaPlot(points:PlotPoint[],bottom:number) {
   return smoothPlot(points)+` L ${points[points.length-1].x} ${bottom} L ${points[0].x} ${bottom} Z`;
 }
 
-// Cumulative active days. Each day's point is centered in its own date slot;
+// Daily activity (1 recorded, 0 not recorded). Each point is centered in its date slot;
 // the curve stops at the last elapsed date, not a future day.
 function ActivityTrend({ days, period, awaitingRecords=false, weekDates }: { days: { date: string; active: boolean }[]; period: 7 | 30 | 180 | 365; awaitingRecords?:boolean; weekDates?:string[] }) {
   const left = 12, right = 308, top = 14, bottom = 99;
   const total = days.filter(day => day.active).length;
-  let running = 0;
-  const values = days.map(day => { if (day.active) running += 1; return running; });
-  const max = Math.max(1, total);
-  const slots=Math.max(1,period===7?7:days.length);
-  const points = [plotPoint(left,bottom), ...values.map((value, i) => plotPoint(
-    left + (i + 0.5) * (right - left) / slots,
-    bottom - value / max * (bottom - top),
-  ))];
+  // Use calendar slots even when the current week or month is incomplete.
+  const firstDay=days[0]?dayDate(days[0].date):null;
+  const slots=Math.max(1,period===7?7:period===30&&firstDay?new Date(firstDay.getFullYear(),firstDay.getMonth()+1,0).getDate():days.length);
+  // For long windows plot the proportion of active days in successive seven-day
+  // groups. A group with no recorded activity is zero; partial groups use elapsed days.
+  const grouped=period>=180;
+  const samples=grouped?Array.from({length:Math.ceil(days.length/7)},(_,i)=>{
+    const group=days.slice(i*7,i*7+7);
+    return {date:group[group.length-1].date,value:group.filter(day=>day.active).length/group.length,x:i*7+group.length/2};
+  }):days.map((day,i)=>({date:day.date,value:day.active?1:0,x:i+.5}));
+  const points=samples.map(sample=>plotPoint(left+sample.x*(right-left)/slots,bottom-sample.value*(bottom-top)));
   const path = smoothPlot(points);
   const filled = areaPlot(points,bottom);
   const first = days[0] ? dayDate(days[0].date) : null;
-  const last = period===7&&weekDates?.[6]?dayDate(weekDates[6]):days[days.length - 1] ? dayDate(days[days.length - 1].date) : null;
+  const last = period===7&&weekDates?.[6]?dayDate(weekDates[6]):period===30&&firstDay?new Date(firstDay.getFullYear(),firstDay.getMonth()+1,0):days[days.length - 1] ? dayDate(days[days.length - 1].date) : null;
   const dateLabel = (date: Date | null) => date?.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) ?? '';
   return <View style={s.trend}>
-    <View style={s.trendHeader}><Text style={s.trendTitle}>ACTIVE DAYS OVER TIME</Text><Text style={s.trendSubtitle}>{awaitingRecords?'—':total} total</Text></View>
-    <Svg width="100%" height={110} viewBox="0 0 320 110" accessibilityLabel={awaitingRecords?'Activity records not yet loaded':total + ' cumulative active days from ' + dateLabel(first) + ' to ' + dateLabel(last)}>
+    <View style={s.trendHeader}><Text style={s.trendTitle}>{grouped?'WEEKLY ACTIVITY':'DAILY ACTIVITY'}</Text><Text style={s.trendSubtitle}>{awaitingRecords?'—':total} total</Text></View>
+    <Svg width="100%" height={110} viewBox="0 0 320 110" accessibilityLabel={awaitingRecords?'Activity records not yet loaded':total + ' recorded active days from ' + dateLabel(first) + ' to ' + dateLabel(last)}>
       <Defs><LinearGradient id="activityArea" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor={colors.gold} stopOpacity={0.24}/><Stop offset="1" stopColor={colors.gold} stopOpacity={0.02}/></LinearGradient></Defs>
       <Line x1={left} y1={(top+bottom)/2} x2={right} y2={(top+bottom)/2} stroke={colors.border} strokeWidth={0.6} strokeDasharray="3 5"/>
       <Line x1={left} y1={bottom} x2={right} y2={bottom} stroke={colors.border} strokeWidth={1}/>
       <Line x1={left} y1={top} x2={right} y2={top} stroke={colors.border} strokeWidth={0.6} strokeDasharray="3 5"/>
-      {!awaitingRecords&&<><Path d={filled} fill="url(#activityArea)"/>
-      <Path d={path} fill="none" stroke={colors.gold} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round"/>
-      {points.slice(1).map((point, index) => days[index]?.active && (period===7 || (period===30 && (index===days.length-1 || !days[index+1]?.active))) ? <Circle key={days[index].date} cx={point.x} cy={point.y} r={period === 7 ? 3.3 : 2.5} fill={colors.gold} stroke={colors.surfaceRaised} strokeWidth={1}/> : null)}</>}
+      {!awaitingRecords&&points.length>0&&<>
+      {points.length>1&&<><Path d={filled} fill="url(#activityArea)"/>
+      <Path d={path} fill="none" stroke={colors.gold} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round"/></>}
+      {points.map((point,index)=>samples[index].value>0&&(period===7||points.length===1||samples[index].value>=(samples[index-1]?.value??0)&&samples[index].value>=(samples[index+1]?.value??0)&&(samples[index].value!==(samples[index+1]?.value??-1)||index===0))?<Circle key={samples[index].date} cx={point.x} cy={point.y} r={period===7?3.3:2.5} fill={colors.gold} stroke={colors.surfaceRaised} strokeWidth={1}/>:null)}
+      </>}
     </Svg>
     <View style={s.trendAxis}><Text style={s.trendAxisText}>{dateLabel(first)}</Text><Text style={s.trendAxisText}>{dateLabel(last)}</Text></View>
-    <Text style={s.trendFootnote}>Each rise = one recorded active day</Text>
+    <Text style={s.trendFootnote}>{grouped?'Share of elapsed days with activity per 7-day group':'Active day = high · no activity = low'}</Text>
   </View>;
 }
 
-// Monthly totals, not cumulative totals. Keep a common 0–31 scale across
+// Monthly activity rate, not cumulative totals. Keep a common 0–100% scale across
 // both halves of a year, and preserve six readable labels per row.
 function MonthlyTrend({months,awaitingRecords=false}:{months:MonthBucket[];awaitingRecords?:boolean}){
   const left=0,right=320,top=13,bottom=92;
-  const points=months.map((month,i)=>plotPoint(left+(i+0.5)*(right-left)/months.length,bottom-month.active/31*(bottom-top)));
+  const points=months.map((month,i)=>plotPoint(left+(i+0.5)*(right-left)/months.length,bottom-(month.total?month.active/month.total:0)*(bottom-top)));
   const visiblePoints=points.filter((_,i)=>months[i].total>0);
   return <View style={s.monthChart}>
     <Svg width="100%" height={105} viewBox="0 0 320 105" preserveAspectRatio="none" accessibilityLabel={awaitingRecords?'Monthly records not yet loaded':months.map(m=>m.label+': '+(m.total?m.active+' active days':'no elapsed days')).join(', ')}>
@@ -148,7 +153,7 @@ export default function ProgressSummary({ children, unavailable=false, awaitingR
           <View style={s.monthlyPanel}>
             <Text style={s.trendTitle}>ACTIVE DAYS BY MONTH</Text>
             {Array.from({length:Math.ceil(monthBuckets.length/6)},(_,row)=><MonthlyTrend key={row} months={monthBuckets.slice(row*6,row*6+6)} awaitingRecords={awaitingRecords}/>)}
-            <Text style={s.trendFootnote}>Recorded active days per month · same scale</Text>
+            <Text style={s.trendFootnote}>Curve: share of active days · numbers: active days</Text>
           </View>
         ) : (
           <View style={s.calendar}>
