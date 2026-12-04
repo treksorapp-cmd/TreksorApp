@@ -131,9 +131,11 @@ export default function TrackingScreen() {
   if(snapshotOwner.current!==userId){snapshots.current.clear();snapshotOwner.current=userId}
   const saved=snapshots.current.get(snapshotKey);
   const settled=!statsLoading&&ownReady;
-  useEffect(()=>{if(settled){snapshots.current.set(snapshotKey,candidate);if(snapshots.current.size>24){const oldest=snapshots.current.keys().next().value;if(oldest!==undefined)snapshots.current.delete(oldest)}}});
-  const awaitingRecords=!settled&&!saved;
-  const summary=settled?candidate:saved||{...candidate,days:candidate.days.map(day=>({...day,active:false,count:0})),activeDays:0,recent:[],watch:{...candidate.watch,days:candidate.watch.days.map(day=>({...day,minutes:0})),rows:[],sessions:0,minutes:0,distanceKm:null,activeDays:0,change:null}};
+  const recordsError=extras.accountError||extras.activityError||extras.journalError||!!dailyWork.error||!!walks.error||health.error;
+  const useCandidate=settled&&(!recordsError||!saved);
+  useEffect(()=>{if(settled&&!recordsError){snapshots.current.set(snapshotKey,candidate);if(snapshots.current.size>24){const oldest=snapshots.current.keys().next().value;if(oldest!==undefined)snapshots.current.delete(oldest)}}});
+  const awaitingRecords=!useCandidate&&!saved;
+  const summary=useCandidate?candidate:saved||{...candidate,days:candidate.days.map(day=>({...day,active:false,count:0})),activeDays:0,recent:[],watch:{...candidate.watch,days:candidate.watch.days.map(day=>({...day,minutes:0})),rows:[],sessions:0,minutes:0,distanceKm:null,activeDays:0,change:null}};
   const refresh=()=>{setReload(v=>v+1);void health.refresh();void dailyWork.reload();void walks.reload()};
   const pullRefresh=()=>{setRefreshing(true);setReload(v=>v+1);void Promise.allSettled([health.refresh(),dailyWork.reload(),walks.reload()]).finally(()=>setRefreshing(false))};
   const openDetails=(tab:typeof detailTab)=>{setSelectedDay(null);setDetailTab(tab);setShowAdvanced(true);scroll.current?.scrollTo({y:0,animated:false})};
@@ -175,7 +177,7 @@ export default function TrackingScreen() {
             <TouchableOpacity accessibilityRole="button" accessibilityLabel="Return to activity calendar" onPress={()=>setSelectedDay(null)} style={styles.calendarReturn}><Icon name="calendar-outline" size={20} color={colors.gold}/></TouchableOpacity>
           </View>
           <View style={styles.dayDetails}>
-            {summary.recent.filter(event=>event.date===selectedDay).length ? summary.recent.filter(event=>event.date===selectedDay).map(event=><TouchableOpacity key={event.id} accessibilityRole="button" onPress={()=>openEvent(event)} style={styles.historyEvent}><View style={styles.recordIcon}><Icon name={event.id.startsWith("health:")?"watch-outline":event.id.startsWith("training:")?"barbell-outline":"checkmark"} color={colors.gold} size={19}/></View><View style={styles.flex}><Text style={styles.recordTitle}>{event.title}</Text><Text style={styles.caption}>{event.source}</Text></View><Icon name="chevron-forward" size={17} color={colors.muted}/></TouchableOpacity>) : <View style={styles.emptyDay}><Text style={styles.caption}>{summary.days.find(day=>day.date===selectedDay)?.active ? "Activity recorded · No individual details available" : statsLoading ? "Checking saved records…" : extras.accountError ? "Records unavailable · Try refreshing" : "No activity recorded"}</Text></View>}
+            {summary.recent.filter(event=>event.date===selectedDay).length ? summary.recent.filter(event=>event.date===selectedDay).map(event=><TouchableOpacity key={event.id} accessibilityRole="button" onPress={()=>openEvent(event)} style={styles.historyEvent}><View style={styles.recordIcon}><Icon name={event.id.startsWith("health:")?"watch-outline":event.id.startsWith("training:")?"barbell-outline":"checkmark"} color={colors.gold} size={19}/></View><View style={styles.flex}><Text style={styles.recordTitle}>{event.title}</Text><Text style={styles.caption}>{event.source}</Text></View><Icon name="chevron-forward" size={17} color={colors.muted}/></TouchableOpacity>) : <View style={styles.emptyDay}><Text style={styles.caption}>{summary.days.find(day=>day.date===selectedDay)?.active ? "Activity recorded · No individual details available" : awaitingRecords ? "Checking saved records…" : extras.accountError ? "Records unavailable · Try refreshing" : "No activity recorded"}</Text></View>}
           </View>
         </> : <>
           <View style={styles.periodRow}>
@@ -198,9 +200,9 @@ export default function TrackingScreen() {
       </>}
     </ScrollView>
     <ProgressGuide visible={guide.open} onClose={guide.close}/>
-    <AddTrackerModal visible={showAddTracker} onClose={()=>setShowAddTracker(false)}/>
-    <ActivityLogModal visible={!!log} onClose={()=>setLog(null)} selectedDate={log?.date??today} selectedCategory={log?.trackerId} onDismiss={afterDismiss} onCreate={()=>afterClose(()=>setLog(null),()=>setShowAddTracker(true))}/>
-    <CalendarModal visible={showCalendar} onClose={()=>setShowCalendar(false)} onDismiss={afterDismiss} onDateSelect={date=>afterClose(()=>setShowCalendar(false),()=>openLog(date))} selectedDate={log?.date??today} maxDate={today}/>
+    <AddTrackerModal animationType="none" visible={showAddTracker} onClose={()=>setShowAddTracker(false)}/>
+    <ActivityLogModal animationType="none" visible={!!log} onClose={()=>setLog(null)} selectedDate={log?.date??today} selectedCategory={log?.trackerId} onDismiss={afterDismiss} onCreate={()=>afterClose(()=>setLog(null),()=>setShowAddTracker(true))}/>
+    <CalendarModal animationType="none" visible={showCalendar} onClose={()=>setShowCalendar(false)} onDismiss={afterDismiss} onDateSelect={date=>afterClose(()=>setShowCalendar(false),()=>openLog(date))} selectedDate={log?.date??today} maxDate={today}/>
   </SafeAreaView>;
 }
 const styles = StyleSheet.create({
