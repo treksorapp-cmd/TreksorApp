@@ -178,6 +178,9 @@ export default function RootLayout() {
       <AppFrame enabled={isAuthenticated}><Stack
         screenOptions={{
           headerShown: false,
+          gestureEnabled: true,
+          fullScreenGestureEnabled: false,
+          gestureDirection: "horizontal",
           contentStyle: { backgroundColor: colors.background },
           animation: "slide_from_right",
         }}

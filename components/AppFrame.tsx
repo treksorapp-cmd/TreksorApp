@@ -2,8 +2,8 @@ import UnreadBadge from "@/components/UnreadBadge";
 import { useNotificationStore } from "@/store/notification-store";
 import { useArticleStore } from "@/store/article-store";
 import { articleUnreadCounts, pillarUnreadCounts } from "@/lib/pillar-navigation";
-import { ReactNode, useEffect, useState } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ReactNode, useEffect, useMemo, useState } from 'react';
+import { PanResponder, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Image } from 'expo-image';
 import { SafeAreaView, SafeAreaInsetsContext, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router, useGlobalSearchParams, usePathname, useSegments, type Href } from 'expo-router';
@@ -34,8 +34,17 @@ export default function AppFrame({children,enabled}:{children:ReactNode;enabled:
   const isHome=routeSegments.length===1&&routeSegments[0]==='home';
   const firstName=user?.name?.trim().split(' ')[0]||'Explorer';
   const avatar=user?.avatar?(user.avatar.startsWith('http')?user.avatar:`https://app.treksor.com/${user.avatar.replace(/^\//,'')}`):undefined;
-  const navigate=(route:string)=>{setPicker(false);router.dismissTo(route as Href)};
+  const navigate=(route:string)=>{setPicker(false);if(pathname!==route)router.push(route as Href)};
   const goHome=()=>{if(isHome)return;setPicker(false);router.replace(trail.home as Href)};
+  // Native stacks handle their own edge-swipe. Tab roots have no stack entry
+  // to pop, so this edge-only fallback uses the tab navigator's actual history.
+  // Child responders (e.g. Progress daily details) take precedence.
+  const tabRoot=visible&&segments.some(segment=>segment==='(tabs)')&&routeSegments.length===1;
+  const tabSwipe=useMemo(()=>PanResponder.create({
+    onMoveShouldSetPanResponder:(_,g)=>Platform.OS==='ios'&&tabRoot&&!picker&&g.x0<=30&&g.dx>18&&g.dx>Math.abs(g.dy)*1.7&&router.canGoBack(),
+    onPanResponderRelease:(_,g)=>{if(g.dx>65&&g.dx>Math.abs(g.dy)*1.5&&router.canGoBack())router.back()},
+    onPanResponderTerminationRequest:()=>true,
+  }),[tabRoot,picker]);
   return <FixedRouteContext.Provider value={visible}>
     <View style={s.root}>
       {visible&&<SafeAreaView edges={['top','left','right']} style={s.chrome} onLayout={event=>{
@@ -57,7 +66,7 @@ export default function AppFrame({children,enabled}:{children:ReactNode;enabled:
         <View style={s.picker}>{(Object.keys(pillars) as PillarKey[]).map(key=><TouchableOpacity key={key} accessibilityRole="button" accessibilityLabel={`Open ${pillars[key].name}`} onPress={()=>navigate(pillars[key].route)} style={s.choice}><BrandIcon name={pillars[key].icon} size={22} color={colors.gold}/><Text style={type.caption}>{pillars[key].name}</Text>{pillarCounts[key]>0&&<View pointerEvents="none" style={s.choiceBadge}><UnreadBadge count={pillarCounts[key]}/></View>}</TouchableOpacity>)}</View>
       </View>}
       <SafeAreaInsetsContext.Provider value={visible?{...insets,top:0}:insets}>
-        <View style={s.content}>{children}</View>
+        <View style={s.content} {...(tabRoot?tabSwipe.panHandlers:{})}>{children}</View>
       </SafeAreaInsetsContext.Provider>
     </View>
   </FixedRouteContext.Provider>;

@@ -16,7 +16,7 @@ interface Props {
     onBackPress?: () => void;
     showTitle?: boolean;
 }
-export default function Header({ title, showAvatar = true, showBackButton = false, headerRightButton, onBackPress, showTitle = true }: Props) {
+export default function Header({ title, showAvatar = true, headerRightButton, showTitle = true }: Props) {
     const fixed = useFixedRouteHeader();
     const insets = useSafeAreaInsets();
     const user = useAuthStore(s => s.user);
@@ -26,7 +26,6 @@ export default function Header({ title, showAvatar = true, showBackButton = fals
     <View style={styles.topRow}>
       {!fixed && <Text style={styles.eyebrow}>TREKSOR / {title ? displayLabel(title).toUpperCase() : "YOUR JOURNEY"}</Text>}
       <View style={styles.actions}>
-        {showBackButton && !fixed && <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" style={styles.icon} onPress={() => onBackPress ? onBackPress() : router.canGoBack() ? router.back() : router.replace("/(tabs)/home")}><Ionicons name="arrow-back" size={22} color={colors.text}/></TouchableOpacity>}
         {headerRightButton}
         {showAvatar && <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open profile" style={styles.icon} onPress={() => router.push("/profile")}>{avatar ? <Image source={{ uri: avatar }} style={styles.avatar}/> : <Ionicons name="person-outline" size={22} color={colors.gold}/>}</TouchableOpacity>}
       </View>

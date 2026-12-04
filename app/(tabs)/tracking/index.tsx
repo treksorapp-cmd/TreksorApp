@@ -156,10 +156,10 @@ export default function TrackingScreen() {
     onPanResponderTerminationRequest:()=>true,
   }),[dismissDay]);
   useFocusEffect(useCallback(()=>{
-    if(!selectedDay)return;
+    if(!showAdvanced)return;
     const sub=BackHandler.addEventListener("hardwareBackPress",()=>{dismissDay();return true});
     return()=>sub.remove();
-  },[selectedDay,dismissDay]));
+  },[showAdvanced,dismissDay]));
   const openConnections=()=>router.push(("/progress/connections?source="+encodeURIComponent(health.sourceId)+"&period="+period) as any);
   const openEvent=(event:typeof summary.recent[number])=>{
     if(event.route==="/progress/connections")openConnections();
@@ -173,7 +173,7 @@ export default function TrackingScreen() {
     <ImageBackground source={{uri:"https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1200&q=80&fit=crop"}} style={StyleSheet.absoluteFill} contentFit="cover" transition={0} pointerEvents="none"/>
     <LinearGradient colors={["rgba(2,5,12,0.76)","rgba(2,5,12,0.92)",colors.background]} locations={[0,0.35,0.86]} style={StyleSheet.absoluteFill} pointerEvents="none"/>
     <StatusBar style="light"/>
-    <ScrollView {...(selectedDay?daySwipe.panHandlers:{})} ref={scroll} contentInsetAdjustmentBehavior="never" automaticallyAdjustContentInsets={false} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" contentContainerStyle={[styles.content,showAdvanced?{paddingBottom:Math.max(180,tabBarHeight+insets.bottom+90),flexGrow:1}:null]} showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={pullRefresh} tintColor={colors.gold}/>}>
+    <ScrollView {...(showAdvanced?daySwipe.panHandlers:{})} ref={scroll} contentInsetAdjustmentBehavior="never" automaticallyAdjustContentInsets={false} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" contentContainerStyle={[styles.content,showAdvanced?{paddingBottom:Math.max(180,tabBarHeight+insets.bottom+90),flexGrow:1}:null]} showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={pullRefresh} tintColor={colors.gold}/>}>
       <BodyPageHeading trail="YOUR JOURNEY" title="Progress" goldTitle style={styles.heading}/>
       {!showAdvanced && <TouchableOpacity accessibilityRole="button" accessibilityLabel="Replay Progress guide" onPress={()=>guide.setOpen(true)} style={styles.guideShortcut}><Icon name="help-circle-outline" size={16} color={colors.gold}/><Text style={styles.guideText}>How it works</Text></TouchableOpacity>}
       {!showAdvanced ? <>
@@ -188,7 +188,6 @@ export default function TrackingScreen() {
           {<TouchableOpacity accessibilityRole="button" onPress={()=>router.push("/spiritual")} style={{backgroundColor:colors.surface,borderWidth:1,borderColor:colors.border,borderRadius:16,padding:16,marginTop:12,marginBottom:0,gap:6,minHeight:120}}><Text style={type.eyebrow}>BALANCE · MEDITATION</Text><Text style={type.section}>{balanceStats?`${balanceStats.sessions} saved sessions · ${balanceStats.streak} day streak`:"— saved sessions · — day streak"}</Text><Text style={type.caption}>View your meditation history in My Balance</Text></TouchableOpacity>}
         </ProgressSummary>
       </> : <>
-        {!selectedDay&&<TouchableOpacity accessibilityRole="button" accessibilityLabel="Back to progress overview" onPress={closeDetails} style={styles.back}><Icon name="chevron-back" color={colors.gold} size={20}/><Text style={styles.link}>Overview</Text></TouchableOpacity>}
         {!ownReady&&extras.accountError&&<TouchableOpacity accessibilityRole="button" onPress={refresh}><Text style={styles.error}>Some records unavailable · Retry</Text></TouchableOpacity>}
         {selectedDay ? <>
           <View style={styles.dayHeader} accessibilityActions={[{name:"escape",label:"Go back"}]} onAccessibilityAction={event=>{if(event.nativeEvent.actionName==="escape")dismissDay()}} onAccessibilityEscape={dismissDay}>

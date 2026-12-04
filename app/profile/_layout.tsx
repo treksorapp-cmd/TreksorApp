@@ -1,11 +1,15 @@
 import {colors} from "@/theme/architect";
 import Header from "@/components/ui/Header";
-import { router, Stack } from "expo-router";
+import { Stack } from "expo-router";
 
 export default function ProfileLayout() {
   return (
     <Stack
       screenOptions={{
+        headerShown: false,
+        gestureEnabled: true,
+        fullScreenGestureEnabled: false,
+        gestureDirection: "horizontal",
         contentStyle: {
           backgroundColor: colors.background,
         },
@@ -15,10 +19,9 @@ export default function ProfileLayout() {
       <Stack.Screen
         name="index"
         options={{
+          headerShown: true,
           header: () => (
             <Header
-              showBackButton={true}
-              onBackPress={() => router.back()}
               showAvatar={false}
               title="Profile"
             />
@@ -28,10 +31,9 @@ export default function ProfileLayout() {
       <Stack.Screen
         name="edit"
         options={{
+          headerShown: true,
           header: () => (
             <Header
-              showBackButton={true}
-              onBackPress={() => router.back()}
               showAvatar={false}
               title="Edit Profile"
             />

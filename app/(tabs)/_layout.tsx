@@ -31,6 +31,7 @@ export default function TabLayout() {
       {/* tabs */}
       <Tabs
         initialRouteName="home"
+        backBehavior="history"
         screenOptions={{
           animation: "none",
           tabBarHideOnKeyboard: true,
