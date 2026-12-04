@@ -16,7 +16,7 @@ import {getJourneyCheckIns} from "@/lib/journey-checkins";
 import {getSharedTodayDates} from "@/lib/shared-today";
 import {getLifeMoments} from "@/lib/life-moments";
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, AppState, Platform, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, AppState, BackHandler, PanResponder, Platform, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { ImageBackground } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
@@ -50,6 +50,7 @@ export default function TrackingScreen() {
   useScrollToTop(instantScroll);
   useFocusEffect(useCallback(()=>{scroll.current?.scrollTo({y:0,animated:false})},[]));
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
+  const dayFromCalendar=useRef(false);
   const [detailTab, setDetailTab] = useState<"activity" | "wellbeing" | "plan">("activity");
   const walks = useWalks();
   const dailyWork = useDailyActivities();
@@ -141,8 +142,24 @@ export default function TrackingScreen() {
   const refresh=()=>{setReload(v=>v+1);void health.refresh();void dailyWork.reload();void walks.reload()};
   const pullRefresh=()=>{setRefreshing(true);setReload(v=>v+1);void Promise.allSettled([health.refresh(),dailyWork.reload(),walks.reload()]).finally(()=>setRefreshing(false))};
   const openDetails=(tab:typeof detailTab)=>{setSelectedDay(null);setDetailTab(tab);setShowAdvanced(true);scroll.current?.scrollTo({y:0,animated:false})};
-  const openDay=(date:string)=>{setSelectedDay(date);setDetailTab("activity");setShowAdvanced(true);scroll.current?.scrollTo({y:0,animated:false})};
+  const openDay=(date:string)=>{dayFromCalendar.current=false;setSelectedDay(date);setDetailTab("activity");setShowAdvanced(true);scroll.current?.scrollTo({y:0,animated:false})};
   const closeDetails=()=>{setSelectedDay(null);setShowAdvanced(false);scroll.current?.scrollTo({y:0,animated:false})};
+  const dismissDay=useCallback(()=>{
+    setSelectedDay(null);
+    if(!dayFromCalendar.current)setShowAdvanced(false);
+    dayFromCalendar.current=false;
+    scroll.current?.scrollTo({y:0,animated:false});
+  },[]);
+  const daySwipe=React.useMemo(()=>PanResponder.create({
+    onMoveShouldSetPanResponderCapture:(_,g)=>g.dx>18&&g.dx>Math.abs(g.dy)*1.7,
+    onPanResponderRelease:(_,g)=>{if(g.dx>65&&g.dx>Math.abs(g.dy)*1.5)dismissDay()},
+    onPanResponderTerminationRequest:()=>true,
+  }),[dismissDay]);
+  useFocusEffect(useCallback(()=>{
+    if(!selectedDay)return;
+    const sub=BackHandler.addEventListener("hardwareBackPress",()=>{dismissDay();return true});
+    return()=>sub.remove();
+  },[selectedDay,dismissDay]));
   const openConnections=()=>router.push(("/progress/connections?source="+encodeURIComponent(health.sourceId)+"&period="+period) as any);
   const openEvent=(event:typeof summary.recent[number])=>{
     if(event.route==="/progress/connections")openConnections();
@@ -156,7 +173,7 @@ export default function TrackingScreen() {
     <ImageBackground source={{uri:"https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1200&q=80&fit=crop"}} style={StyleSheet.absoluteFill} contentFit="cover" transition={0} pointerEvents="none"/>
     <LinearGradient colors={["rgba(2,5,12,0.76)","rgba(2,5,12,0.92)",colors.background]} locations={[0,0.35,0.86]} style={StyleSheet.absoluteFill} pointerEvents="none"/>
     <StatusBar style="light"/>
-    <ScrollView ref={scroll} contentInsetAdjustmentBehavior="never" automaticallyAdjustContentInsets={false} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" contentContainerStyle={[styles.content,{paddingBottom: Math.max(180,tabBarHeight + insets.bottom + 90)}]} showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={pullRefresh} tintColor={colors.gold}/>}>
+    <ScrollView {...(selectedDay?daySwipe.panHandlers:{})} ref={scroll} contentInsetAdjustmentBehavior="never" automaticallyAdjustContentInsets={false} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" contentContainerStyle={[styles.content,{paddingBottom: Math.max(180,tabBarHeight + insets.bottom + 90)}]} showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={pullRefresh} tintColor={colors.gold}/>}>
       <BodyPageHeading trail="YOUR JOURNEY" title="Progress" goldTitle style={styles.heading}/>
       {!showAdvanced && <TouchableOpacity accessibilityRole="button" accessibilityLabel="Replay Progress guide" onPress={()=>guide.setOpen(true)} style={styles.guideShortcut}><Icon name="help-circle-outline" size={16} color={colors.gold}/><Text style={styles.guideText}>How it works</Text></TouchableOpacity>}
       {!showAdvanced ? <>
@@ -171,12 +188,12 @@ export default function TrackingScreen() {
           {<TouchableOpacity accessibilityRole="button" onPress={()=>router.push("/spiritual")} style={{backgroundColor:colors.surface,borderWidth:1,borderColor:colors.border,borderRadius:16,padding:16,marginTop:12,marginBottom:0,gap:6,minHeight:120}}><Text style={type.eyebrow}>BALANCE · MEDITATION</Text><Text style={type.section}>{balanceStats?`${balanceStats.sessions} saved sessions · ${balanceStats.streak} day streak`:"— saved sessions · — day streak"}</Text><Text style={type.caption}>View your meditation history in My Balance</Text></TouchableOpacity>}
         </ProgressSummary>
       </> : <>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back to progress overview" onPress={closeDetails} style={styles.back}><Icon name="chevron-back" color={colors.gold} size={20}/><Text style={styles.link}>Overview</Text></TouchableOpacity>
+        {!selectedDay&&<TouchableOpacity accessibilityRole="button" accessibilityLabel="Back to progress overview" onPress={closeDetails} style={styles.back}><Icon name="chevron-back" color={colors.gold} size={20}/><Text style={styles.link}>Overview</Text></TouchableOpacity>}
         {!ownReady&&extras.accountError&&<TouchableOpacity accessibilityRole="button" onPress={refresh}><Text style={styles.error}>Some records unavailable · Retry</Text></TouchableOpacity>}
         {selectedDay ? <>
-          <View style={styles.dayHeader}>
+          <View style={styles.dayHeader} accessibilityActions={[{name:"escape",label:"Go back"}]} onAccessibilityAction={event=>{if(event.nativeEvent.actionName==="escape")dismissDay()}} onAccessibilityEscape={dismissDay}>
             <View style={styles.flex}><Text style={styles.dayEyebrow}>DAILY ACTIVITY</Text><Text style={styles.dayTitle}>{displayDay(selectedDay)}</Text></View>
-            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Return to activity calendar" onPress={()=>setSelectedDay(null)} style={styles.calendarReturn}><Icon name="calendar-outline" size={20} color={colors.gold}/></TouchableOpacity>
+
           </View>
           <View style={styles.dayDetails}>
             {summary.recent.filter(event=>event.date===selectedDay).length ? summary.recent.filter(event=>event.date===selectedDay).map(event=><TouchableOpacity key={event.id} accessibilityRole="button" onPress={()=>openEvent(event)} style={styles.historyEvent}><View style={styles.recordIcon}><Icon name={event.id.startsWith("health:")?"watch-outline":event.id.startsWith("training:")?"barbell-outline":"checkmark"} color={colors.gold} size={19}/></View><View style={styles.flex}><Text style={styles.recordTitle}>{event.title}</Text><Text style={styles.caption}>{event.source}</Text></View><Icon name="chevron-forward" size={17} color={colors.muted}/></TouchableOpacity>) : <View style={styles.emptyDay}><Text style={styles.caption}>{summary.days.find(day=>day.date===selectedDay)?.active ? "Activity recorded · No individual details available" : awaitingRecords ? "Checking saved records…" : extras.accountError ? "Records unavailable · Try refreshing" : "No activity recorded"}</Text></View>}
@@ -190,7 +207,7 @@ export default function TrackingScreen() {
             {period === 30 && <View style={styles.calendarWeekdays}>{['M','T','W','T','F','S','S'].map((day,index)=><Text key={index} style={styles.calendarWeekday}>{day}</Text>)}</View>}
             <View style={styles.calendarGrid}>
               {period === 30 && summary.days.length > 0 && Array.from({length:((dayDate(summary.days[0].date)?.getDay() ?? 1)+6)%7},(_,index)=><View key={'pad-'+index} style={styles.calendarCell}/>)}
-              {calendarDays.map(day=><TouchableOpacity key={day.date} disabled={day.date>today} accessibilityRole="button" accessibilityLabel={displayDay(day.date)+(day.date>today?", future date":day.active?", activity recorded":", no activity logged")} onPress={()=>setSelectedDay(day.date)} style={[styles.calendarCell,day.date>today&&{opacity:.35}]}>
+              {calendarDays.map(day=><TouchableOpacity key={day.date} disabled={day.date>today} accessibilityRole="button" accessibilityLabel={displayDay(day.date)+(day.date>today?", future date":day.active?", activity recorded":", no activity logged")} onPress={()=>{dayFromCalendar.current=true;setSelectedDay(day.date);scroll.current?.scrollTo({y:0,animated:false})}} style={[styles.calendarCell,day.date>today&&{opacity:.35}]}>
                 {period===7 && <Text style={styles.calendarWeekday}>{dayDate(day.date)?.toLocaleDateString(undefined,{weekday:'short'})?.slice(0,2)}</Text>}
                 <View style={[styles.calendarDay,day.active&&styles.calendarActive,day.date===today&&styles.calendarToday]}><Text style={[styles.calendarDayText,day.active&&styles.calendarActiveText]}>{dayDate(day.date)?.getDate()}</Text></View>
               </TouchableOpacity>)}
@@ -239,7 +256,6 @@ const styles = StyleSheet.create({
   dayHeader:{flexDirection:"row",alignItems:"center",marginTop:2,paddingBottom:10,borderBottomWidth:1,borderBottomColor:colors.border},
   dayEyebrow:{color:colors.gold,fontSize:14,lineHeight:18,fontWeight:"600",letterSpacing:1.0,marginBottom:5},
   dayTitle:{color:colors.text,fontSize:24,lineHeight:28,fontWeight:"600"},
-  calendarReturn:{width:44,height:44,justifyContent:"center",alignItems:"center",borderWidth:1,borderColor:colors.border,borderRadius:12},
   recordIcon:{width:40,height:40,justifyContent:"center",alignItems:"center",borderRadius:12,backgroundColor:colors.surfaceRaised},
   recordTitle:{color:colors.text,fontSize:15,fontWeight:"600",lineHeight:20},
   emptyDay:{paddingVertical:24,alignItems:"center"},
