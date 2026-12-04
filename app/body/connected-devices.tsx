@@ -1,42 +1,41 @@
-import React,{useState} from "react";
-import {Alert,ScrollView,Text,TouchableOpacity,View} from "react-native";
+import React,{useCallback,useState} from "react";
+import {Alert,Linking,ScrollView,Text,TouchableOpacity,View} from "react-native";
+import {router,useFocusEffect} from "expo-router";
 import {useSafeAreaInsets} from "react-native-safe-area-context";
 import Ionicons from "@/components/ui/BrandIcon";
 import {colors,surface,type,layout} from "@/theme/architect";
-import {healthAvailability,previewHealthWorkouts,previewHealthSleep} from "@/lib/ecosystem/health-native";
+import {healthAvailability} from "@/lib/ecosystem/health-native";
+import {getHealthSnapshot} from "@/api/health-snapshot";
+import {useAuthStore} from "@/store/auth-store";
+import type {HealthWorkout} from "@/lib/ecosystem/activity";
 
-const providers=[
- {name:"Garmin Connect",description:"Garmin account and activity sync",icon:"fitness-outline" as const},
- {name:"Strava",description:"Activities and training history",icon:"bicycle-outline" as const},
- {name:"Other wearables",description:"More devices and services",icon:"hardware-chip-outline" as const},
-];
 export default function ConnectedDevices(){
- const insets=useSafeAreaInsets(),health=healthAvailability();
- const [busy,setBusy]=useState(false),[healthChecked,setHealthChecked]=useState(false);
- async function connectHealth(){
-  if(busy)return;
-  if(health!=="ready"){Alert.alert("Apple Health unavailable",health==="update"?"Install the Treksor iPhone development build with Apple Health support. Expo Go cannot access this integration.":"Apple Health requires a compatible iPhone.");return}
-  setBusy(true);
-  try{
-   const results=await Promise.allSettled([previewHealthWorkouts(),previewHealthSleep()]);
-   const successful=results.filter(r=>r.status==="fulfilled").length;
-   if(successful===0)throw Error("Treksor could not read Health data. Check iPhone Settings → Health → Data Access & Devices → Treksor.");
-   setHealthChecked(true);
-   Alert.alert("Apple Health access checked",successful===2?"Treksor can request workout and sleep records. To import them into your account, use the review and save options in Progress and Balance → Sleep.":"At least one Health data category is available. Check Health permissions for any missing category. Review and save records from Progress or Balance → Sleep.");
-  }catch(e){Alert.alert("Health access",e instanceof Error?e.message:"Unable to check Apple Health access.")}finally{setBusy(false)}
- }
- function unavailable(name:string){Alert.alert(`Connect ${name}`,"Treksor needs a secure authorization connection with this provider before your account can be linked. No connection has been made.",[{text:"OK"}])}
- return <ScrollView style={{flex:1,backgroundColor:colors.background}} contentContainerStyle={{paddingTop:insets.top+layout.pageTop,paddingHorizontal:22,paddingBottom:insets.bottom+42,gap:14}}>
+ const insets=useSafeAreaInsets(),health=healthAvailability(),owner=useAuthStore(s=>s.user?.id);
+ const [saved,setSaved]=useState<{owner:string;rows:HealthWorkout[];at:string}|null>(null);
+ const [status,setStatus]=useState<{owner?:string;loading:boolean;error:boolean}>({loading:true,error:false});
+ const current=saved?.owner===owner?saved:null;
+ const load=useCallback(async()=>{
+  setStatus({owner,loading:true,error:false});
+  if(!owner){setSaved(null);setStatus({owner,loading:false,error:false});return}
+  try{const value=await getHealthSnapshot(owner);if(useAuthStore.getState().user?.id===owner){setSaved(value?{owner,rows:value.snapshot.workouts,at:value.updatedAt}:null);setStatus({owner,loading:false,error:false})}}
+  catch{if(useAuthStore.getState().user?.id===owner)setStatus({owner,loading:false,error:true})}
+ },[owner]);
+ useFocusEffect(useCallback(()=>{void load()},[load]));
+ const garmin=current?.rows.filter(row=>/^com\.garmin\./i.test(row.sourceId)).length??0;
+ const goWorkouts=()=>router.push("/progress/connections");
+ const goSleep=()=>router.push("/spiritual/sleep");
+ const setupGarmin=()=>Alert.alert("Connect Garmin through Apple Health","In Garmin Connect, open More → Settings → Connected Apps → Apple Health and enable workout sharing. Sync your watch, then return to Treksor to review and save workouts.",[{text:"Setup guide",onPress:()=>void Linking.openURL("https://support.garmin.com/en-US/?faq=lK5FPB9iPF5PXFkIpFlFPA").catch(()=>Alert.alert("Unable to open guide","Open Garmin Connect settings on your iPhone."))},{text:"Review workouts",onPress:goWorkouts},{text:"Cancel",style:"cancel"}]);
+ const card=(name:string,description:string,caption:string,icon:React.ComponentProps<typeof Ionicons>["name"],action:string,onPress:()=>void)=><TouchableOpacity accessibilityRole="button" accessibilityLabel={action} onPress={onPress} style={{...surface.card,padding:17,gap:9}}>
+  <View style={{flexDirection:"row",alignItems:"center",gap:12}}><View style={{width:42,height:42,borderRadius:13,backgroundColor:colors.goldSoft,alignItems:"center",justifyContent:"center"}}><Ionicons name={icon} color={colors.gold} size={23}/></View><View style={{flex:1}}><Text style={type.card}>{name}</Text><Text style={[type.caption,{color:colors.gold,marginTop:3}]}>{caption}</Text></View><Ionicons name="chevron-forward" color={colors.gold} size={18}/></View>
+  <Text style={type.caption}>{description}</Text><Text style={{color:colors.gold,fontSize:14,fontWeight:"700"}}>{action}</Text>
+ </TouchableOpacity>;
+ return <ScrollView style={{flex:1,backgroundColor:colors.background}} contentContainerStyle={{paddingTop:insets.top+layout.pageTop,paddingHorizontal:22,paddingBottom:insets.bottom+24,gap:14}}>
   <Text style={type.page}>Connected devices</Text>
-  <Text style={type.caption}>Manage the health and activity sources you use with Treksor.</Text>
-  <TouchableOpacity accessibilityRole="button" disabled={busy} onPress={()=>void connectHealth()} style={{...surface.card,borderColor:colors.gold,padding:18,gap:10}}>
-   <View style={{flexDirection:"row",alignItems:"center",gap:12}}><Ionicons name="watch-outline" color={colors.gold} size={27}/><View style={{flex:1}}><Text style={type.section}>Apple Watch & Health</Text><Text style={[type.caption,{color:colors.gold,marginTop:4}]}>{healthChecked?"Access checked · Tap to check again":health==="ready"?"Tap to request Health access":"Requires compatible iPhone build"}</Text></View><Ionicons name="chevron-forward" color={colors.gold} size={20}/></View>
-   <Text style={type.caption}>Access Apple Health workouts and sleep recorded by compatible devices. Review before saving to Treksor.</Text>
-   <Text style={{color:colors.gold,fontSize:13,fontWeight:"800",letterSpacing:1}}>{busy?"CHECKING ACCESS…":"CHECK HEALTH ACCESS"}</Text>
-  </TouchableOpacity>
-  {providers.map(item=><TouchableOpacity key={item.name} accessibilityRole="button" accessibilityLabel={`Connect ${item.name}`} onPress={()=>unavailable(item.name)} style={{...surface.card,padding:17,gap:8}}>
-   <View style={{flexDirection:"row",alignItems:"center",gap:12}}><View style={{width:42,height:42,borderRadius:13,backgroundColor:colors.goldSoft,alignItems:"center",justifyContent:"center"}}><Ionicons name={item.icon} color={colors.gold} size={22}/></View><View style={{flex:1}}><Text style={type.card}>{item.name}</Text><Text style={[type.caption,{marginTop:3}]}>{item.description}</Text></View><Ionicons name="chevron-forward" color={colors.gold} size={18}/></View>
-   <Text style={[type.caption,{color:colors.gold}]}>CONNECT ACCOUNT</Text>
-  </TouchableOpacity>)}
+  <Text style={type.caption}>Import real activity and sleep records into your private Treksor account.</Text>
+  {card("Apple Watch & Health","Review and save workouts from Apple Health. Your saved activity appears in Progress.",current?.rows.length?current.rows.length+" saved workouts":health==="ready"?"Ready to review workouts":"Requires Health-enabled iPhone build","watch-outline","Manage & import workouts",goWorkouts)}
+  {card("Garmin Connect","Share compatible Garmin workouts with Apple Health, then review and save them in Treksor.",garmin?garmin+" saved Garmin workouts":"Via Apple Health","fitness-outline","Set up Garmin",setupGarmin)}
+  {card("Sleep","Review and save supported sleep records to your Sleep Journal in Balance.",health==="ready"?"Via Apple Health":"Requires compatible iPhone","moon-outline","Manage sleep data",goSleep)}
+  <View style={{...surface.card,gap:8}}><Text style={type.eyebrow}>SAVED ACTIVITY</Text><Text style={type.caption}>{current?"Last saved "+new Date(current.at).toLocaleString():status.owner!==owner||status.loading?"Checking saved workouts…":status.error?"Could not refresh saved records.":"No saved import yet."}</Text><TouchableOpacity accessibilityRole="button" onPress={()=>void load()}><Text style={{color:colors.gold,fontSize:14,fontWeight:"700"}}>Refresh saved status</Text></TouchableOpacity></View>
+  <Text style={type.caption}>Direct Strava and other provider connections are not available yet. Health access and private imports require your permission.</Text>
  </ScrollView>;
 }
