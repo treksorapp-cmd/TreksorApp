@@ -56,7 +56,13 @@ export default function MyPlan(){
   useFocusEffect(useCallback(()=>{setOpenDay(-1);setEditDay(null)},[]));
   const programme=useMemo(()=>plan?buildTrainingWeek(exerciseList,plan):[],[plan,exerciseList]);
   const dayNames=programme.map(day=>day.name);
-  const done=(checkIns[weekKey()]||[]).length;
+  const completedSessions=useWorkoutStore(s=>s.completedGymSessions);
+  const gymSets=useWorkoutStore(s=>s.gymSets);
+  const currentWeek=weekKey();
+  const weekStart=new Date(currentWeek+"T00:00:00");
+  const weekEnd=new Date(weekStart);weekEnd.setDate(weekEnd.getDate()+7);
+  const completedThisWeek=(completedSessions||[]).filter(session=>{const date=Date.parse(session.date);return date>=weekStart.getTime()&&date<weekEnd.getTime()});
+  const done=(checkIns[currentWeek]||[]).length;
   const completion=plan?Math.min(1,Math.max(0,done/Math.max(1,plan.days))):0;
   function startDay(day:number,name:string,items:GymExercise[]){
     if(!items.length){Alert.alert("Your routine is empty","Choose at least one exercise before starting this session.");return}
@@ -98,11 +104,16 @@ export default function MyPlan(){
         const chosen=overrides[String(i+1)];
         const picks=chosen?chosen.map(id=>available.find(e=>e.id===id)).filter((e):e is GymExercise=>Boolean(e)).map(e=>prescribeExercise(e,plan)):suggested;
         const isOpen=openDay===i;
+        const completed=completedThisWeek.some(session=>{
+          if(session.day!=null)return session.day===i+1&&(!session.dayName||session.dayName===name);
+          const days=new Set((gymSets||[]).filter(set=>set.sessionId===session.id).map(set=>set.day));
+          return days.size===1&&days.has(i+1);
+        });
         return <View key={name} style={{backgroundColor:colors.surface,borderRadius:17,marginBottom:10,overflow:"hidden",borderWidth:1,borderColor:isOpen||active?.day===i+1?"rgba(215,184,119,.48)":colors.border}}>
           <View style={{padding:14,gap:12}}>
             <View style={{flexDirection:"row",alignItems:"center",gap:10}}>
-              <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Review day ${i+1}: ${name}`} accessibilityState={{expanded:isOpen}} onPress={()=>setOpenDay(isOpen?-1:i)} style={{flex:1,minWidth:0,flexDirection:"row",alignItems:"center",gap:9}}>
-                <View style={{flex:1,minWidth:0}}><Text numberOfLines={1} style={{color:GOLD,fontSize:13,fontWeight:"800",letterSpacing:1.2}}>DAY {i+1}</Text><Text style={{color:colors.text,fontSize:18,lineHeight:23,fontWeight:"700",marginTop:4}}>{name}</Text></View>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Review day ${i+1}: ${name}${completed?", completed this week":""}`} accessibilityState={{expanded:isOpen}} onPress={()=>setOpenDay(isOpen?-1:i)} style={{flex:1,minWidth:0,flexDirection:"row",alignItems:"center",gap:9}}>
+                <View style={{flex:1,minWidth:0}}><Text numberOfLines={1} style={{color:GOLD,fontSize:13,fontWeight:"800",letterSpacing:1.2}}>DAY {i+1}</Text><Text style={{color:colors.text,fontSize:18,lineHeight:23,fontWeight:"700",marginTop:4}}>{name}</Text>{completed&&<View style={{flexDirection:"row",alignItems:"center",gap:5,marginTop:6}}><Ionicons name="checkmark-circle" size={15} color={colors.success}/><Text style={{flexShrink:1,color:colors.success,fontSize:12,fontWeight:"700"}}>Completed this week</Text></View>}</View>
               </TouchableOpacity>
               <TouchableOpacity accessibilityRole="button" accessibilityLabel={active?.day===i+1?`Resume workout: ${name}`:`Start workout: ${name}`} activeOpacity={.85} onPress={()=>startDay(i,name,picks)} style={{minHeight:48,minWidth:111,borderRadius:12,backgroundColor:GOLD,flexDirection:"row",alignItems:"center",justifyContent:"center",gap:5,paddingHorizontal:9,paddingVertical:8}}><Ionicons name="play" size={15} color="#17140F"/><Text style={{color:"#17140F",fontSize:14,lineHeight:18,fontWeight:"900",textAlign:"center"}}>{active?.day===i+1?"RESUME\nWORKOUT":"START\nWORKOUT"}</Text></TouchableOpacity>
             </View>
