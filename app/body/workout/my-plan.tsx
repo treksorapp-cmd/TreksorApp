@@ -43,17 +43,22 @@ export default function MyPlan(){
   return <ScrollView style={{flex:1,backgroundColor:colors.background}} contentContainerStyle={{padding:20,paddingTop:insets.top + layout.pageTop,paddingBottom:insets.bottom+100}}>
     <BodyPageHeading trail="BODY / GYM" title="My plan" style={{marginHorizontal:-20}} />
 
-    {!plan?<View style={{paddingTop:24}}><Text style={{color:"#D5D1C9",lineHeight:21}}>Build a routine around your schedule, goal and experience.</Text><Button borderless iconName="options-outline" onPress={()=>router.push("/body/workout/guide")}>BUILD MY PLAN</Button></View>:<>
-      <View style={{marginTop:15,borderRadius:21,overflow:"hidden",borderWidth:1,borderColor:"rgba(215,184,119,.34)",backgroundColor:colors.surface}}>
-        <LinearGradient colors={["rgba(215,184,119,.15)","rgba(11,16,23,.1)",colors.background]} locations={[0,.48,1]} style={{padding:19,gap:15}}>
-          <View style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:8}}><Text style={{color:GOLD,fontSize:10,fontWeight:"800",letterSpacing:2}}>YOUR TRAINING PLAN</Text><Ionicons name="barbell-outline" size={23} color={GOLD}/></View>
-          <View><Text style={{color:colors.text,fontSize:28,lineHeight:33,fontWeight:"800",letterSpacing:-.7}}>{plan.days} days. One plan.</Text><Text style={{color:colors.secondary,fontSize:13,marginTop:5}}>{plan.location}{plan.goal?` · ${plan.goal}`:""}</Text></View>
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel="View gym progress" activeOpacity={.85} onPress={()=>router.push("/body/workout/progress")} style={{gap:10,borderTopWidth:1,borderTopColor:"rgba(215,184,119,.18)",paddingTop:14}}>
-            <View style={{flexDirection:"row",alignItems:"center",gap:8}}><View style={{flex:1}}><Text style={{color:colors.secondary,fontSize:10,fontWeight:"700",letterSpacing:1.2}}>WEEKLY PROGRESS</Text><Text style={{color:colors.text,fontSize:13,marginTop:5}}>Gym progress</Text></View><Text style={{color:GOLD,fontSize:30,lineHeight:35,fontWeight:"800"}}>{done}<Text style={{color:colors.secondary,fontSize:17,fontWeight:"600"}}> / {plan.days}</Text></Text><Ionicons name="chevron-forward" size={17} color={GOLD}/></View>
-            <View style={{height:5,borderRadius:3,overflow:"hidden",backgroundColor:"rgba(255,255,255,.10)"}}><View style={{height:5,width:`${completion*100}%`,backgroundColor:GOLD,borderRadius:3}}/></View>
-          </TouchableOpacity>
+    <View style={{flexDirection:"row",alignItems:"stretch",gap:10,marginTop:15}}>
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open the complete exercise library" onPress={()=>router.push("/body/workout/library")} activeOpacity={.85} style={{flex:1,minWidth:0,minHeight:164,borderRadius:18,borderWidth:1,borderColor:colors.border,backgroundColor:GLASS,padding:14,justifyContent:"space-between",gap:10}}>
+        <View style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between"}}><View style={{width:35,height:35,borderRadius:10,backgroundColor:"rgba(215,184,119,.12)",alignItems:"center",justifyContent:"center"}}><Ionicons name="barbell-outline" size={21} color={GOLD}/></View><Ionicons name="arrow-forward" size={17} color={GOLD}/></View>
+        <View><Text style={{color:colors.text,fontSize:18,lineHeight:22,fontWeight:"800"}}>Exercise library</Text><Text style={{color:colors.secondary,fontSize:11,lineHeight:15,marginTop:5}}>Exercises, techniques & videos</Text></View>
+      </TouchableOpacity>
+      {plan?<TouchableOpacity accessibilityRole="button" accessibilityLabel="View gym progress" activeOpacity={.85} onPress={()=>router.push("/body/workout/progress")} style={{flex:1,minWidth:0,minHeight:164,borderRadius:18,overflow:"hidden",borderWidth:1,borderColor:"rgba(215,184,119,.34)",backgroundColor:colors.surface}}>
+        <LinearGradient colors={["rgba(215,184,119,.15)","rgba(11,16,23,.1)",colors.background]} locations={[0,.48,1]} style={{flex:1,padding:14,justifyContent:"space-between",gap:7}}>
+          <View style={{flexDirection:"row",alignItems:"center",gap:4}}><Text style={{flex:1,color:GOLD,fontSize:10,fontWeight:"800",letterSpacing:.7}}>WEEKLY PROGRESS</Text><Ionicons name="chevron-forward" size={16} color={GOLD}/></View>
+          <View><Text style={{color:GOLD,fontSize:30,lineHeight:34,fontWeight:"800"}}>{done}<Text style={{color:colors.secondary,fontSize:16,fontWeight:"600"}}> / {plan.days}</Text></Text><Text style={{color:colors.text,fontSize:12,fontWeight:"600"}}>Sessions this week</Text></View>
+          <View style={{height:5,borderRadius:3,overflow:"hidden",backgroundColor:"rgba(255,255,255,.10)"}}><View style={{height:5,width:`${completion*100}%`,backgroundColor:GOLD,borderRadius:3}}/></View>
+          <Text style={{color:colors.secondary,fontSize:11,lineHeight:15}}>{plan.location}{plan.goal?` · ${plan.goal}`:""}</Text>
         </LinearGradient>
-      </View>
+      </TouchableOpacity>:<TouchableOpacity accessibilityRole="button" accessibilityLabel="Build your training plan" onPress={()=>router.push("/body/workout/guide")} style={{flex:1,minWidth:0,minHeight:164,borderRadius:18,borderWidth:1,borderColor:"rgba(215,184,119,.34)",backgroundColor:colors.surface,padding:14,justifyContent:"space-between",gap:10}}><Ionicons name="calendar-outline" size={23} color={GOLD}/><View><Text style={{color:colors.text,fontSize:18,lineHeight:22,fontWeight:"800"}}>Your training plan</Text><Text style={{color:colors.secondary,fontSize:11,lineHeight:15,marginTop:5}}>Build your routine</Text></View></TouchableOpacity>}
+    </View>
+    {!plan?<View style={{paddingTop:24}}><Text style={{color:"#D5D1C9",lineHeight:21}}>Build a routine around your schedule, goal and experience.</Text><Button borderless iconName="options-outline" onPress={()=>router.push("/body/workout/guide")}>BUILD MY PLAN</Button></View>:<>
+
       {active&&<TouchableOpacity onPress={()=>router.push("/body/workout/session")} style={{marginTop:12,padding:16,borderRadius:16,borderWidth:1,borderColor:"rgba(215,184,119,0.5)",backgroundColor:"rgba(215,184,119,0.09)",flexDirection:"row",alignItems:"center",gap:10}}><Ionicons name="play-circle" size={23} color={GOLD}/><Text style={{color:GOLD,fontWeight:"800",flex:1}}>RESUME {active.dayName.toUpperCase()}</Text><Ionicons name="arrow-forward" size={18} color={GOLD}/></TouchableOpacity>}
       <View style={{flexDirection:"row",alignItems:"flex-end",justifyContent:"space-between",marginTop:25,marginBottom:13,gap:10}}><View><Text style={{color:GOLD,fontSize:10,fontWeight:"800",letterSpacing:1.6,marginBottom:5}}>THE PROGRAMME</Text><Text style={{color:colors.text,fontSize:23,lineHeight:28,fontWeight:"700"}}>Your routines</Text></View><Text style={{color:colors.secondary,fontSize:12,paddingBottom:3}}>{dayNames.length} sessions</Text></View>
 
@@ -87,10 +92,6 @@ export default function MyPlan(){
       })}
       <TouchableOpacity onPress={()=>router.push("/body/workout/guide")} style={{padding:15,alignItems:"center",marginTop:6}}><Text style={{color:GOLD,fontWeight:"700",fontSize:14,letterSpacing:.6}}>EDIT TRAINING GOAL & SCHEDULE</Text></TouchableOpacity>
     </>}
-    <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open the complete exercise library" onPress={()=>router.push("/body/workout/library")} activeOpacity={0.85} style={{backgroundColor:GLASS,borderWidth:1,borderColor:colors.border,borderRadius:16,paddingHorizontal:15,paddingVertical:12,marginTop:16,marginBottom:10,flexDirection:"row",alignItems:"center",gap:12,minHeight:70}}>
-      <View style={{width:44,height:44,borderRadius:13,backgroundColor:"rgba(215,184,119,0.12)",alignItems:"center",justifyContent:"center"}}><Ionicons name="barbell-outline" size={24} color={GOLD}/></View>
-      <View style={{flex:1,minWidth:0}}><Text style={{color:colors.text,fontSize:17,fontWeight:"800"}}>Exercise library</Text><Text style={{color:colors.secondary,fontSize:12,lineHeight:18,marginTop:3}}>Explore all exercises, techniques and videos</Text></View>
-      <Ionicons name="arrow-forward" size={21} color={GOLD}/>
-    </TouchableOpacity>
+
   </ScrollView>;
 }
