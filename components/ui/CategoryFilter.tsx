@@ -1,5 +1,6 @@
 "use client"
 
+import UnreadBadge from "@/components/UnreadBadge"
 import type React from "react"
 import { useEffect, useRef, useState } from "react"
 import {
@@ -16,6 +17,7 @@ import {
 
 
 interface CategoryFilterProps {
+  unreadCounts?: Record<string, number>
   categories: string[]
   activeCategory: string
   onCategoryChange: (category: string) => void
@@ -28,7 +30,7 @@ interface CategoryLayout {
   }
 }
 
-const CategoryFilter: React.FC<CategoryFilterProps> = ({ categories, activeCategory, onCategoryChange }) => {
+const CategoryFilter: React.FC<CategoryFilterProps> = ({ categories, activeCategory, onCategoryChange, unreadCounts }) => {
   const { width } = useWindowDimensions()
   const scrollViewRef = useRef<ScrollView>(null)
   const [layouts, setLayouts] = useState<CategoryLayout>({})
@@ -94,6 +96,7 @@ const CategoryFilter: React.FC<CategoryFilterProps> = ({ categories, activeCateg
             >
               {category === "Mental" ? "Mind" : category === "Spiritual" ? "Balance" : category}
             </Text>
+            {!!unreadCounts?.[category] && <View pointerEvents="none" style={styles.unreadBadge}><UnreadBadge count={unreadCounts[category]} label="unread articles"/></View>}
           </TouchableOpacity>
         ))}
 
@@ -133,6 +136,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     justifyContent: "center",
   },
+  unreadBadge: { position: "absolute", top: 0, right: 0 },
   categoryText: {
     fontSize: 18,
     fontWeight: "600",
