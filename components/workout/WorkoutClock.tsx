@@ -42,18 +42,18 @@ const s=StyleSheet.create({
  restInk:{color:"#20180B"},
  restButton:{borderColor:"rgba(32,24,11,.28)"},
  lit:{},
- label:{color:colors.muted,fontSize:10,fontWeight:"800",letterSpacing:1.1},
+ label:{color:colors.muted,fontSize:12,fontWeight:"800",letterSpacing:1.1},
  time:{color:colors.text,textAlign:"center",width:"100%",fontSize:24,lineHeight:28,fontWeight:"600",fontVariant:["tabular-nums"],marginTop:0,includeFontPadding:false},
  restTime:{color:colors.gold},
  inactive:{color:"#74808D"},dark:{color:"#261C0F"},
  controls:{width:"100%",flexDirection:"row",alignItems:"center",gap:5,marginTop:3,minHeight:28},
  primaryButton:{height:28,flex:1,minWidth:0,flexDirection:"row",alignItems:"center",justifyContent:"center",gap:4,borderWidth:1,borderColor:"rgba(215,184,119,.24)",borderRadius:7,paddingHorizontal:3},
  iconButton:{height:28,width:30,alignItems:"center",justifyContent:"center",borderWidth:1,borderColor:colors.border,borderRadius:7},
- buttonLabel:{color:colors.gold,fontSize:10,fontWeight:"800",letterSpacing:.2},
+ buttonLabel:{color:colors.gold,fontSize:12,fontWeight:"800",letterSpacing:.2},
  disabledButton:{opacity:.5},disabledText:{color:"#8B929A"},darkBorder:{},
  restActions:{marginTop:3,position:"relative",borderTopWidth:1,borderTopColor:colors.border,paddingTop:2},
  progress:{position:"absolute",top:-1,left:0,height:2,backgroundColor:colors.gold},
  restActionButtons:{flexDirection:"row",justifyContent:"flex-end",gap:12},
  restAction:{minHeight:25,flexDirection:"row",alignItems:"center",gap:5,paddingHorizontal:8},
- restActionText:{color:colors.gold,fontSize:10,fontWeight:"800",letterSpacing:.5}
+ restActionText:{color:colors.gold,fontSize:12,fontWeight:"800",letterSpacing:.5}
 });
