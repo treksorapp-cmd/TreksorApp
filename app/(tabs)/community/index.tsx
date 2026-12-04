@@ -1,11 +1,12 @@
-import React,{useEffect,useMemo,useRef,useState} from 'react';
+import {useScrollToTop} from '@react-navigation/native';
+import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {ActivityIndicator,Alert,Keyboard,Linking,ScrollView,StyleSheet,Text,TextInput,TouchableOpacity,View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {ImageBackground} from 'expo-image';
 import {LinearGradient} from 'expo-linear-gradient';
 import Ionicons from '@/components/ui/BrandIcon';
 import * as Location from 'expo-location';
-import {router} from 'expo-router';
+import {router,useFocusEffect} from 'expo-router';
 import BodyPageHeading from '@/components/BodyPageHeading';
 import CommunityMentors from '@/components/CommunityMentors';
 import CommunityConnections from '@/components/CommunityConnections';
@@ -17,6 +18,13 @@ import {openTreksorWeb} from '@/lib/treksor-links';
 async function within<T>(work:Promise<T>,ms:number):Promise<T>{let timer:ReturnType<typeof setTimeout>;try{return await Promise.race([work,new Promise<never>((_,reject)=>{timer=setTimeout(()=>reject(Error('Location took too long. Enter your city or try again.')),ms)})])}finally{clearTimeout(timer!)}}
 const activities=[{name:'Hiking & nature',icon:'trail-sign-outline',query:'hiking clubs'},{name:'Sport & movement',icon:'fitness-outline',query:'social sports clubs'},{name:'Coffee & conversation',icon:'cafe-outline',query:'community meetups'},{name:'Give something back',icon:'heart-outline',query:'volunteering opportunities'}] as const;
 export default function Community(){
+ const scroll=useRef<ScrollView>(null);
+ const smoothScroll=useRef({scrollToTop:()=>scroll.current?.scrollTo({y:0,animated:true})});
+ useScrollToTop(smoothScroll);
+ useFocusEffect(useCallback(()=>{
+  const frame=requestAnimationFrame(()=>smoothScroll.current.scrollToTop());
+  return()=>cancelAnimationFrame(frame);
+ },[]));
  const [city,setCity]=useState(''),[selected,setSelected]=useState(''),[events,setEvents]=useState<CommunityEvent[]>([]),[loading,setLoading]=useState(false),[error,setError]=useState(''),[locating,setLocating]=useState(false),[retry,setRetry]=useState(0),[now,setNow]=useState(Date.now());
  const request=useRef(0),mounted=useRef(true);
  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;++request.current}},[]);
@@ -26,7 +34,7 @@ export default function Community(){
  function search(){++request.current;setLocating(false);const value=cleanPlace(city);if(value.length<2){setError('Enter a city or destination to begin.');return}Keyboard.dismiss();setSelected(value);setRetry(n=>n+1)}
  async function locate(){const id=++request.current;setLocating(true);setError('');try{const permission=await Location.requestForegroundPermissionsAsync();if(permission.status!=='granted')throw Error('Location access is off. You can enter any city instead.');const position=await within(Location.getCurrentPositionAsync({accuracy:Location.Accuracy.Balanced}),12000);const places=await within(Location.reverseGeocodeAsync(position.coords),10000);const place=places[0];const name=place?.city||place?.subregion;if(!name)throw Error('We could not identify your city. Please type it below.');if(mounted.current&&id===request.current){const value=cleanPlace([name,place.country].filter(Boolean).join(', '));setCity(value);setSelected(value);setRetry(n=>n+1)}}catch(e){if(mounted.current&&id===request.current)setError(e instanceof Error?e.message:'Location is unavailable. Enter a city instead.')}finally{if(mounted.current&&id===request.current)setLocating(false)}}
  function open(url:string){void Linking.openURL(url).catch(()=>Alert.alert('Unable to open link','Please try again when your browser is available.'))}
- return <SafeAreaView edges={[]} style={s.screen}><ImageBackground source={require("@/assets/images/mental-home-bg.jpeg")} style={StyleSheet.absoluteFill} contentFit="cover"/><LinearGradient colors={["rgba(2,5,12,0.74)","rgba(2,5,12,0.92)",colors.background]} locations={[0,0.32,0.85]} style={StyleSheet.absoluteFill} pointerEvents="none"/><ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.content}>
+ return <SafeAreaView edges={[]} style={s.screen}><ImageBackground source={require("@/assets/images/mental-home-bg.jpeg")} style={StyleSheet.absoluteFill} contentFit="cover"/><LinearGradient colors={["rgba(2,5,12,0.74)","rgba(2,5,12,0.92)",colors.background]} locations={[0,0.32,0.85]} style={StyleSheet.absoluteFill} pointerEvents="none"/><ScrollView ref={scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={s.content}>
  <BodyPageHeading trail="CONNECT & EXPLORE" title="Community" goldTitle style={{marginHorizontal:-20,marginTop:0,marginBottom:2}}/>
  <View style={{marginTop:0,marginBottom:12,gap:3}}><Text style={[type.body,{lineHeight:22,flexShrink:1}]}>Find activities, meet people and connect with mentors.</Text><Text style={[type.body,{lineHeight:22,flexShrink:1}]}>Start where you are, at your own pace.</Text></View>
  <CommunityMentors/>

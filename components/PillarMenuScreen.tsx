@@ -22,8 +22,9 @@ export default function PillarMenuScreen({ title, trail, image, subtitle, compac
     const scroll=useRef<ScrollView>(null);
     useFocusEffect(useCallback(()=>{
       if(title!=="Purpose")return;
-      scroll.current?.scrollTo({y:0,animated:false});
-      return onRouteScrollTop(path=>{if(path==="/purpose")scroll.current?.scrollTo({y:0,animated:false})});
+      const frame=requestAnimationFrame(()=>scroll.current?.scrollTo({y:0,animated:true}));
+      const unsubscribe=onRouteScrollTop(path=>{if(path==="/purpose")scroll.current?.scrollTo({y:0,animated:true})});
+      return()=>{cancelAnimationFrame(frame);unsubscribe()};
     },[title]));
     return <View style={styles.screen}>
     {image !== undefined ? <ImageBackground source={image} style={StyleSheet.absoluteFill} contentFit="cover"/> : null}

@@ -54,11 +54,12 @@ const pillars: { name: string; subtitle: string; route: Href; image: number; ico
 
 export default function HomeScreen() {
   const mainScrollRef=useRef<ScrollView>(null);
-  const instantHomeScroll=useRef({scrollToTop:()=>mainScrollRef.current?.scrollTo({y:0,animated:false})});
+  const instantHomeScroll=useRef({scrollToTop:()=>mainScrollRef.current?.scrollTo({y:0,animated:true})});
   useScrollToTop(instantHomeScroll);
   useFocusEffect(useCallback(()=>{
-    instantHomeScroll.current.scrollToTop();
-    return onRouteScrollTop(path=>{if(path==="/home")instantHomeScroll.current.scrollToTop()});
+    const frame=requestAnimationFrame(()=>instantHomeScroll.current.scrollToTop());
+    const unsubscribe=onRouteScrollTop(path=>{if(path==="/home")instantHomeScroll.current.scrollToTop()});
+    return()=>{cancelAnimationFrame(frame);unsubscribe()};
   },[]));
   // AppFrame already owns the top safe area when the fixed route is visible.
   // Counting it again here produced the large empty band above the brand.

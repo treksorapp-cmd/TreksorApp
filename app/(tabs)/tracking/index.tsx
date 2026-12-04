@@ -46,9 +46,9 @@ export default function TrackingScreen() {
   const tabBarHeight = useBottomTabBarHeight();
   const health = useProgressHealth();
   const scroll = useRef<ScrollView>(null);
-  const instantScroll = useRef({scrollToTop:()=>scroll.current?.scrollTo({y:0,animated:false})});
-  useScrollToTop(instantScroll);
-  useFocusEffect(useCallback(()=>{scroll.current?.scrollTo({y:0,animated:false})},[]));
+  const smoothScroll = useRef({scrollToTop:()=>scroll.current?.scrollTo({y:0,animated:true})});
+  useScrollToTop(smoothScroll);
+  useFocusEffect(useCallback(()=>{const frame=requestAnimationFrame(()=>smoothScroll.current.scrollToTop());return()=>cancelAnimationFrame(frame)},[]));
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
   const dayFromCalendar=useRef(false);
   const [detailTab, setDetailTab] = useState<"activity" | "wellbeing" | "plan">("activity");
