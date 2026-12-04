@@ -173,7 +173,7 @@ export default function TrackingScreen() {
     <ImageBackground source={{uri:"https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1200&q=80&fit=crop"}} style={StyleSheet.absoluteFill} contentFit="cover" transition={0} pointerEvents="none"/>
     <LinearGradient colors={["rgba(2,5,12,0.76)","rgba(2,5,12,0.92)",colors.background]} locations={[0,0.35,0.86]} style={StyleSheet.absoluteFill} pointerEvents="none"/>
     <StatusBar style="light"/>
-    <ScrollView {...(selectedDay?daySwipe.panHandlers:{})} ref={scroll} contentInsetAdjustmentBehavior="never" automaticallyAdjustContentInsets={false} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" contentContainerStyle={[styles.content,{paddingBottom: Math.max(180,tabBarHeight + insets.bottom + 90)}]} showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={pullRefresh} tintColor={colors.gold}/>}>
+    <ScrollView {...(selectedDay?daySwipe.panHandlers:{})} ref={scroll} contentInsetAdjustmentBehavior="never" automaticallyAdjustContentInsets={false} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" contentContainerStyle={[styles.content,showAdvanced?{paddingBottom:Math.max(180,tabBarHeight+insets.bottom+90),flexGrow:1}:null]} showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={pullRefresh} tintColor={colors.gold}/>}>
       <BodyPageHeading trail="YOUR JOURNEY" title="Progress" goldTitle style={styles.heading}/>
       {!showAdvanced && <TouchableOpacity accessibilityRole="button" accessibilityLabel="Replay Progress guide" onPress={()=>guide.setOpen(true)} style={styles.guideShortcut}><Icon name="help-circle-outline" size={16} color={colors.gold}/><Text style={styles.guideText}>How it works</Text></TouchableOpacity>}
       {!showAdvanced ? <>
@@ -228,7 +228,7 @@ const styles = StyleSheet.create({
   screen:{flex:1,backgroundColor:colors.background},
   guideShortcut:{alignSelf:"flex-end",flexDirection:"row",alignItems:"center",justifyContent:"center",gap:5,minHeight:28,marginTop:-13,marginBottom:-3,paddingHorizontal:2},
   guideText:{color:colors.gold,fontSize:14,fontWeight:"600"},
-  content:{paddingHorizontal:16,paddingTop:Math.max(0,layout.compactTop-5),paddingBottom:140,flexGrow:1},
+  content:{paddingHorizontal:16,paddingTop:Math.max(0,layout.compactTop-5),paddingBottom:8},
   heading:{paddingHorizontal:0,paddingTop:0,paddingBottom:0,marginBottom:0},
   flex:{flex:1,minWidth:0}, eyebrow:{...type.eyebrow,fontSize:14},
   caption:{color:colors.muted,fontSize:14,lineHeight:18}, label:{color:colors.secondary,fontSize:14,lineHeight:19},
