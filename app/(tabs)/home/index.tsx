@@ -48,7 +48,7 @@ const DAILY_HERO_IMAGES = [
 const pillars: { name: string; subtitle: string; route: Href; image: number | {uri:string}; icon: string; index: string }[] = [
   { name: "Body", subtitle: "Strength & movement", route: "/body", image: require("@/assets/images/Body_2.png"), icon: pillarIdentity.body.icon, index: "01" },
   { name: "Mind", subtitle: "Clarity & focus", route: "/mental", image: require("@/assets/images/mental-home-bg.jpeg"), icon: pillarIdentity.mind.icon, index: "02" },
-  { name: "Balance", subtitle: "Recovery & presence", route: "/spiritual", image: {uri:"https://images.unsplash.com/photo-1759951611066-d208d302e886?auto=format&fit=crop&w=1200&q=85"}, icon: pillarIdentity.balance.icon, index: "03" },
+  { name: "Balance", subtitle: "Recovery & presence", route: "/spiritual", image: {uri:"https://images.unsplash.com/photo-1510886390092-69b31d257885?auto=format&fit=crop&w=1200&q=85"}, icon: pillarIdentity.balance.icon, index: "03" },
   { name: "Purpose", subtitle: "Direction & intention", route: "/purpose", image: require("@/assets/images/purpose-background.png"), icon: pillarIdentity.purpose.icon, index: "04" },
 ];
 
