@@ -14,7 +14,8 @@ import { usePowerThoughtStore } from "@/store/thought-store";
 import Ionicons from '@/components/ui/BrandIcon';
 import { Image, ImageBackground } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
-import { router, type Href } from "expo-router";
+import { router, useFocusEffect, type Href } from "expo-router";
+import { onRouteScrollTop } from "@/lib/navigation-frame-context";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Animated, AppState, Easing, FlatList, ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -53,7 +54,12 @@ const pillars: { name: string; subtitle: string; route: Href; image: number; ico
 
 export default function HomeScreen() {
   const mainScrollRef=useRef<ScrollView>(null);
-  useScrollToTop(mainScrollRef);
+  const instantHomeScroll=useRef({scrollToTop:()=>mainScrollRef.current?.scrollTo({y:0,animated:false})});
+  useScrollToTop(instantHomeScroll);
+  useFocusEffect(useCallback(()=>{
+    instantHomeScroll.current.scrollToTop();
+    return onRouteScrollTop(path=>{if(path==="/home")instantHomeScroll.current.scrollToTop()});
+  },[]));
   // AppFrame already owns the top safe area when the fixed route is visible.
   // Counting it again here produced the large empty band above the brand.
   const hasFixedHeader=useFixedRouteHeader();

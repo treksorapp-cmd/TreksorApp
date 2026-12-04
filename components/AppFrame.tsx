@@ -8,7 +8,7 @@ import { Image } from 'expo-image';
 import { SafeAreaView, SafeAreaInsetsContext, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router, useGlobalSearchParams, usePathname, useSegments, type Href } from 'expo-router';
 import BrandIcon from '@/components/ui/BrandIcon';
-import { FixedRouteContext } from '@/lib/navigation-frame-context';
+import { FixedRouteContext, requestRouteScrollTop } from '@/lib/navigation-frame-context';
 import { routeTrail } from '@/lib/route-trail';
 import { pillars, type PillarKey } from '@/lib/pillar-navigation';
 import { colors, surface, type } from '@/theme/architect';
@@ -34,8 +34,8 @@ export default function AppFrame({children,enabled}:{children:ReactNode;enabled:
   const isHome=routeSegments.length===1&&routeSegments[0]==='home';
   const firstName=user?.name?.trim().split(' ')[0]||'Explorer';
   const avatar=user?.avatar?(user.avatar.startsWith('http')?user.avatar:`https://app.treksor.com/${user.avatar.replace(/^\//,'')}`):undefined;
-  const navigate=(route:string)=>{setPicker(false);if(pathname!==route)router.push(route as Href)};
-  const goHome=()=>{if(isHome)return;setPicker(false);router.replace(trail.home as Href)};
+  const navigate=(route:string)=>{setPicker(false);if(pathname===route){if(route==="/purpose")requestRouteScrollTop(route);return}router.push(route as Href)};
+  const goHome=()=>{setPicker(false);if(isHome){requestRouteScrollTop("/home");return}router.replace(trail.home as Href)};
   // Native stacks handle their own edge-swipe. Tab roots have no stack entry
   // to pop, so this edge-only fallback uses the tab navigator's actual history.
   // Child responders (e.g. Progress daily details) take precedence.

@@ -1,5 +1,7 @@
 import PillarDiscoverySummary from "@/components/PillarDiscoverySummary";
-import React from "react";
+import React, {useCallback,useRef} from "react";
+import {useFocusEffect} from "expo-router";
+import {onRouteScrollTop} from "@/lib/navigation-frame-context";
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ImageBackground } from "expo-image";
@@ -17,10 +19,16 @@ type Props = {
 export default function PillarMenuScreen({ title, trail, image, subtitle, compactHeader, children }: Props) {
     const { height } = useWindowDimensions();
     const { bottom } = useSafeAreaInsets();
+    const scroll=useRef<ScrollView>(null);
+    useFocusEffect(useCallback(()=>{
+      if(title!=="Purpose")return;
+      scroll.current?.scrollTo({y:0,animated:false});
+      return onRouteScrollTop(path=>{if(path==="/purpose")scroll.current?.scrollTo({y:0,animated:false})});
+    },[title]));
     return <View style={styles.screen}>
     {image !== undefined ? <ImageBackground source={image} style={StyleSheet.absoluteFill} contentFit="cover"/> : null}
     {image !== undefined ? <LinearGradient colors={[navyOverlay(0.76), navyOverlay(0.38), colors.background]} locations={[0, 0.3, 0.82]} style={StyleSheet.absoluteFill}/> : null}
-      <ScrollView style={styles.scroller} showsVerticalScrollIndicator={false} contentInsetAdjustmentBehavior="never" automaticallyAdjustContentInsets={false} contentContainerStyle={[styles.scroll,compactHeader&&styles.compactScroll,{paddingBottom:24+bottom}]}>
+      <ScrollView ref={scroll} style={styles.scroller} showsVerticalScrollIndicator={false} contentInsetAdjustmentBehavior="never" automaticallyAdjustContentInsets={false} contentContainerStyle={[styles.scroll,compactHeader&&styles.compactScroll,{paddingBottom:24+bottom}]}>
         <BodyPageHeading title={title} trail={trail} subtitle={compactHeader ? subtitle : undefined} compactSubtitle={compactHeader} style={{ paddingHorizontal: 0 }}/>
         {compactHeader ? <View style={styles.contentGap}/> : <>
           <View style={{ flexGrow: 1, minHeight: Math.min(118, Math.max(56, height * 0.10)) }}/>
