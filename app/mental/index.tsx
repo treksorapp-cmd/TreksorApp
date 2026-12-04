@@ -18,7 +18,7 @@ function LatestMindArticle(){
   return (Number.isFinite(bd)?bd:0)-(Number.isFinite(ad)?ad:0);
  })[0],[articles]);
  return <View style={s.wrapper}>
-  <View style={s.header}><Text style={s.heading}>Latest article</Text></View>
+  <View style={s.header}><Text style={s.heading}>New to Explore</Text></View>
   {latest?<TouchableOpacity accessibilityRole="button" accessibilityLabel={`Read ${latest.title}`} activeOpacity={.88} onPress={()=>router.push({pathname:"/mental/articles/[id]",params:{id:latest._id,category:"Mind"}})} style={s.feature}>
     {latest.image?<Image source={{uri:latest.image}} contentFit="cover" style={StyleSheet.absoluteFill}/>:<Image source={require("@/assets/images/mental-home-bg.jpeg")} contentFit="cover" style={StyleSheet.absoluteFill}/>}
     <LinearGradient colors={[navyOverlay(.1),navyOverlay(.72),navyOverlay(.97)]} locations={[0,.42,1]} style={StyleSheet.absoluteFill}/>
