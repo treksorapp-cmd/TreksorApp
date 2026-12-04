@@ -1,5 +1,6 @@
 "use client"
 
+import {colors} from "@/theme/architect"
 import UnreadBadge from "@/components/UnreadBadge"
 import type React from "react"
 import { useEffect, useRef, useState } from "react"
@@ -17,6 +18,7 @@ import {
 
 
 interface CategoryFilterProps {
+  variant?: "editorial"
   unreadCounts?: Record<string, number>
   categories: string[]
   activeCategory: string
@@ -30,7 +32,7 @@ interface CategoryLayout {
   }
 }
 
-const CategoryFilter: React.FC<CategoryFilterProps> = ({ categories, activeCategory, onCategoryChange, unreadCounts }) => {
+const CategoryFilter: React.FC<CategoryFilterProps> = ({ categories, activeCategory, onCategoryChange, unreadCounts, variant }) => {
   const { width } = useWindowDimensions()
   const scrollViewRef = useRef<ScrollView>(null)
   const [layouts, setLayouts] = useState<CategoryLayout>({})
@@ -71,19 +73,19 @@ const CategoryFilter: React.FC<CategoryFilterProps> = ({ categories, activeCateg
   }, [activeCategory, layouts, width])
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container,variant==="editorial"&&styles.editorialContainer]}>
       <ScrollView
         ref={scrollViewRef}
         horizontal
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[styles.scrollContent,variant==="editorial"&&styles.editorialContent]}
       >
         {categories.map((category) => (
           <TouchableOpacity
             key={category}
             accessibilityRole="tab"
             accessibilityState={{selected: activeCategory === category}}
-            style={styles.categoryButton}
+            style={[styles.categoryButton,variant==="editorial"&&styles.editorialButton,variant==="editorial"&&activeCategory===category&&styles.editorialActive]}
             onPress={() => onCategoryChange(category)}
             onLayout={(event) => onCategoryLayout(category, event)}
             activeOpacity={0.7}
@@ -91,17 +93,19 @@ const CategoryFilter: React.FC<CategoryFilterProps> = ({ categories, activeCateg
             <Text
               style={[
                 styles.categoryText,
+                variant==="editorial"&&styles.editorialText,
                 activeCategory === category ? styles.activeCategoryText : styles.inactiveCategoryText,
+                variant==="editorial"&&activeCategory===category&&styles.editorialActiveText,
               ]}
             >
               {category === "Mental" ? "Mind" : category === "Spiritual" ? "Balance" : category}
             </Text>
-            {!!unreadCounts?.[category] && <View pointerEvents="none" style={styles.unreadBadge}><UnreadBadge count={unreadCounts[category]} label="unread articles"/></View>}
+            {!!unreadCounts?.[category] && <View pointerEvents="none" style={variant==="editorial"?styles.editorialBadge:styles.unreadBadge}><UnreadBadge count={unreadCounts[category]} label="unread articles"/></View>}
           </TouchableOpacity>
         ))}
 
         {/* Animated indicator line */}
-        <Animated.View
+        {variant!=="editorial"&&<Animated.View
           style={[
             styles.indicator,
             {
@@ -109,13 +113,18 @@ const CategoryFilter: React.FC<CategoryFilterProps> = ({ categories, activeCateg
               width: indicatorWidthAnim,
             },
           ]}
-        />
+        />}
       </ScrollView>
     </View>
   )
 }
 
 const styles = StyleSheet.create({
+  editorialContainer:{borderBottomWidth:0,marginBottom:2,minHeight:44},
+  editorialContent:{paddingHorizontal:22,paddingVertical:5,minHeight:44,gap:7},
+  editorialButton:{flexDirection:"row",alignItems:"center",gap:5,paddingHorizontal:11,paddingVertical:7,minHeight:36,borderRadius:11,borderWidth:1,borderColor:colors.border,backgroundColor:colors.surface},
+  editorialActive:{borderColor:"rgba(215,184,119,.55)",backgroundColor:colors.goldSoft},
+  editorialText:{fontSize:14,lineHeight:18},editorialActiveText:{color:colors.gold},editorialBadge:{alignItems:"center",justifyContent:"center"},
   container: {
     minHeight: 50,
     borderBottomWidth: 1,

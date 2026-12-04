@@ -1,4 +1,5 @@
 import { articleUnreadCounts } from "@/lib/pillar-navigation";
+import { canonicalCategory } from "@/lib/content-publication";
 import { colors, layout, type } from "@/theme/architect";
 import { useContentRefresh } from "@/hooks/useContentRefresh";
 import BodyPageHeading from "@/components/BodyPageHeading";
@@ -15,7 +16,6 @@ import { StatusBar } from "expo-status-bar";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
-  Dimensions,
   FlatList,
   RefreshControl,
   StyleSheet,
@@ -31,13 +31,11 @@ interface ArticlesScreenProps {
 }
 type TabType = "newest" | "popular";
 
-const { width } = Dimensions.get("window");
-const cardWidth = (width - 60) / 2; // Account for padding and gap
 
 export default function ArticlesScreen({ mode = "tab", category = "All Articles" }: ArticlesScreenProps) {
   const { fetchArticles, loading, articles, error } = useArticleStore();
   const insets = useSafeAreaInsets();
-  const [activeCategory, setActiveCategory] = useState(category)
+  const [activeCategory, setActiveCategory] = useState(category === "All Articles" ? category : canonicalCategory(category))
   const [refreshing, setRefreshing] = useState(false);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -146,7 +144,7 @@ export default function ArticlesScreen({ mode = "tab", category = "All Articles"
     <SafeAreaView style={styles.container} edges={[]}>
       <StatusBar style="light" />
 
-      {mode === "stack" && <BodyPageHeading trail={category === "Body" ? "BODY / READING" : category === "Spiritual" ? "BALANCE / READING" : "MIND / READING"} title="Articles" style={{paddingTop:insets.top + layout.pageTop,paddingBottom:20}} />}
+      {mode === "stack" && <BodyPageHeading trail={category === "Body" ? "BODY / READING" : category === "Spiritual" ? "BALANCE / READING" : "MIND / READING"} title="Articles" goldTitle style={{paddingTop:insets.top + layout.pageTop,paddingBottom:10}} />}
       {mode === "stack" && (
         <View style={styles.tabContainer}>
           <View style={styles.tabInnerContainer}>
@@ -154,6 +152,8 @@ export default function ArticlesScreen({ mode = "tab", category = "All Articles"
               style={[styles.tab, activeTab === "newest" && styles.activeTab]}
               onPress={() => handleTabPress("newest")}
               activeOpacity={0.8}
+              accessibilityRole="tab"
+              accessibilityState={{selected:activeTab==="newest"}}
             >
               {activeTab === "newest" ? (
                 <Text style={[styles.tabText, styles.activeTabText]}>
@@ -182,10 +182,11 @@ export default function ArticlesScreen({ mode = "tab", category = "All Articles"
       )}
 
       {(mode === 'tab' || mode === 'stack') && (
-        <CategoryFilter categories={categories} activeCategory={activeCategory} onCategoryChange={handleCategoryChange} unreadCounts={unreadCounts} />
+        <CategoryFilter categories={categories} activeCategory={activeCategory} onCategoryChange={handleCategoryChange} unreadCounts={unreadCounts} variant="editorial" />
       )}
 
       {error && <TouchableOpacity onPress={handleRefresh} accessibilityRole="button"><Text style={{ color: "#D7B877", padding: 16 }}>{error}. Tap to retry.</Text></TouchableOpacity>}
+      <View style={styles.resultsRow}><Text style={styles.resultsLabel}>{activeCategory === "All Articles" ? "EXPLORE THE LIBRARY" : activeCategory.toUpperCase()}</Text><Text style={styles.resultsCount}>{sortedArticles.length} {sortedArticles.length===1?"article":"articles"}</Text></View>
       {/* Articles List */}
       <View style={styles.content}>
         {loading && !(articles[activeCategory]?.length) ? (
@@ -226,17 +227,15 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.background,
   },
-  tabContainer: {
-    paddingHorizontal: 10,
-    paddingVertical: 10,
-  },
+  tabContainer: {paddingHorizontal:22,paddingTop:3,paddingBottom:8},
   tabInnerContainer: {
     flexDirection: "row",
-    gap: 12,
-    backgroundColor: "rgba(183,221,240,0.075)",
+    gap: 4,
+    padding:4,
+    backgroundColor: colors.surface,
     borderWidth:1,
     borderColor:colors.border,
-    height: 56,
+    height: 44,
     borderRadius: 12,
   },
   tab: {
@@ -246,17 +245,18 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   activeTab: {
-    backgroundColor: "rgba(183,221,240,0.17)",
-    borderRadius: 12,
+    backgroundColor: colors.goldSoft,
+    borderRadius: 9,
   },
   tabText: {
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: "600",
-    color: "#FFFFFF",
+    color: colors.secondary,
   },
-  activeTabText: {
-    color: "#FFFFFF",
-  },
+  activeTabText: {color:colors.gold},
+  resultsRow:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",paddingHorizontal:22,paddingTop:4,paddingBottom:8},
+  resultsLabel:{fontSize:12,fontWeight:"700",letterSpacing:.8,color:colors.gold},
+  resultsCount:{...type.caption},
   content: {
     flex: 1,
   },
@@ -271,10 +271,10 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   listContainer: {
-    paddingHorizontal: 20,
-    paddingVertical: 8,
-    paddingBottom: 100,
-    gap: 20,
+    paddingHorizontal: 22,
+    paddingVertical: 4,
+    paddingBottom: 32,
+    gap: 12,
   },
   footerLoader: {
     flexDirection: "row",

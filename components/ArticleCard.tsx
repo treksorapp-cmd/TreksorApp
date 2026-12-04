@@ -2,8 +2,10 @@
 import { Article } from "@/types/article";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
+import { colors,navyOverlay } from "@/theme/architect";
+import { canonicalCategory } from "@/lib/content-publication";
+import Icon from "@/components/ui/BrandIcon";
 import {
-  Dimensions,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -18,115 +20,38 @@ const ArticleCard = ({
   handleArticlePress: (item: Article) => void;
 }) => {
   // Construct full image URL
-  const imageUrl = item.image?.startsWith("http") ? item.image : `https://app.treksor.com/${item.image}`;
+  const imageUrl = item.image?.startsWith("http") ? item.image : item.image ? `https://app.treksor.com/${item.image.replace(/^\//,"")}` : undefined;
+  const excerpt=(item.description||"").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim();
+  const category=canonicalCategory(item.category||"");
 
   return (
-    <TouchableOpacity
-      activeOpacity={0.8}
-      onPress={() => handleArticlePress(item)}
-      style={styles.articleCard}
-    >
-      {/* Outer LinearGradient for the border */}
-      <LinearGradient
-        colors={["rgba(205,235,248,0.22)", "rgba(205,235,248,0.09)"]}
-        start={{ x: 0.2, y: 0 }}
-        end={{ x: 0.8, y: 1 }}
-        style={styles.borderGradient}
-      >
-        {/* Inner LinearGradient for the button background */}
-        <LinearGradient
-          colors={["rgba(183,221,240,0.10)", "rgba(183,221,240,0.045)"]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={styles.innerGradient}
-        >
-          <View style={styles.cardContent}>
-            <View style={styles.imageContainer}>
-              <Image
-                source={{ uri: imageUrl }}
-                style={styles.articleImage}
-                contentFit="cover"
-              />
-            </View>
-
-            <View style={styles.textContent}>
-              {!item.isRead && <View style={styles.newBadge}><Text style={styles.newText}>NEW</Text></View>}
-              <Text style={styles.articleTitle}>
-                {item.title}
-              </Text>
-              <Text style={styles.articleDescription} numberOfLines={3}>
-                {item.description}
-              </Text>
-            </View>
-          </View>
-          {!item.isRead && <View pointerEvents="none" style={styles.unreadCount}><Text style={styles.unreadCountText}>1</Text></View>}
-        </LinearGradient>
-      </LinearGradient>
+    <TouchableOpacity accessibilityRole="button" accessibilityLabel={item.title+(!item.isRead?", unread":"")} activeOpacity={0.85} onPress={()=>handleArticlePress(item)} style={styles.articleCard}>
+      <View style={styles.imageContainer}>
+        <Image source={imageUrl?{uri:imageUrl}:require("@/assets/images/mental-home-bg.jpeg")} style={StyleSheet.absoluteFill} contentFit="cover" transition={0}/>
+        <LinearGradient colors={["transparent",navyOverlay(.42)]} style={StyleSheet.absoluteFill} pointerEvents="none"/>
+        {!item.isRead&&<View pointerEvents="none" style={styles.unreadCount}><Text style={styles.unreadCountText}>1</Text></View>}
+      </View>
+      <View style={styles.textContent}>
+        <Text numberOfLines={1} style={styles.category}>{category.toUpperCase()}{!item.isRead?" · NEW":""}</Text>
+        <Text numberOfLines={3} style={styles.articleTitle}>{item.title}</Text>
+        {!!excerpt&&<Text numberOfLines={2} style={styles.articleDescription}>{excerpt}</Text>}
+        <View style={styles.readRow}><Text style={styles.readText}>READ ARTICLE</Text><Icon name="arrow-forward" size={15} color={colors.gold}/></View>
+      </View>
     </TouchableOpacity>
   );
 };
 
 export default ArticleCard;
 
-const { width } = Dimensions.get("window");
-
-const styles = StyleSheet.create({
-  articleCard: {
-    width: "100%", // Full width minus margins
-    minHeight: 165,
-    borderRadius: 18,
-    overflow: "hidden",
-  },
-  borderGradient: {
-    flex: 1,
-    borderRadius: 12,
-    padding: 1, // This creates the border thickness
-  },
-  innerGradient: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    borderRadius: 17, // Slightly smaller than outer radius
-    position: "relative",
-  },
-  cardContent: {
-    flexDirection: "row",
-    alignItems:'center',
-  },
-  imageContainer: {
-    width: "43%",
-    alignSelf: "stretch",
-    minHeight: 165,
-    borderRadius: 12,
-    overflow: "hidden",
-  },
-  articleImage: {
-    width: "100%",
-    height: "100%",
-  },
-  textContent: {
-    flex: 1,
-    // justifyContent: "space-between",
-    minHeight:145,
-    justifyContent:"center",
-    gap:8,
-    textAlign:'left',
-    marginHorizontal:16,
-    paddingVertical:16,
-    minWidth:0
-  },
-  unreadCount:{position:"absolute",top:9,right:9,minWidth:24,height:24,borderRadius:12,backgroundColor:"#FF3B30",borderWidth:2,borderColor:"#10151D",alignItems:"center",justifyContent:"center",paddingHorizontal:4,zIndex:2},
-  unreadCountText:{color:"#FFFFFF",fontSize:13,fontWeight:"900"},
-  newBadge:{alignSelf:"flex-start",backgroundColor:"#FF3B30",borderRadius:8,paddingHorizontal:9,paddingVertical:5},
-  newText:{color:"#FFFFFF",fontSize:12,fontWeight:"900",letterSpacing:.7},
-  articleTitle: {
-    fontSize: 18,
-    fontWeight: "600",
-    color: "#F5F4F1",
-    lineHeight: 23, letterSpacing: -0.2, includeFontPadding: false, },
-  articleDescription: {
-    fontSize: 14,
-    color: "#C8C3BA",
-    lineHeight: 19,
-  },
+const styles=StyleSheet.create({
+ articleCard:{width:"100%",minHeight:156,flexDirection:"row",borderRadius:16,overflow:"hidden",backgroundColor:colors.surface,borderWidth:1,borderColor:"rgba(215,184,119,.16)"},
+ imageContainer:{width:"36%",alignSelf:"stretch",minHeight:156,backgroundColor:colors.surfaceRaised,overflow:"hidden"},
+ textContent:{flex:1,minWidth:0,paddingHorizontal:13,paddingVertical:13,gap:6,justifyContent:"center"},
+ unreadCount:{position:"absolute",top:9,right:9,minWidth:22,height:22,borderRadius:11,backgroundColor:"#FF3B30",alignItems:"center",justifyContent:"center",paddingHorizontal:4},
+ unreadCountText:{color:"#FFFFFF",fontSize:13,fontWeight:"800"},
+ category:{color:colors.gold,fontSize:12,fontWeight:"700",letterSpacing:.6},
+ articleTitle:{fontSize:18,fontWeight:"600",color:colors.text,lineHeight:23,letterSpacing:-.2,includeFontPadding:false},
+ articleDescription:{fontSize:14,color:colors.secondary,lineHeight:19},
+ readRow:{flexDirection:"row",alignItems:"center",gap:6,marginTop:3},
+ readText:{color:colors.gold,fontSize:12,fontWeight:"700",letterSpacing:.5},
 });
