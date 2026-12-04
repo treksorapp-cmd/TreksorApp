@@ -49,7 +49,7 @@ export default function ProgressGuide({ visible, onClose }: { visible: boolean; 
   const [index, setIndex] = useState(0);
   useEffect(() => { if (visible) setIndex(0); }, [visible]);
   const step = steps[index];
-  return <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
+  return <Modal visible={visible} transparent animationType="none" onRequestClose={onClose} statusBarTranslucent>
     <View style={s.backdrop}><View style={s.panel}>
       <View style={s.top}><Text style={s.kicker}>THE TREKSOR METHOD</Text><TouchableOpacity accessibilityRole="button" accessibilityLabel="Close guide" onPress={onClose} style={s.close}><Icon name="close" color={colors.secondary} size={20}/></TouchableOpacity></View>
       <View style={s.visual}>
