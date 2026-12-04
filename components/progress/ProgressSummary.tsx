@@ -74,22 +74,22 @@ function ActivityTrend({ days, period, awaitingRecords=false, weekDates }: { day
   </View>;
 }
 
-// Monthly activity rate, not cumulative totals. Keep a common 0–100% scale across
-// both halves of a year, and preserve six readable labels per row.
-function MonthlyTrend({months,awaitingRecords=false}:{months:MonthBucket[];awaitingRecords?:boolean}){
-  const left=0,right=320,top=13,bottom=92;
-  const points=months.map((month,i)=>plotPoint(left+(i+0.5)*(right-left)/months.length,bottom-(month.total?month.active/month.total:0)*(bottom-top)));
-  const visiblePoints=points.filter((_,i)=>months[i].total>0);
-  return <View style={s.monthChart}>
-    <Svg width="100%" height={105} viewBox="0 0 320 105" preserveAspectRatio="none" accessibilityLabel={awaitingRecords?'Monthly records not yet loaded':months.map(m=>m.label+': '+(m.total?m.active+' active days':'no elapsed days')).join(', ')}>
-      <Defs><LinearGradient id="monthlyArea" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor={colors.gold} stopOpacity={0.24}/><Stop offset="1" stopColor={colors.gold} stopOpacity={0.02}/></LinearGradient></Defs>
-      {[top,(top+bottom)/2,bottom].map(y=><Line key={y} x1={left} x2={right} y1={y} y2={y} stroke={colors.border} strokeWidth={0.7} strokeDasharray={y===bottom?undefined:"3 5"}/>)}
-      {!awaitingRecords&&visiblePoints.length>0&&<>
-        {visiblePoints.length>1&&<><Path d={areaPlot(visiblePoints,bottom)} fill="url(#monthlyArea)"/><Path d={smoothPlot(visiblePoints)} fill="none" stroke={colors.gold} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round"/></>}
-        {points.map((point,i)=>months[i].total>0?<Circle key={months[i].key} cx={point.x} cy={point.y} r={3.3} fill={colors.gold} stroke={colors.surfaceRaised} strokeWidth={1}/>:null)}
-      </>}
-    </Svg>
-    <View style={s.monthlyGrid}>{months.map(month=><View key={month.key} style={s.monthBucket}><Text numberOfLines={1} style={s.monthCount}>{awaitingRecords||!month.total?'—':month.active}</Text><Text numberOfLines={1} style={s.monthLabel}>{month.label}</Text></View>)}</View>
+// Monthly bars show the share of elapsed days with activity, with the actual
+// active-day count above. A full year uses one continuous row of twelve slots.
+function MonthlyBars({months,awaitingRecords=false}:{months:MonthBucket[];awaitingRecords?:boolean}){
+  const compact=months.length>6;
+  return <View style={s.monthlyGrid}>
+    {months.map(month=>{
+      const known=!awaitingRecords&&month.total>0;
+      const share=known?Math.max(0,Math.min(1,month.active/month.total)):0;
+      return <View key={month.key} accessible accessibilityLabel={month.label+': '+(known?month.active+' of '+month.total+' elapsed days active':'records not available')} style={s.monthBucket}>
+        <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} style={[s.monthCount,compact&&s.monthCountCompact]}>{known?month.active:'—'}</Text>
+        <View style={[s.monthTrack,compact&&s.monthTrackCompact]}>
+          {share>0&&<View style={[s.monthFill,{height:`${share*100}%` as `${number}%`}]}/>}
+        </View>
+        <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[s.monthLabel,compact&&s.monthLabelCompact]}>{month.label}</Text>
+      </View>;
+    })}
   </View>;
 }
 
@@ -152,8 +152,8 @@ export default function ProgressSummary({ children, unavailable=false, awaitingR
         {period >= 180 ? (
           <View style={s.monthlyPanel}>
             <Text style={s.trendTitle}>ACTIVE DAYS BY MONTH</Text>
-            {Array.from({length:Math.ceil(monthBuckets.length/6)},(_,row)=><MonthlyTrend key={row} months={monthBuckets.slice(row*6,row*6+6)} awaitingRecords={awaitingRecords}/>)}
-            <Text style={s.trendFootnote}>Curve: share of active days · numbers: active days</Text>
+            <MonthlyBars months={monthBuckets} awaitingRecords={awaitingRecords}/>
+            <Text style={s.trendFootnote}>Bars: share of active days · numbers: active days</Text>
           </View>
         ) : (
           <View style={s.calendar}>
@@ -267,10 +267,14 @@ const s = StyleSheet.create({
   navButton: { width: 40, height: 36, borderRadius: 10, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
   navDisabled: { opacity: 0.35 },
   monthlyPanel: { backgroundColor: colors.surfaceRaised, borderRadius: 15, padding: 12, gap: 12 },
-  monthChart: { gap: 0 },
-  monthlyGrid: { flexDirection: 'row', alignItems: 'center', gap: 0 },
-  monthBucket: { flex: 1, minWidth: 0, alignItems: 'center', gap: 1 },
+  monthlyGrid: { flexDirection: 'row', alignItems: 'flex-end', gap: 0, width:'100%' },
+  monthBucket: { flex: 1, flexBasis:0, minWidth: 0, alignItems: 'center', gap: 5 },
   monthCount: { color: colors.gold, fontSize: 14, lineHeight:18, fontWeight: '600', fontVariant:['tabular-nums'] },
+  monthCountCompact:{fontSize:12,lineHeight:16,textAlign:'center',width:'100%'},
+  monthTrack:{width:'65%',maxWidth:24,height:68,borderRadius:5,backgroundColor:colors.border,overflow:'hidden',justifyContent:'flex-end'},
+  monthTrackCompact:{width:'56%',maxWidth:14},
+  monthFill:{width:'100%',backgroundColor:colors.gold,borderRadius:5},
+  monthLabelCompact:{fontSize:11,lineHeight:16,letterSpacing:-0.25},
   monthLabel: { color: colors.muted, fontSize: 13, lineHeight: 18, fontWeight: '600', textAlign:'center', width:'100%' },
   scoreRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', gap: 7, marginTop: -4, marginBottom: -3 },
   score: { color: colors.gold, fontSize: 34, lineHeight: 38, fontWeight: '600', fontVariant: ['tabular-nums'] },
