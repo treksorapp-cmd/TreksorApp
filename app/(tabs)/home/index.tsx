@@ -1,3 +1,4 @@
+import { useScrollToTop } from "@react-navigation/native";
 import UnreadBadge from "@/components/UnreadBadge";
 import { useNotificationStore } from "@/store/notification-store";
 import { useAuthStore } from "@/store/auth-store";
@@ -51,6 +52,8 @@ const pillars: { name: string; subtitle: string; route: Href; image: number; ico
 ];
 
 export default function HomeScreen() {
+  const mainScrollRef=useRef<ScrollView>(null);
+  useScrollToTop(mainScrollRef);
   // AppFrame already owns the top safe area when the fixed route is visible.
   // Counting it again here produced the large empty band above the brand.
   const hasFixedHeader=useFixedRouteHeader();
@@ -121,7 +124,7 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView style={styles.screen} edges={hasFixedHeader ? [] : ["top"]}>
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView ref={mainScrollRef} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Animated.View style={[styles.hero,{opacity:reveal,transform:[{translateY:reveal.interpolate({inputRange:[0,1],outputRange:[12,0]})}]}]}>
           {atmosphereReady && <ImageBackground source={atmosphereUrl ? {uri:atmosphereUrl} : DAILY_HERO_IMAGES[dailyIndex]} onError={() => { if (atmosphereUrl) {setAtmosphereUrl(null);setAtmosphereMessage(null)} }} contentFit="cover" contentPosition={{left:"50%",top:"58%"}} cachePolicy="memory-disk" transition={0} style={StyleSheet.absoluteFill} />}
           <LinearGradient colors={[navyOverlay(0.96), navyOverlay(0.70), navyOverlay(0.50), colors.background]} locations={[0, 0.22, 0.57, 1]} style={StyleSheet.absoluteFill} />
