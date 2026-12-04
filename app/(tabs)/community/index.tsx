@@ -1,4 +1,4 @@
-import {useScrollToTop} from '@react-navigation/native';
+import {onRouteScrollTop} from '@/lib/navigation-frame-context';
 import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {ActivityIndicator,Alert,Keyboard,Linking,ScrollView,StyleSheet,Text,TextInput,TouchableOpacity,View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
@@ -20,10 +20,10 @@ const activities=[{name:'Hiking & nature',icon:'trail-sign-outline',query:'hikin
 export default function Community(){
  const scroll=useRef<ScrollView>(null);
  const smoothScroll=useRef({scrollToTop:()=>scroll.current?.scrollTo({y:0,animated:true})});
- useScrollToTop(smoothScroll);
  useFocusEffect(useCallback(()=>{
   const frame=requestAnimationFrame(()=>smoothScroll.current.scrollToTop());
-  return()=>cancelAnimationFrame(frame);
+  const unsubscribe=onRouteScrollTop(path=>{if(path==='/community'){Keyboard.dismiss();smoothScroll.current.scrollToTop()}});
+  return()=>{cancelAnimationFrame(frame);unsubscribe()};
  },[]));
  const [city,setCity]=useState(''),[selected,setSelected]=useState(''),[events,setEvents]=useState<CommunityEvent[]>([]),[loading,setLoading]=useState(false),[error,setError]=useState(''),[locating,setLocating]=useState(false),[retry,setRetry]=useState(0),[now,setNow]=useState(Date.now());
  const request=useRef(0),mounted=useRef(true);

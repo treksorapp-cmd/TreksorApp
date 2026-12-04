@@ -5,6 +5,7 @@ import { colors, navyOverlay } from "@/theme/architect";
 import { useAuthStore } from "@/store/auth-store";
 import Ionicons, { GUIDE_ICON, HOME_ICON } from '@/components/ui/BrandIcon';
 import { Redirect, Tabs } from "expo-router";
+import { requestRouteScrollTop } from "@/lib/navigation-frame-context";
 import { StatusBar } from "expo-status-bar";
 import React from "react";
 import {
@@ -95,7 +96,7 @@ export default function TabLayout() {
 
         <Tabs.Screen name="articles" options={{href:null}} />
 
-        <Tabs.Screen name="community" options={{title:"Community",tabBarIcon:({color})=><View style={styles.iconContainer}><Ionicons name="people-outline" size={23} color={color} /></View>}} />
+        <Tabs.Screen name="community" listeners={({navigation})=>({tabPress:()=>{if(navigation.isFocused())requestRouteScrollTop("/community")}})} options={{title:"Community",tabBarIcon:({color})=><View style={styles.iconContainer}><Ionicons name="people-outline" size={23} color={color} /></View>}} />
         <Tabs.Screen name="index" options={{ href: null }} />
       </Tabs>
     </View>
