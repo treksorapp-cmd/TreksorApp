@@ -1,4 +1,4 @@
-import {buildTrainingWeek,prescribeExercise,catalogueGaps,trainingGuidance,trainingProfile,sessionMinutes} from "@/lib/training-program";
+import {buildTrainingWeek,prescribeExercise,catalogueGaps,trainingGuidance,trainingProfile} from "@/lib/training-program";
 import {cachedGymCatalogue,getGymCatalogue} from "@/lib/gym-catalogue";
 import BodyPageHeading from "@/components/BodyPageHeading";
 import Button from "@/components/ui/Button";
@@ -104,11 +104,15 @@ export default function MyPlan(){
         const chosen=overrides[String(i+1)];
         const picks=chosen?chosen.map(id=>available.find(e=>e.id===id)).filter((e):e is GymExercise=>Boolean(e)).map(e=>prescribeExercise(e,plan)):suggested;
         const isOpen=openDay===i;
-        const completed=completedThisWeek.some(session=>{
+        const matchesRoutine=(session: NonNullable<typeof completedSessions>[number])=>{
           if(session.day!=null)return session.day===i+1&&(!session.dayName||session.dayName===name);
           const days=new Set((gymSets||[]).filter(set=>set.sessionId===session.id).map(set=>set.day));
           return days.size===1&&days.has(i+1);
-        });
+        };
+        const completed=completedThisWeek.some(matchesRoutine);
+        const latest=(completedSessions||[]).filter(session=>matchesRoutine(session)&&Number.isFinite(Date.parse(session.date))).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date))[0];
+        const lastDuration=latest&&Number.isFinite(latest.durationSeconds)&&latest.durationSeconds>=0?latest.durationSeconds:null;
+        const lastLabel=lastDuration===null?"No record yet":lastDuration<60?"Last: "+Math.floor(lastDuration)+" sec":"Last: "+Math.floor(lastDuration/60)+" min";
         return <View key={name} style={{backgroundColor:colors.surface,borderRadius:17,marginBottom:10,overflow:"hidden",borderWidth:1,borderColor:isOpen||active?.day===i+1?"rgba(215,184,119,.48)":colors.border}}>
           <View style={{padding:14,gap:12}}>
             <View style={{flexDirection:"row",alignItems:"center",gap:10}}>
@@ -118,7 +122,7 @@ export default function MyPlan(){
               <TouchableOpacity accessibilityRole="button" accessibilityLabel={active?.day===i+1?`Resume workout: ${name}`:`Start workout: ${name}`} activeOpacity={.85} onPress={()=>startDay(i,name,picks)} style={{minHeight:48,minWidth:111,borderRadius:12,backgroundColor:GOLD,flexDirection:"row",alignItems:"center",justifyContent:"center",gap:5,paddingHorizontal:9,paddingVertical:8}}><Ionicons name="play" size={15} color="#17140F"/><Text style={{color:"#17140F",fontSize:14,lineHeight:18,fontWeight:"900",textAlign:"center"}}>{active?.day===i+1?"RESUME\nWORKOUT":"START\nWORKOUT"}</Text></TouchableOpacity>
             </View>
             <TouchableOpacity accessibilityRole="button" accessibilityLabel={isOpen?"Collapse exercises":"Expand exercises"} accessibilityState={{expanded:isOpen}} onPress={()=>setOpenDay(isOpen?-1:i)} style={{flexDirection:"row",alignItems:"center",gap:9,minHeight:38,backgroundColor:colors.background,borderRadius:10,paddingHorizontal:10,paddingVertical:8}}>
-              <View style={{flex:1,flexDirection:"row",alignItems:"center",gap:6,flexWrap:"wrap"}}><Ionicons name="time-outline" size={14} color={GOLD}/><Text style={{color:colors.secondary,fontSize:13}}>~{sessionMinutes(picks)} min</Text><Text style={{color:colors.secondary,fontSize:13}}>· {picks.length} exercises</Text></View>
+              <View style={{flex:1,flexDirection:"row",alignItems:"center",gap:6,flexWrap:"wrap"}}><Ionicons name="time-outline" size={14} color={GOLD}/><Text style={{color:colors.secondary,fontSize:13}}>{lastLabel}</Text><Text style={{color:colors.secondary,fontSize:13}}>· {picks.length} exercises</Text></View>
               <Ionicons name={isOpen?"chevron-up":"chevron-down"} size={18} color={GOLD}/>
             </TouchableOpacity>
           </View>
